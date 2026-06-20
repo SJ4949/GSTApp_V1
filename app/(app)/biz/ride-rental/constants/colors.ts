@@ -1,0 +1,20 @@
+// Burnt-orange colour tokens for ride-rental module
+export const BURNT      = "#8B3A0F";
+export const BURNT_MID  = "#B54A18";
+export const BURNT_ACCENT = "#E8723A";
+export const BURNT_LIGHT  = "#FDF0E8";
+export const BURNT_PALE   = "#F5CDB5";
+export const NAVY      = "#1C2B3A";
+export const AMBER     = "#E8A04A";
+export const AMBER_LIGHT = "#FDF8F1";
+export const CREAM     = "#F8F5F0";
+export const CREAM2    = "#EDE8DF";
+export const BORDER    = "#DDD7CE";
+export const MUTED     = "#7A7268";
+export const TEXT      = "#1C2B3A";
+export const GREEN     = "#1B7A55";
+export const GREEN_BG  = "#EAF6F1";
+export const RED       = "#C0392B";
+export const RED_BG    = "#FDECEA";
+export const BLUE      = "#1565C0";
+export const BLUE_BG   = "#E8F1FB";

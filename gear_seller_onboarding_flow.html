@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayDirect – Gear & Apparel Seller Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --olive:#3D5A2A;--olive-mid:#5A7A3A;--olive-light:#EDF3E8;--olive-pale:#C8DDB8;--olive-accent:#7AAD52;
+  --navy:#1C2B3A;--amber:#E8A04A;--amber-light:#FDF8F1;--cream:#F6F8F2;--cream2:#EAEDDE;
+  --border:#D8DDCA;--muted:#6D7560;--text:#1C2B3A;
+  --green:#1B7A55;--green-bg:#EAF6F1;--red:#C0392B;--red-bg:#FDECEA;
+  --blue:#1565C0;--blue-bg:#E8F1FB;--orange:#D4580A;--orange-bg:#FEF0E7;
+  --sand:#C4A882;--sand-light:#FAF3EA;
+}
+body{font-family:'DM Sans',sans-serif;background:#DDE3CF;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;}
+.app-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:4px;text-align:center;}
+.app-sub{font-size:12px;color:var(--muted);margin-bottom:20px;text-align:center;}
+.hint-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 16px;margin-bottom:20px;font-size:11px;color:var(--muted);}
+.scroll-outer{width:100%;overflow-x:auto;padding-bottom:16px;}
+.screens-row{display:flex;gap:24px;align-items:flex-start;width:max-content;padding:4px 8px;}
+/* Phone */
+.phone{width:320px;border-radius:40px;border:9px solid #1a1a1a;background:var(--cream);position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:20;display:flex;align-items:center;justify-content:center;gap:7px;}
+.n-dot{width:7px;height:7px;border-radius:50%;background:#2d2d2d;}
+.n-cam{width:11px;height:11px;border-radius:50%;background:#2d2d2d;border:1.5px solid #3a3a3a;}
+.screen-body{overflow-y:auto;max-height:680px;padding-bottom:80px;}
+.screen-body::-webkit-scrollbar{width:3px;}
+.screen-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:36px 20px 8px;font-size:11px;font-weight:600;color:var(--navy);}
+/* Header — olive green for gear/apparel */
+.s-head{background:var(--olive);padding:8px 20px 22px;}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.12);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;font-size:14px;color:#fff;line-height:1;}
+.progress-bar{display:flex;gap:4px;margin-bottom:14px;}
+.pb-step{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,0.18);}
+.pb-step.done{background:rgba(255,255,255,0.55);}
+.pb-step.active{background:var(--olive-accent);}
+.step-tag{font-size:10px;font-weight:500;color:var(--olive-accent);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.s-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:3px;}
+.s-sub{font-size:11px;color:rgba(255,255,255,0.48);}
+.s-body{padding:16px;}
+/* Seller ID banner */
+.seller-id-banner{background:var(--olive);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+.sid-label{font-size:10px;color:rgba(255,255,255,0.5);}
+.sid-code{font-size:13px;font-weight:600;color:var(--olive-accent);letter-spacing:.08em;font-family:monospace;}
+.sid-copy{font-size:10px;color:var(--amber);cursor:pointer;}
+/* Fields */
+.f-group{margin-bottom:12px;}
+.f-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.f-label .req{color:var(--amber);}
+.f-label .opt{color:#A8B098;font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;}
+.f-input{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:38px;}
+.f-input.ph{color:#A8B098;}
+.f-input.multi{min-height:58px;align-items:flex-start;font-size:11px;color:#A8B098;}
+.f-row{display:flex;gap:8px;}.f-row .f-group{flex:1;}
+.f-chev{color:#A8B098;font-size:12px;}
+.vbadge{font-size:9px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:5px;font-weight:600;}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+/* Chips */
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--text);cursor:pointer;}
+.chip.on{background:var(--olive-mid);border-color:var(--olive-mid);color:#fff;}
+/* Type cards */
+.type-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:13px;margin-bottom:9px;cursor:pointer;}
+.type-card.sel{border-color:var(--olive-mid);background:var(--olive-light);}
+.type-icon{width:42px;height:42px;border-radius:11px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.type-card.sel .type-icon{background:var(--olive-pale);}
+.type-info{flex:1;}.type-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}.type-desc{font-size:10px;color:var(--muted);}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.type-card.sel .radio{background:var(--olive-mid);border-color:var(--olive-mid);}
+.radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;}
+/* Toggles */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--text);}
+.toggle-info .ts{font-size:10px;color:var(--muted);}
+.toggle{width:38px;height:22px;border-radius:11px;background:#BEC8AE;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--olive-mid);}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on .toggle-knob{left:18px;}
+/* Alerts */
+.info-alert{background:var(--blue-bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.ia-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ia-text{font-size:10px;color:var(--blue);line-height:1.5;}
+.warn-alert{background:var(--amber-light);border-left:3px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:10px;color:#8B6A3A;margin-bottom:10px;line-height:1.5;}
+.warn-alert strong{color:#C47E2A;}
+.success-note{background:var(--olive-light);border-left:3px solid var(--olive-mid);border-radius:6px;padding:8px 10px;font-size:10px;color:var(--olive);margin-bottom:10px;line-height:1.5;}
+/* ── PRODUCT / ITEM CARD ── */
+.item-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.ic-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;}
+.ic-trek{background:linear-gradient(135deg,#C8D8B8,#A8C098);}
+.ic-camp{background:linear-gradient(135deg,#C8C8A8,#A8A888);}
+.ic-water{background:linear-gradient(135deg,#A8C8D8,#88A8C0);}
+.ic-cold{background:linear-gradient(135deg,#C8C8E8,#A8A8C8);}
+.ic-bike{background:linear-gradient(135deg,#D8C8A8,#C0A888);}
+.ic-status{position:absolute;top:8px;right:8px;font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.ic-live{background:var(--green-bg);color:var(--green);}
+.ic-draft{background:#FDF0DC;color:#C47E2A;}
+.ic-body{padding:10px 14px 8px;}
+.ic-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ic-meta{font-size:10px;color:var(--muted);margin-bottom:8px;}
+.ic-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;}
+.ic-cell{background:var(--cream);border-radius:7px;padding:6px 9px;}
+.icl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px;}
+.icv{font-size:11px;font-weight:600;color:var(--text);}
+.icv.olive{color:var(--olive-mid);}
+.ic-actions{display:flex;gap:6px;padding:0 14px 10px;}
+.ic-btn{flex:1;border:1px solid var(--border);border-radius:8px;padding:6px;font-size:10px;font-weight:500;color:var(--muted);background:#fff;cursor:pointer;text-align:center;}
+.ic-btn.primary{background:var(--olive-mid);color:#fff;border-color:var(--olive-mid);}
+/* Category grid */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.cat-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;}
+.cat-card.sel{border-color:var(--olive-mid);background:var(--olive-light);}
+.cat-icon{font-size:22px;margin-bottom:4px;}
+.cat-name{font-size:9px;font-weight:500;color:var(--text);}
+/* Source link card */
+.source-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.source-card.primary-source{border-color:var(--olive-mid);background:var(--olive-light);}
+.src-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.src-amazon{background:#FF9900;color:#fff;}
+.src-flip{background:#2874F0;color:#fff;}
+.src-myntra{background:#FF3F6C;color:#fff;}
+.src-website{background:var(--olive);color:#fff;}
+.src-whatsapp{background:#25D366;color:#fff;}
+.src-own{background:var(--navy);color:#fff;}
+.src-info{flex:1;}
+.src-name{font-size:11px;font-weight:600;color:var(--text);}
+.src-url{font-size:10px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;}
+.src-tag{font-size:9px;font-weight:600;background:var(--olive-light);color:var(--olive-mid);padding:2px 7px;border-radius:5px;}
+.src-primary{font-size:9px;font-weight:600;background:var(--olive-mid);color:#fff;padding:2px 7px;border-radius:5px;}
+.src-del{color:#A8B098;font-size:16px;cursor:pointer;line-height:1;}
+/* Location tag card */
+.loc-tag{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:7px;}
+.loc-icon{font-size:16px;}
+.loc-info{flex:1;}
+.loc-name{font-size:11px;font-weight:500;color:var(--text);}
+.loc-sub{font-size:10px;color:var(--muted);}
+.loc-remove{font-size:11px;color:var(--muted);cursor:pointer;padding:2px 8px;border-radius:5px;border:1px solid var(--border);}
+/* Trek/activity tag */
+.tag-pill{display:inline-flex;align-items:center;gap:5px;background:var(--olive-light);border:1px solid var(--olive-pale);border-radius:20px;padding:4px 10px;font-size:10px;color:var(--olive-mid);font-weight:500;margin:3px;}
+.tag-pill .tp-remove{color:var(--olive-mid);cursor:pointer;font-size:11px;margin-left:2px;}
+/* Image upload grid */
+.img-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.img-thumb{border-radius:10px;overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;}
+.ig1{background:#C8D8B8;}.ig2{background:#D8C8A8;}.ig3{background:#C8C8D8;}.ig4{background:#D8B8C8;}
+.img-cv{position:absolute;bottom:4px;left:4px;background:var(--olive-mid);color:#fff;font-size:8px;font-weight:600;padding:2px 5px;border-radius:4px;}
+.img-add{aspect-ratio:1;border-radius:10px;border:1.5px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#A8B098;background:#F5F7F0;cursor:pointer;}
+/* Seller preview */
+.seller-preview{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.sp-cover{height:90px;background:linear-gradient(135deg,#C8D8B8,#A8C098);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.sp-avatar{width:60px;height:60px;border-radius:50%;background:var(--olive-mid);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;position:absolute;bottom:-24px;left:16px;}
+.sp-info{padding:32px 14px 14px;}
+.sp-name{font-size:15px;font-weight:600;color:var(--text);}
+.sp-sub{font-size:11px;color:var(--muted);}
+.sp-stats{display:flex;gap:12px;margin-top:10px;}
+.sps{text-align:center;}
+.sps-val{font-size:14px;font-weight:600;color:var(--olive-mid);}
+.sps-label{font-size:9px;color:var(--muted);}
+/* Review */
+.review-section{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.rs-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:11px;border-bottom:1px solid var(--cream2);}
+.rs-row:last-child{border-bottom:none;}
+.rs-key{color:var(--muted);}
+.rs-val{color:var(--text);}
+.rs-val.green{color:var(--green);}
+.rs-val.amber{color:var(--amber);}
+.rs-val.olive{color:var(--olive-mid);}
+/* Doc rows */
+.doc-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.doc-icon{width:36px;height:36px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.doc-info{flex:1;}.doc-name{font-size:11px;font-weight:500;color:var(--text);}.doc-sub{font-size:10px;color:var(--muted);}
+.dst-done{color:var(--green);font-size:10px;font-weight:600;}
+.dst-req{color:#A8B098;font-size:10px;}
+/* Bottom nav */
+.bot-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:10px 16px 16px;z-index:10;}
+.bn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-size:12px;font-weight:500;color:#5A6050;cursor:pointer;}
+.bn-fill{background:var(--olive-mid);border:none;border-radius:10px;padding:10px 24px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;}
+/* Labels */
+.screen-label-outer{text-align:center;margin-top:10px;}
+.screen-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.screen-label-title{font-size:12px;font-weight:500;color:var(--navy);margin-top:2px;}
+.progress-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;}
+.pf-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;}
+.pf-num{width:18px;height:18px;border-radius:50%;background:var(--olive-mid);color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.add-dashed{width:100%;border:1.5px dashed var(--border);border-radius:12px;padding:10px;background:transparent;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;}
+/* Variation row */
+.var-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:7px;}
+.var-info{font-size:11px;color:var(--text);}
+.var-sub{font-size:10px;color:var(--muted);}
+.var-stock{font-size:10px;font-weight:600;color:var(--olive-mid);}
+/* Price block */
+.price-summary{background:var(--olive-light);border:1.5px solid var(--olive-pale);border-radius:12px;padding:12px;margin-bottom:10px;}
+.ps-title{font-size:11px;font-weight:600;color:var(--olive);margin-bottom:8px;}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ps-cell{background:#fff;border-radius:8px;padding:8px 10px;}
+.psl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.psv{font-size:12px;font-weight:600;color:var(--text);}
+.psv.olive{color:var(--olive-mid);}
+</style>
+</head>
+<body>
+
+<h1 class="app-title">StayDirect – Gear &amp; Apparel Seller Onboarding</h1>
+<p class="app-sub">Business Account · Outdoor Gear &amp; Clothing Marketplace · 9 Screens · iOS &amp; Android</p>
+<div class="hint-bar"><span>🎒</span> Scroll right to see all 9 screens · All elements are interactive · Open in browser for best experience</div>
+
+<div class="scroll-outer">
+<div class="screens-row">
+
+<!-- ════════════════════════════════
+     SCREEN 1 — SELLER TYPE & ID
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 1 of 9</div>
+    <div class="s-title">What kind of seller are you?</div>
+    <div class="s-sub">Your type shapes your profile &amp; catalogue options</div>
+  </div>
+  <div class="seller-id-banner">
+    <div><div class="sid-label">Your Unique Seller ID</div><div class="sid-code">GRS-IN-04182-AM</div></div>
+    <div class="sid-copy" onclick="this.textContent='Copied ✓'">Copy ID</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🪪</div><div class="ia-text">Your Seller ID <strong>GRS-IN-04182-AM</strong> is permanent. Buyers can find and follow your store directly using this ID. Appears on all item listings and order links.</div></div>
+
+    <div class="type-card sel" onclick="selType(this)">
+      <div class="type-icon">🏬</div>
+      <div class="type-info"><div class="type-name">Brand / Online Store</div><div class="type-desc">Own brand, D2C store, or established online retailer</div></div>
+      <div class="radio"><div class="radio-dot"></div></div>
+    </div>
+    <div class="type-card" onclick="selType(this)">
+      <div class="type-icon">🏪</div>
+      <div class="type-info"><div class="type-name">Local Gear Shop</div><div class="type-desc">Physical shop with trekking / adventure gear</div></div>
+      <div class="radio"></div>
+    </div>
+    <div class="type-card" onclick="selType(this)">
+      <div class="type-icon">🏭</div>
+      <div class="type-info"><div class="type-name">Manufacturer / Wholesaler</div><div class="type-desc">Makes or bulk-supplies outdoor clothing &amp; gear</div></div>
+      <div class="radio"></div>
+    </div>
+    <div class="type-card" onclick="selType(this)">
+      <div class="type-icon">🤝</div>
+      <div class="type-info"><div class="type-name">Reseller / Affiliate</div><div class="type-desc">Curates or resells other brands — links buyers to sources</div></div>
+      <div class="radio"></div>
+    </div>
+
+    <div class="sec-div">Product categories you offer <span class="req">*</span></div>
+    <div class="chip-wrap">
+      <div class="chip on" onclick="toggleChip(this)">🥾 Trekking Footwear</div>
+      <div class="chip on" onclick="toggleChip(this)">🧥 Jackets &amp; Layers</div>
+      <div class="chip on" onclick="toggleChip(this)">🎒 Backpacks &amp; Bags</div>
+      <div class="chip" onclick="toggleChip(this)">🩳 Trek Pants &amp; Shorts</div>
+      <div class="chip" onclick="toggleChip(this)">🧤 Gloves &amp; Accessories</div>
+      <div class="chip" onclick="toggleChip(this)">⛺ Tents &amp; Shelter</div>
+      <div class="chip" onclick="toggleChip(this)">🛏️ Sleeping Bags</div>
+      <div class="chip" onclick="toggleChip(this)">🧢 Headwear</div>
+      <div class="chip" onclick="toggleChip(this)">🔦 Gear &amp; Tools</div>
+      <div class="chip" onclick="toggleChip(this)">🩺 First Aid Kits</div>
+      <div class="chip" onclick="toggleChip(this)">🌊 Watersports Gear</div>
+      <div class="chip" onclick="toggleChip(this)">🚵 Cycling Gear</div>
+    </div>
+
+    <div class="sec-div">Years of operation <span class="req">*</span></div>
+    <div class="chip-wrap">
+      <div class="chip" onclick="toggleChip(this)">Just started</div>
+      <div class="chip on" onclick="toggleChip(this)">1 – 3 years</div>
+      <div class="chip" onclick="toggleChip(this)">3 – 7 years</div>
+      <div class="chip" onclick="toggleChip(this)">7+ years</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-fill" style="width:100%;">Continue</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 1</div><div class="screen-label-title">Seller Type &amp; Unique ID</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 2 — SELLER PROFILE
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 2 of 9</div>
+    <div class="s-title">Store profile &amp; contact</div>
+    <div class="s-sub">Shown on your store page and all product listings</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <!-- Store logo -->
+    <div class="sec-div">Store logo / brand photo</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+      <div style="width:68px;height:68px;border-radius:14px;background:linear-gradient(135deg,#C8D8B8,#A8C098);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid var(--border);flex-shrink:0;">🎒</div>
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;">Brand logo or store photo</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Square · min 400×400px</div>
+        <button style="background:var(--olive-mid);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:500;cursor:pointer;">Upload Logo</button>
+      </div>
+    </div>
+
+    <div class="info-alert"><div class="ia-icon">💡</div><div class="ia-text">Your <strong>legal name</strong> is for verification. Your <strong>store / brand name</strong> is what buyers see. They can be different — e.g., 'Amit Malhotra' operates 'Summit Gear India'.</div></div>
+
+    <div class="sec-div">Store identity</div>
+    <div class="f-group"><div class="f-label">Legal name / proprietor name <span class="req">*</span></div><div class="f-input">Amit Ramesh Malhotra</div></div>
+    <div class="f-group"><div class="f-label">Store / brand name <span class="req">*</span></div><div class="f-input">Summit Gear India</div></div>
+    <div class="f-group"><div class="f-label">Store tagline <span class="req">*</span></div><div class="f-input ph">"Gear up for every mountain, every season"</div></div>
+    <div class="f-group"><div class="f-label">About the store <span class="req">*</span> <span class="opt">min 50 words</span></div><div class="f-input multi">Tell buyers about your brand, what you specialise in, quality certifications, or uniqueness…</div></div>
+
+    <div class="sec-div">Contact details</div>
+    <div class="f-row">
+      <div class="f-group" style="flex:0 0 78px;"><div class="f-label">Code</div><div class="f-input">🇮🇳 +91</div></div>
+      <div class="f-group"><div class="f-label">Mobile <span class="req">*</span></div><div class="f-input">97110 44567 <span class="vbadge">✓ OTP</span></div></div>
+    </div>
+    <div class="f-group"><div class="f-label">WhatsApp <span class="opt">(for buyer enquiries)</span></div><div class="f-input ph">Same as mobile or different…</div></div>
+    <div class="f-group"><div class="f-label">Email <span class="req">*</span></div><div class="f-input">amit@summitgear.in <span class="vbadge">✓ Verified</span></div></div>
+    <div class="f-group"><div class="f-label">Customer support number <span class="opt">(optional)</span></div><div class="f-input ph">Dedicated buyer support line…</div></div>
+
+    <div class="sec-div">Business address</div>
+    <div class="f-group"><div class="f-label">Address <span class="req">*</span></div><div class="f-input">12-B, Industrial Area Phase 2, Chandigarh</div></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">City <span class="req">*</span></div><div class="f-input">Chandigarh</div></div>
+      <div class="f-group"><div class="f-label">PIN <span class="req">*</span></div><div class="f-input">160002</div></div>
+    </div>
+
+    <div class="sec-div">Online store links <span class="opt">(where buyers can purchase)</span></div>
+    <div class="f-group"><div class="f-label">Own website / store</div><div class="f-input">https://www.summitgear.in</div></div>
+    <div class="f-group"><div class="f-label">Amazon India store URL</div><div class="f-input ph">https://www.amazon.in/stores/…</div></div>
+    <div class="f-group"><div class="f-label">Flipkart store URL</div><div class="f-input ph">https://www.flipkart.com/seller/…</div></div>
+    <div class="f-group"><div class="f-label">Other marketplace URLs <span class="opt">(Myntra, Meesho, Nykaa, etc.)</span></div><div class="f-input ph">Add other store links…</div></div>
+
+    <div class="sec-div">Social media</div>
+    <div class="f-group"><div class="f-label">Instagram</div><div class="f-input"><span style="color:var(--muted);">@</span>summitgearindia</div></div>
+    <div class="f-group"><div class="f-label">YouTube / product videos</div><div class="f-input ph">Channel URL…</div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 2</div><div class="screen-label-title">Store Profile &amp; Contact</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 3 — PRODUCT CATALOGUE (MANAGER)
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 3 of 9</div>
+    <div class="s-title">Your products</div>
+    <div class="s-sub">Add all items you sell. Each gets its own listing &amp; purchase links.</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🛍️</div><div class="ia-text">Add each product separately with photos, sizes, purchase links, and optional location tags. Use <strong>Clone</strong> to quickly duplicate similar products (e.g., same jacket in different colours).</div></div>
+
+    <div class="sec-div">Your catalogue (3 products added)</div>
+
+    <div class="item-card">
+      <div class="ic-img ic-trek">🥾<div class="ic-status ic-live">🟢 Live</div></div>
+      <div class="ic-body">
+        <div class="ic-name">Quechua MH500 Trek Boots</div>
+        <div class="ic-meta">🥾 Trekking Footwear · Sizes 6–11 · Waterproof</div>
+        <div class="ic-grid">
+          <div class="ic-cell"><div class="icl">Price from</div><div class="icv olive">₹4,999</div></div>
+          <div class="ic-cell"><div class="icl">Purchase via</div><div class="icv">3 links</div></div>
+        </div>
+      </div>
+      <div class="ic-actions"><div class="ic-btn">✏️ Edit</div><div class="ic-btn">📋 Clone</div><div class="ic-btn primary">🔗 Links</div></div>
+    </div>
+
+    <div class="item-card">
+      <div class="ic-img ic-cold">🧥<div class="ic-status ic-live">🟢 Live</div></div>
+      <div class="ic-body">
+        <div class="ic-name">Summit Shield Hardshell Jacket</div>
+        <div class="ic-meta">🧥 Jackets &amp; Layers · S–XXL · 4 colours</div>
+        <div class="ic-grid">
+          <div class="ic-cell"><div class="icl">Price from</div><div class="icv olive">₹8,500</div></div>
+          <div class="ic-cell"><div class="icl">Purchase via</div><div class="icv">Own website</div></div>
+        </div>
+      </div>
+      <div class="ic-actions"><div class="ic-btn">✏️ Edit</div><div class="ic-btn">📋 Clone</div><div class="ic-btn primary">🔗 Links</div></div>
+    </div>
+
+    <div class="item-card">
+      <div class="ic-img ic-camp">🎒<div class="ic-status ic-draft">Draft</div></div>
+      <div class="ic-body">
+        <div class="ic-name">TrailMate 55L Backpack</div>
+        <div class="ic-meta">🎒 Backpacks &amp; Bags · One size · 2 colours</div>
+        <div class="ic-grid">
+          <div class="ic-cell"><div class="icl">Price from</div><div class="icv olive">₹5,200</div></div>
+          <div class="ic-cell"><div class="icl">Status</div><div class="icv" style="color:var(--amber);">Missing photos</div></div>
+        </div>
+      </div>
+      <div class="ic-actions"><div class="ic-btn">✏️ Edit</div><div class="ic-btn primary">Complete</div></div>
+    </div>
+
+    <!-- Add new product -->
+    <div class="sec-div">Add a new product — choose category</div>
+    <div class="cat-grid">
+      <div class="cat-card sel" onclick="selCat(this)"><div class="cat-icon">🥾</div><div class="cat-name">Footwear</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🧥</div><div class="cat-name">Jackets / Layers</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🎒</div><div class="cat-name">Bags / Packs</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🩳</div><div class="cat-name">Pants / Shorts</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🧤</div><div class="cat-name">Gloves / Acc.</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">⛺</div><div class="cat-name">Tents / Camp</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🛏️</div><div class="cat-name">Sleeping Bags</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🔦</div><div class="cat-name">Gear / Tools</div></div>
+      <div class="cat-card" onclick="selCat(this)"><div class="cat-icon">🌊</div><div class="cat-name">Watersports</div></div>
+    </div>
+    <button class="bn-fill" style="width:100%;margin-bottom:8px;">+ Add Footwear Product →</button>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Continue</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 3</div><div class="screen-label-title">Product Catalogue</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 4 — PRODUCT DETAILS
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 4 of 9</div>
+    <div class="s-title">Product details</div>
+    <div class="s-sub">Quechua MH500 Trek Boots — add all specifications</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+
+    <div class="f-group"><div class="f-label">Product name <span class="req">*</span></div><div class="f-input">Quechua MH500 Waterproof Trek Boots</div></div>
+    <div class="f-group"><div class="f-label">Brand name <span class="opt">(if different from store)</span></div><div class="f-input">Quechua (Decathlon)</div></div>
+    <div class="f-group"><div class="f-label">Product description <span class="req">*</span> <span class="opt">min 50 words</span></div><div class="f-input multi">Mid-cut waterproof trekking boots designed for mountain trails up to difficulty level 3. Sympatex membrane keeps feet dry, vibram-inspired sole for grip…</div></div>
+
+    <!-- Category & gender -->
+    <div class="sec-div">Category &amp; type</div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Category <span class="req">*</span></div><div class="f-input">Trekking Footwear <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Sub-type</div><div class="f-input">Mid-cut boots <span class="f-chev">›</span></div></div>
+    </div>
+    <div class="f-group"><div class="f-label">Gender</div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">👨 Men</div>
+        <div class="chip on" onclick="toggleChip(this)">👩 Women</div>
+        <div class="chip" onclick="toggleChip(this)">🧒 Kids / Youth</div>
+        <div class="chip" onclick="toggleChip(this)">⚥ Unisex</div>
+      </div>
+    </div>
+
+    <!-- Key features -->
+    <div class="sec-div">Key features <span class="opt">(shown as badges on listing)</span></div>
+    <div class="chip-wrap">
+      <div class="chip on" onclick="toggleChip(this)">💧 Waterproof</div>
+      <div class="chip on" onclick="toggleChip(this)">🧊 Anti-slip sole</div>
+      <div class="chip on" onclick="toggleChip(this)">🏔️ High-altitude rated</div>
+      <div class="chip" onclick="toggleChip(this)">⚡ Quick-dry</div>
+      <div class="chip" onclick="toggleChip(this)">♻️ Sustainable materials</div>
+      <div class="chip" onclick="toggleChip(this)">🌡️ Insulated</div>
+      <div class="chip on" onclick="toggleChip(this)">⚖️ Lightweight</div>
+      <div class="chip" onclick="toggleChip(this)">🛡️ Ankle support</div>
+      <div class="chip" onclick="toggleChip(this)">🔒 Puncture-resistant</div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="sec-div">Pricing</div>
+    <div class="price-summary">
+      <div class="ps-title">Product pricing summary</div>
+      <div class="ps-grid">
+        <div class="ps-cell"><div class="psl">MRP / listed price</div><div class="psv olive">₹5,999</div></div>
+        <div class="ps-cell"><div class="psl">Selling price (from)</div><div class="psv olive">₹4,999</div></div>
+        <div class="ps-cell"><div class="psl">Discount</div><div class="psv">17% off</div></div>
+        <div class="ps-cell"><div class="psl">Price display</div><div class="psv">Varies by size</div></div>
+      </div>
+    </div>
+    <div class="info-alert"><div class="ia-icon">💡</div><div class="ia-text">Buyers are redirected to your store link to purchase. Price here is for display and search filtering only — the actual transaction happens on your linked platform.</div></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">MRP / listed price <span class="req">*</span></div><div class="f-input">₹5,999</div></div>
+      <div class="f-group"><div class="f-label">Selling price (from) <span class="req">*</span></div><div class="f-input">₹4,999</div></div>
+    </div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Price varies by size / variant</div><div class="ts">Set different prices per size in Variations</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+
+    <!-- Material & certifications -->
+    <div class="sec-div">Material &amp; certifications <span class="opt">(optional)</span></div>
+    <div class="f-group"><div class="f-label">Primary material</div><div class="f-input ph">e.g. Sympatex membrane, Vibram sole…</div></div>
+    <div class="f-group"><div class="f-label">Quality / safety certifications</div><div class="f-input ph">e.g. UIAA certified, ISO 20345, CE…</div></div>
+    <div class="f-group"><div class="f-label">Country of origin</div><div class="f-input">India <span class="f-chev">›</span></div></div>
+    <div class="f-group"><div class="f-label">SKU / Model number <span class="opt">(optional)</span></div><div class="f-input ph">MH500-BLK-M-EU42</div></div>
+
+    <!-- Suitability tags -->
+    <div class="sec-div">Best suited for</div>
+    <div class="chip-wrap">
+      <div class="chip on" onclick="toggleChip(this)">🏔️ High-altitude treks</div>
+      <div class="chip on" onclick="toggleChip(this)">🌧️ Monsoon trekking</div>
+      <div class="chip" onclick="toggleChip(this)">❄️ Snow treks</div>
+      <div class="chip" onclick="toggleChip(this)">🌿 Forest trails</div>
+      <div class="chip on" onclick="toggleChip(this)">🪨 Rocky terrain</div>
+      <div class="chip" onclick="toggleChip(this)">🚵 Trail running</div>
+      <div class="chip" onclick="toggleChip(this)">🏕️ Camping</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 4</div><div class="screen-label-title">Product Details</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 5 — SIZES, VARIANTS & PHOTOS
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 5 of 9</div>
+    <div class="s-title">Sizes, variants &amp; photos</div>
+    <div class="s-sub">MH500 Trek Boots — add all available options</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+
+    <!-- Sizes -->
+    <div class="sec-div">Available sizes <span class="opt">(select all that apply)</span></div>
+    <div class="chip-wrap" style="margin-bottom:10px;">
+      <div class="chip" onclick="toggleChip(this)">UK 5</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 6</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 7</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 8</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 9</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 10</div>
+      <div class="chip on" onclick="toggleChip(this)">UK 11</div>
+      <div class="chip" onclick="toggleChip(this)">UK 12</div>
+    </div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Different price per size</div><div class="ts">E.g., larger sizes may cost more</div></div><div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+
+    <!-- Colours -->
+    <div class="sec-div">Available colours <span class="opt">(select all that apply)</span></div>
+    <div class="chip-wrap" style="margin-bottom:10px;">
+      <div class="chip on" onclick="toggleChip(this)">⬛ Black</div>
+      <div class="chip on" onclick="toggleChip(this)">🩶 Grey</div>
+      <div class="chip" onclick="toggleChip(this)">🟤 Brown</div>
+      <div class="chip" onclick="toggleChip(this)">🟢 Olive Green</div>
+      <div class="chip" onclick="toggleChip(this)">🔵 Navy Blue</div>
+    </div>
+
+    <!-- Variant rows -->
+    <div class="sec-div">Variant availability &amp; stock status</div>
+    <div class="var-row">
+      <div><div class="var-info">UK 6–8 · Black / Grey</div><div class="var-sub">Available in UK 6, 7, 8 — Black and Grey</div></div>
+      <div class="var-stock">In stock</div>
+    </div>
+    <div class="var-row">
+      <div><div class="var-info">UK 9–11 · Black</div><div class="var-sub">Available in UK 9, 10, 11 — Black only</div></div>
+      <div class="var-stock">In stock</div>
+    </div>
+    <div class="var-row" style="opacity:.5;">
+      <div><div class="var-info">UK 9–11 · Grey</div><div class="var-sub">UK 9–11 in Grey</div></div>
+      <div style="font-size:10px;font-weight:600;color:var(--red);">Out of stock</div>
+    </div>
+    <button class="add-dashed">+ Add size / colour variant</button>
+
+    <!-- Dimensions & weight -->
+    <div class="sec-div">Product dimensions &amp; weight <span class="opt">(optional)</span></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Weight per pair</div><div class="f-input">620g <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Pack dimensions</div><div class="f-input ph">L×W×H cm</div></div>
+    </div>
+
+    <!-- Product photos -->
+    <div class="sec-div">Product photos <span class="req">*</span> <span class="opt">min 3 · max 10</span></div>
+    <div class="warn-alert"><strong>Required:</strong> Main front view (cover), side view, sole/grip detail. Clean white or natural background preferred. Additional: lifestyle shot on trail, packaging, size label.</div>
+    <div class="img-grid-4">
+      <div class="img-thumb ig1">🥾<div class="img-cv">COVER</div></div>
+      <div class="img-thumb ig2">🥾</div>
+      <div class="img-thumb ig3">🧵</div>
+      <div class="img-add"><div style="font-size:16px;">📷</div><div>Add</div></div>
+    </div>
+    <div class="img-grid-4" style="margin-top:0;">
+      <div class="img-add"><div style="font-size:16px;">+</div><div>Lifestyle</div></div>
+      <div class="img-add"><div style="font-size:16px;">+</div><div>Detail</div></div>
+      <div class="img-add"><div style="font-size:16px;">+</div><div>Size tag</div></div>
+      <div class="img-add"><div style="font-size:16px;">+</div><div>Box</div></div>
+    </div>
+
+    <!-- Size guide -->
+    <div class="sec-div">Size guide / fit chart <span class="opt">(recommended)</span></div>
+    <div style="border:1.5px dashed var(--border);border-radius:12px;padding:12px;background:#F5F7F0;text-align:center;cursor:pointer;margin-bottom:8px;">
+      <div style="font-size:20px;margin-bottom:4px;">📐</div>
+      <div style="font-size:11px;font-weight:500;color:var(--text);">Upload size guide image</div>
+      <div style="font-size:10px;color:var(--muted);">Shown on product page to help buyers choose the right size</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 5</div><div class="screen-label-title">Sizes, Variants &amp; Photos</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 6 — PURCHASE SOURCES & LINKS
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 6 of 9</div>
+    <div class="s-title">Where to buy this product</div>
+    <div class="s-sub">MH500 Trek Boots — add all purchase sources</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🔗</div><div class="ia-text">Buyers on StayDirect are shown this product and <strong>redirected to your chosen platform</strong> to complete the purchase. Add all places where this product is available so buyers can choose.</div></div>
+
+    <!-- Existing sources -->
+    <div class="sec-div">Purchase sources (3 added)</div>
+
+    <div class="source-card primary-source">
+      <div class="src-icon src-website">🌐</div>
+      <div class="src-info">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div class="src-name">Own Website</div>
+          <span class="src-primary">Primary</span>
+        </div>
+        <div class="src-url">summitgear.in/boots/mh500</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);cursor:pointer;">✏️</div>
+    </div>
+
+    <div class="source-card">
+      <div class="src-icon src-amazon">A</div>
+      <div class="src-info">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div class="src-name">Amazon India</div>
+          <span class="src-tag">Marketplace</span>
+        </div>
+        <div class="src-url">amazon.in/dp/B0CXXX…</div>
+      </div>
+      <div class="src-del" onclick="this.closest('.source-card').remove()">×</div>
+    </div>
+
+    <div class="source-card">
+      <div class="src-icon src-whatsapp">💬</div>
+      <div class="src-info">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div class="src-name">WhatsApp Order</div>
+          <span class="src-tag">Direct</span>
+        </div>
+        <div class="src-url">wa.me/9711044567?text=Order+MH500</div>
+      </div>
+      <div class="src-del" onclick="this.closest('.source-card').remove()">×</div>
+    </div>
+
+    <!-- Add new source -->
+    <div class="sec-div">Add another purchase source</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;" onclick="this.style.borderColor='var(--olive-mid)';this.style.background='var(--olive-light)'">
+        <div style="font-size:20px;margin-bottom:4px;background:#FF9900;color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:14px;font-weight:700;">A</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">Amazon</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;background:#2874F0;color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">F</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">Flipkart</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;background:#FF3F6C;color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">M</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">Myntra</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+        <div style="font-size:20px;margin-bottom:4px;background:#25D366;color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">💬</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">WhatsApp</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;background:var(--olive);color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">🌐</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">Own Website</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+        <div style="font-size:20px;margin-bottom:4px;background:var(--navy);color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">+</div>
+        <div style="font-size:9px;font-weight:500;color:var(--text);">Other URL</div>
+      </div>
+    </div>
+
+    <!-- Link input -->
+    <div class="f-group"><div class="f-label">Purchase / product URL <span class="req">*</span></div><div class="f-input ph">Paste direct product link…</div></div>
+    <div class="f-group"><div class="f-label">Display label <span class="opt">(how it shows to buyer)</span></div><div class="f-input ph">e.g. "Buy on Amazon", "Shop at Flipkart"…</div></div>
+    <div class="f-group"><div class="f-label">Price on this platform <span class="opt">(may differ by store)</span></div><div class="f-input ph">₹4,999 or "Check link for price"…</div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Set as primary purchase link</div><div class="ts">Shown as the main "Buy Now" button on listing</div></div><div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <button style="background:var(--olive-mid);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:12px;font-weight:600;cursor:pointer;width:100%;">+ Add This Source</button>
+
+    <div class="sec-div" style="margin-top:12px;">Buyer experience preview</div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;">
+      <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:8px;">🥾 MH500 Trek Boots — Where to buy</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--olive-mid);border-radius:9px;padding:9px 12px;">
+          <span style="font-size:11px;font-weight:600;color:#fff;">🌐 Buy on summitgear.in</span>
+          <span style="font-size:10px;color:rgba(255,255,255,0.8);">₹4,999 →</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#FF9900;border-radius:9px;padding:9px 12px;">
+          <span style="font-size:11px;font-weight:600;color:#fff;">A Amazon India</span>
+          <span style="font-size:10px;color:rgba(255,255,255,0.8);">Check price →</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#25D366;border-radius:9px;padding:9px 12px;">
+          <span style="font-size:11px;font-weight:600;color:#fff;">💬 WhatsApp Order</span>
+          <span style="font-size:10px;color:rgba(255,255,255,0.8);">Chat to order →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 6</div><div class="screen-label-title">Purchase Sources &amp; Links</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 7 — LOCATION & TREK TAGS
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 7 of 9</div>
+    <div class="s-title">Location &amp; trek tags</div>
+    <div class="s-sub">MH500 Trek Boots — optional but boosts discovery</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="success-note">🌿 <strong>Location tagging is optional.</strong> Adding region or trek tags dramatically improves discovery — when someone searches for gear near Manali or for the Hampta Pass trek, your product will appear in results.</div>
+
+    <!-- Region tags -->
+    <div class="sec-div">Regions where this product is recommended <span class="opt">(optional)</span></div>
+    <div class="info-alert"><div class="ia-icon">📍</div><div class="ia-text">Tag regions where this product is particularly useful or commonly needed. Boots suited for Himalayan cold treks will appear when someone in Manali or Leh searches for trekking footwear.</div></div>
+    <div class="chip-wrap" style="margin-bottom:8px;">
+      <div class="chip on" onclick="toggleChip(this)">🏔️ Himachal Pradesh</div>
+      <div class="chip on" onclick="toggleChip(this)">🏔️ Uttarakhand</div>
+      <div class="chip on" onclick="toggleChip(this)">🏔️ Ladakh</div>
+      <div class="chip" onclick="toggleChip(this)">🏔️ Kashmir</div>
+      <div class="chip" onclick="toggleChip(this)">🌿 Northeast India</div>
+      <div class="chip" onclick="toggleChip(this)">🌄 Western Ghats</div>
+      <div class="chip" onclick="toggleChip(this)">🌴 Andaman &amp; Nicobar</div>
+      <div class="chip" onclick="toggleChip(this)">🏕️ Rajasthan</div>
+      <div class="chip" onclick="toggleChip(this)">🌊 Goa / Coastal</div>
+    </div>
+    <div class="f-input ph" style="font-size:11px;cursor:pointer;margin-bottom:10px;">+ Add a specific city or district…</div>
+
+    <!-- Active region tags -->
+    <div class="loc-tag">
+      <div class="loc-icon">🏔️</div>
+      <div class="loc-info"><div class="loc-name">Himachal Pradesh</div><div class="loc-sub">Manali, Shimla, Spiti, Dharamshala</div></div>
+      <div class="loc-remove" onclick="this.closest('.loc-tag').remove()">Remove</div>
+    </div>
+    <div class="loc-tag">
+      <div class="loc-icon">🏔️</div>
+      <div class="loc-info"><div class="loc-name">Uttarakhand</div><div class="loc-sub">Rishikesh, Kedarnath, Auli, Munsiyari</div></div>
+      <div class="loc-remove" onclick="this.closest('.loc-tag').remove()">Remove</div>
+    </div>
+    <div class="loc-tag">
+      <div class="loc-icon">🏔️</div>
+      <div class="loc-info"><div class="loc-name">Ladakh</div><div class="loc-sub">Leh, Nubra, Pangong, Zanskar</div></div>
+      <div class="loc-remove" onclick="this.closest('.loc-tag').remove()">Remove</div>
+    </div>
+
+    <!-- Trek tags -->
+    <div class="sec-div">Tag to specific treks <span class="opt">(optional — highly recommended)</span></div>
+    <div class="info-alert"><div class="ia-icon">🥾</div><div class="ia-text">When someone reads about the Hampta Pass trek on StayDirect, they'll see gear recommended for that trek. Tag your product to the treks it's best suited for.</div></div>
+    <div class="chip-wrap" style="margin-bottom:8px;">
+      <div class="chip on" onclick="toggleChip(this)">Hampta Pass</div>
+      <div class="chip on" onclick="toggleChip(this)">Kedarkantha</div>
+      <div class="chip on" onclick="toggleChip(this)">Chadar Trek</div>
+      <div class="chip" onclick="toggleChip(this)">Roopkund</div>
+      <div class="chip" onclick="toggleChip(this)">Valley of Flowers</div>
+      <div class="chip" onclick="toggleChip(this)">Pin Parvati Pass</div>
+      <div class="chip" onclick="toggleChip(this)">Bali Pass</div>
+      <div class="chip" onclick="toggleChip(this)">Goecha La</div>
+    </div>
+    <div class="f-input ph" style="font-size:11px;cursor:pointer;margin-bottom:10px;">+ Search and add any trek name…</div>
+    <!-- Active trek tags -->
+    <div style="flex-wrap:wrap;display:flex;">
+      <span class="tag-pill">Hampta Pass<span class="tp-remove" onclick="this.parentElement.remove()">×</span></span>
+      <span class="tag-pill">Kedarkantha<span class="tp-remove" onclick="this.parentElement.remove()">×</span></span>
+      <span class="tag-pill">Chadar Trek<span class="tp-remove" onclick="this.parentElement.remove()">×</span></span>
+    </div>
+
+    <!-- Activity tags -->
+    <div class="sec-div">Tag to adventure activities <span class="opt">(optional)</span></div>
+    <div class="chip-wrap" style="margin-bottom:8px;">
+      <div class="chip on" onclick="toggleChip(this)">🧗 Rock climbing</div>
+      <div class="chip" onclick="toggleChip(this)">🚵 Mountain biking</div>
+      <div class="chip on" onclick="toggleChip(this)">🏕️ Camping</div>
+      <div class="chip" onclick="toggleChip(this)">🌊 River crossing</div>
+      <div class="chip" onclick="toggleChip(this)">❄️ Winter sports</div>
+      <div class="chip" onclick="toggleChip(this)">🪂 Paragliding</div>
+    </div>
+
+    <!-- Seller's local presence -->
+    <div class="sec-div">Seller's physical presence <span class="opt">(if you have a physical shop)</span></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">I have a physical store</div><div class="ts">Show your shop location to nearby buyers</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="f-group"><div class="f-label">Shop / showroom city</div><div class="f-input">Chandigarh, Sector 22 <span class="f-chev">›</span></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">In-store pickup available</div><div class="ts">Buyers near your shop can pick up in person</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 7</div><div class="screen-label-title">Location &amp; Trek Tags</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 8 — SELLER DOCUMENTS
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 8 of 9</div>
+    <div class="s-title">Seller verification</div>
+    <div class="s-sub">Unlocks Verified Seller badge &amp; higher search visibility</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🔒</div><div class="ia-text">All documents encrypted and reviewed by our trust team. Verified sellers earn a 🛡️ badge shown on all listings and get higher placement in search results.</div></div>
+
+    <div class="sec-div">Identity verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+    <div class="doc-row"><div class="doc-icon">🪪</div><div class="doc-info"><div class="doc-name">Government Photo ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Aadhaar / Passport / Driving Licence</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🤳</div><div class="doc-info"><div class="doc-name">Selfie with Government ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Live selfie holding open ID</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🏠</div><div class="doc-info"><div class="doc-name">Address Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">Utility bill / bank statement</div></div><div class="dst-req">Upload</div></div>
+
+    <div class="sec-div">Financial verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+    <div class="doc-row"><div class="doc-icon">💳</div><div class="doc-info"><div class="doc-name">PAN Card <span style="color:var(--red);">*</span></div><div class="doc-sub">For verification and platform compliance</div></div><div class="dst-done">✓ Done</div></div>
+
+    <div class="sec-div">Business documents <span class="opt">(for brands &amp; companies)</span></div>
+    <div class="doc-row"><div class="doc-icon">🏢</div><div class="doc-info"><div class="doc-name">Business Registration / GST Certificate</div><div class="doc-sub">For brands, manufacturers, and retailers</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">📄</div><div class="doc-info"><div class="doc-name">GST Number <span class="opt">(if registered)</span></div><div class="doc-sub">For tax compliance on sales</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🏪</div><div class="doc-info"><div class="doc-name">Trade Licence / Shop Act Registration <span class="opt">If physical store</span></div><div class="doc-sub">Municipal trade licence for physical outlets</div></div><div class="dst-req">Upload</div></div>
+
+    <div class="sec-div">Brand &amp; product authenticity <span class="opt">(recommended)</span></div>
+    <div class="doc-row"><div class="doc-icon">🏅</div><div class="doc-info"><div class="doc-name">Brand Authorisation Letter <span class="opt">If reselling another brand</span></div><div class="doc-sub">Proves you are an authorised seller of the brand</div></div><div class="dst-req">Upload</div></div>
+    <div class="doc-row"><div class="doc-icon">🔬</div><div class="doc-info"><div class="doc-name">Product Quality / Lab Test Certificate <span class="opt">If own brand</span></div><div class="doc-sub">NABL / BIS / ISO test reports for your products</div></div><div class="dst-req">Upload</div></div>
+    <div class="doc-row"><div class="doc-icon">♻️</div><div class="doc-info"><div class="doc-name">Sustainability / Eco Certification <span class="opt">Optional</span></div><div class="doc-sub">GOTS, Oeko-Tex, Fair Trade — shows as listing badge</div></div><div class="dst-req">Upload</div></div>
+
+    <!-- Progress -->
+    <div style="background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--border);margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
+        <span style="font-weight:500;color:var(--text);">4 of 5 mandatory docs uploaded</span>
+        <span style="color:var(--olive-mid);font-weight:600;">80%</span>
+      </div>
+      <div style="background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+        <div style="background:var(--olive-mid);height:100%;width:80%;border-radius:4px;"></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px;">Still needed: <strong style="color:var(--text);">Address Proof</strong></div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 8</div><div class="screen-label-title">Seller Verification</div></div>
+</div>
+
+<!-- ════════════════════════════════
+     SCREEN 9 — REVIEW & SUBMIT
+════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+    </div>
+    <div class="step-tag">Gear Seller Onboarding · Step 9 of 9</div>
+    <div class="s-title">Review &amp; go live</div>
+    <div class="s-sub">Preview your store before submitting for approval</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+
+    <!-- Seller preview -->
+    <div class="seller-preview">
+      <div class="sp-cover">🎒<div style="position:absolute;top:8px;right:8px;background:var(--olive-mid);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;">✓ VERIFIED READY</div></div>
+      <div class="sp-avatar">🏬</div>
+      <div class="sp-info">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="sp-name">Summit Gear India</div>
+          <span style="font-size:9px;font-weight:600;background:var(--olive-light);color:var(--olive-mid);padding:2px 8px;border-radius:10px;">GRS-IN-04182-AM</span>
+        </div>
+        <div class="sp-sub">Brand / Online Store · 1–3 yrs · Chandigarh</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+          <span style="background:var(--olive-light);color:var(--olive-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🥾 Footwear</span>
+          <span style="background:var(--olive-light);color:var(--olive-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🧥 Jackets</span>
+          <span style="background:var(--olive-light);color:var(--olive-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🎒 Bags</span>
+        </div>
+        <div class="sp-stats">
+          <div class="sps"><div class="sps-val">—</div><div class="sps-label">Rating</div></div>
+          <div class="sps"><div class="sps-val">3</div><div class="sps-label">Products</div></div>
+          <div class="sps"><div class="sps-val">3</div><div class="sps-label">Sources</div></div>
+          <div class="sps"><div class="sps-val">HP·UK</div><div class="sps-label">Regions</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products summary -->
+    <div class="sec-div">Products (3 listed)</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:80px;background:#fff;border:1.5px solid var(--green);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🥾</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">MH500 Boots</div>
+        <div style="font-size:9px;color:var(--green);font-weight:600;margin-top:2px;">🟢 Ready</div>
+      </div>
+      <div style="flex:1;min-width:80px;background:#fff;border:1.5px solid var(--green);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🧥</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">Hardshell</div>
+        <div style="font-size:9px;color:var(--green);font-weight:600;margin-top:2px;">🟢 Ready</div>
+      </div>
+      <div style="flex:1;min-width:80px;background:#fff;border:1.5px solid var(--amber);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🎒</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">TrailMate</div>
+        <div style="font-size:9px;color:var(--amber);font-weight:600;margin-top:2px;">⚠️ Draft</div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="review-section">
+      <div class="rs-title">Store summary</div>
+      <div class="rs-row"><div class="rs-key">Seller ID</div><div class="rs-val olive">GRS-IN-04182-AM</div></div>
+      <div class="rs-row"><div class="rs-key">Store name</div><div class="rs-val">Summit Gear India</div></div>
+      <div class="rs-row"><div class="rs-key">Seller type</div><div class="rs-val">Brand / Online Store</div></div>
+      <div class="rs-row"><div class="rs-key">Products listed</div><div class="rs-val amber">3 (2 ready, 1 draft)</div></div>
+      <div class="rs-row"><div class="rs-key">Purchase sources</div><div class="rs-val olive">Website, Amazon, WhatsApp</div></div>
+      <div class="rs-row"><div class="rs-key">Location tags</div><div class="rs-val olive">HP, Uttarakhand, Ladakh</div></div>
+      <div class="rs-row"><div class="rs-key">Trek tags</div><div class="rs-val olive">3 treks tagged</div></div>
+      <div class="rs-row"><div class="rs-key">Seller docs</div><div class="rs-val amber">4 of 5 uploaded</div></div>
+      <div class="rs-row"><div class="rs-key">Status after submit</div><div class="rs-val green">Pending review</div></div>
+    </div>
+
+    <!-- Action required -->
+    <div style="background:var(--amber-light);border:1.5px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:600;color:#C47E2A;margin-bottom:8px;">⚠️ Complete before submitting</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+        • Upload <strong style="color:var(--text);">Address Proof</strong> (mandatory)<br>
+        • Add photos to <strong style="color:var(--text);">TrailMate Backpack</strong> (3 required)<br>
+        • Add at least 1 purchase link to <strong style="color:var(--text);">TrailMate</strong> (required)
+      </div>
+    </div>
+
+    <!-- Legal agreements -->
+    <div class="sec-div">Legal agreements <span class="req">*</span></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Platform Terms &amp; Conditions</div><div class="ts">Seller listing guidelines and marketplace agreement</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Product authenticity declaration</div><div class="ts">All listed products are genuine and accurately described</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Buyer data privacy policy (DPDP 2023)</div><div class="ts">Buyer information handled per data protection laws</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Purchase link accuracy commitment</div><div class="ts">All external links are valid and lead to accurate product pages</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div style="font-size:10px;color:var(--muted);background:var(--cream2);border-radius:8px;padding:10px;line-height:1.5;margin:6px 0 12px;">StayDirect is a product discovery platform. All purchases are completed on the seller's linked platform (website, Amazon, etc.). StayDirect does not process transactions or hold payments for gear / apparel listings. The seller is solely responsible for product quality, delivery, and after-sales support.</div>
+    <div class="info-alert"><div class="ia-icon">⏱️</div><div class="ia-text">Listings are reviewed within <strong>24–48 hours</strong>. Once approved, products will appear in relevant search results, trek pages, and regional gear sections. You'll be notified by push, email &amp; SMS.</div></div>
+  </div>
+  <div class="bot-nav" style="flex-direction:column;gap:8px;">
+    <button class="bn-fill" style="width:100%;font-size:13px;padding:13px;">Submit Store for Review 🚀</button>
+    <button class="bn-ghost" style="width:100%;text-align:center;">Save as Draft</button>
+  </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 9</div><div class="screen-label-title">Review &amp; Submit</div></div>
+</div>
+
+</div><!-- end screens-row -->
+</div><!-- end scroll-outer -->
+
+<div class="progress-footer">
+  <div class="pf-item"><div class="pf-num">1</div> Seller Type &amp; ID</div>
+  <div class="pf-item"><div class="pf-num">2</div> Store Profile</div>
+  <div class="pf-item"><div class="pf-num">3</div> Product Catalogue</div>
+  <div class="pf-item"><div class="pf-num">4</div> Product Details</div>
+  <div class="pf-item"><div class="pf-num">5</div> Sizes &amp; Photos</div>
+  <div class="pf-item"><div class="pf-num">6</div> Purchase Links</div>
+  <div class="pf-item"><div class="pf-num">7</div> Location &amp; Trek Tags</div>
+  <div class="pf-item"><div class="pf-num">8</div> Seller Verification</div>
+  <div class="pf-item"><div class="pf-num">9</div> Review &amp; Submit</div>
+</div>
+
+<script>
+function selType(el){
+  const p=el.parentElement;
+  p.querySelectorAll('.type-card').forEach(c=>{c.classList.remove('sel');const r=c.querySelector('.radio');if(r)r.innerHTML='';});
+  el.classList.add('sel');
+  const r=el.querySelector('.radio');if(r)r.innerHTML='<div class="radio-dot"></div>';
+}
+function selCat(el){
+  el.closest('.cat-grid').querySelectorAll('.cat-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function toggleChip(el){el.classList.toggle('on');}
+function toggleSwitch(el){el.classList.toggle('on');}
+</script>
+</body>
+</html>

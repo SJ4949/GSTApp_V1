@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayDirect – Taxi Driver Onboarding Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --royal:#1A3C8F;
+  --royal-mid:#2352C4;
+  --royal-light:#E8EFFE;
+  --royal-pale:#C5D3F5;
+  --royal-accent:#4A7FE8;
+  --navy:#1C2B3A;
+  --amber:#E8A04A;
+  --amber-light:#FDF8F1;
+  --amber-mid:#FDF0DC;
+  --cream:#F7F6F2;
+  --cream2:#EEEAE0;
+  --border:#DDDAD0;
+  --muted:#7A7570;
+  --text:#1C2B3A;
+  --green:#1B7A55;
+  --green-bg:#EAF6F1;
+  --red:#C0392B;
+  --red-bg:#FDECEA;
+  --blue:#1565C0;
+  --blue-bg:#E8F1FB;
+  --orange:#D4580A;
+  --orange-bg:#FEF0E7;
+  --gold:#C49A00;
+  --gold-bg:#FEF8DC;
+}
+body{font-family:'DM Sans',sans-serif;background:#E5E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;}
+.app-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:4px;text-align:center;}
+.app-sub{font-size:12px;color:var(--muted);margin-bottom:20px;text-align:center;}
+.hint-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 16px;margin-bottom:20px;font-size:11px;color:var(--muted);}
+.scroll-outer{width:100%;overflow-x:auto;padding-bottom:16px;}
+.screens-row{display:flex;gap:24px;align-items:flex-start;width:max-content;padding:4px 8px;}
+
+/* Phone */
+.phone{width:320px;border-radius:40px;border:9px solid #1a1a1a;background:var(--cream);position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:20;display:flex;align-items:center;justify-content:center;gap:7px;}
+.n-dot{width:7px;height:7px;border-radius:50%;background:#2d2d2d;}
+.n-cam{width:11px;height:11px;border-radius:50%;background:#2d2d2d;border:1.5px solid #3a3a3a;}
+.screen-body{overflow-y:auto;max-height:680px;padding-bottom:80px;}
+.screen-body::-webkit-scrollbar{width:3px;}
+.screen-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:36px 20px 8px;font-size:11px;font-weight:600;color:var(--navy);}
+
+/* Header — royal blue for taxi */
+.s-head{background:var(--royal);padding:8px 20px 22px;}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.12);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;font-size:14px;color:#fff;line-height:1;}
+.progress-bar{display:flex;gap:4px;margin-bottom:14px;}
+.pb-step{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,0.18);}
+.pb-step.done{background:rgba(255,255,255,0.55);}
+.pb-step.active{background:var(--royal-accent);}
+.step-tag{font-size:10px;font-weight:500;color:var(--royal-accent);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.s-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:3px;}
+.s-sub{font-size:11px;color:rgba(255,255,255,0.48);}
+.s-body{padding:16px;}
+
+/* Driver ID banner */
+.driver-id-banner{background:var(--royal);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+.did-label{font-size:10px;color:rgba(255,255,255,0.5);}
+.did-code{font-size:13px;font-weight:600;color:var(--royal-accent);letter-spacing:.08em;font-family:monospace;}
+.did-copy{font-size:10px;color:var(--amber);cursor:pointer;}
+
+/* Fields */
+.f-group{margin-bottom:12px;}
+.f-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.f-label .req{color:var(--amber);}
+.f-label .opt{color:#B0ABA0;font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;}
+.f-input{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:38px;}
+.f-input.ph{color:#B0ABA0;}
+.f-input.multi{min-height:58px;align-items:flex-start;font-size:11px;color:#B0ABA0;}
+.f-row{display:flex;gap:8px;}
+.f-row .f-group{flex:1;}
+.f-chevron{color:#B0ABA0;font-size:12px;}
+.vbadge{font-size:9px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:5px;font-weight:600;}
+.pbadge{font-size:9px;background:var(--amber-mid);color:#C47E2A;padding:2px 7px;border-radius:5px;font-weight:600;}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+
+/* Chips */
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--text);cursor:pointer;transition:all .15s;}
+.chip.on{background:var(--royal-mid);border-color:var(--royal-mid);color:#fff;}
+
+/* Type cards */
+.type-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:13px;margin-bottom:9px;cursor:pointer;}
+.type-card.sel{border-color:var(--royal-mid);background:var(--royal-light);}
+.type-icon{width:42px;height:42px;border-radius:11px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.type-card.sel .type-icon{background:var(--royal-pale);}
+.type-info{flex:1;}
+.type-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.type-desc{font-size:10px;color:var(--muted);}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.type-card.sel .radio{background:var(--royal-mid);border-color:var(--royal-mid);}
+.radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;}
+
+/* Toggles */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--text);}
+.toggle-info .ts{font-size:10px;color:var(--muted);}
+.toggle{width:38px;height:22px;border-radius:11px;background:#C8C4B8;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--royal-mid);}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on .toggle-knob{left:18px;}
+
+/* Doc rows */
+.doc-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.doc-icon{width:36px;height:36px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-name{font-size:11px;font-weight:500;color:var(--text);}
+.doc-sub{font-size:10px;color:var(--muted);}
+.dst-done{color:var(--green);font-size:10px;font-weight:600;}
+.dst-req{color:#B0ABA0;font-size:10px;}
+.dst-warn{color:var(--amber);font-size:10px;font-weight:600;}
+.dst-exp{color:var(--red);font-size:10px;font-weight:600;}
+
+/* Alerts */
+.info-alert{background:var(--blue-bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.ia-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ia-text{font-size:10px;color:var(--blue);line-height:1.5;}
+.warn-alert{background:var(--amber-light);border-left:3px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:10px;color:#8B6A3A;margin-bottom:10px;line-height:1.5;}
+.warn-alert strong{color:#C47E2A;}
+.success-alert{background:var(--green-bg);border-left:3px solid var(--green);border-radius:6px;padding:8px 10px;font-size:10px;color:#1B5E40;margin-bottom:10px;line-height:1.5;}
+
+/* Vehicle card */
+.vehicle-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.vc-top{background:linear-gradient(135deg,#C8D8F5,#A8C0E8);height:90px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;}
+.vc-plate{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--navy);border-radius:6px;padding:3px 12px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--navy);}
+.vc-body{padding:12px 14px;}
+.vc-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.vc-sub{font-size:10px;color:var(--muted);margin-bottom:10px;}
+.vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.vc-cell{background:var(--cream);border-radius:8px;padding:7px 10px;}
+.vc-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.vc-v{font-size:11px;font-weight:600;color:var(--text);}
+.vc-v.royal{color:var(--royal-mid);}
+
+/* Fare card */
+.fare-block{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.fare-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;}
+.fare-edit{font-size:10px;color:var(--royal-mid);cursor:pointer;}
+.fare-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.fare-cell{background:var(--cream);border-radius:8px;padding:8px 10px;}
+.fcl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.fcv{font-size:12px;font-weight:600;color:var(--text);}
+.fcv.royal{color:var(--royal-mid);}
+
+/* Service zone map placeholder */
+.zone-map{background:linear-gradient(135deg,#D0DCF4,#B8CCEC);border-radius:12px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:10px;position:relative;overflow:hidden;}
+.zone-pin{font-size:24px;margin-bottom:4px;}
+.zone-label{font-size:11px;font-weight:500;color:var(--royal);text-align:center;}
+.zone-sub{font-size:10px;color:rgba(26,60,143,0.6);}
+.zone-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--royal-mid);border:2px solid #fff;}
+
+/* Coverage pill chips */
+.coverage-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.cov-chip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:10px;cursor:pointer;}
+.cov-chip.on{background:var(--royal-light);border-color:var(--royal-mid);color:var(--royal-mid);font-weight:500;}
+
+/* Service type cards */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.svc-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;text-align:center;}
+.svc-card.sel{border-color:var(--royal-mid);background:var(--royal-light);}
+.svc-card.sel .svc-icon{background:var(--royal-pale);}
+.svc-icon{width:38px;height:38px;border-radius:10px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 6px;}
+.svc-name{font-size:11px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.svc-desc{font-size:9px;color:var(--muted);}
+
+/* Availability slots */
+.avail-day-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.avail-day-name{font-size:12px;font-weight:500;color:var(--text);}
+.avail-time{font-size:11px;color:var(--muted);}
+.avail-toggle-sm{width:32px;height:18px;border-radius:9px;background:#C8C4B8;position:relative;cursor:pointer;flex-shrink:0;}
+.avail-toggle-sm.on{background:var(--royal-mid);}
+.avail-knob-sm{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .15s;}
+.avail-toggle-sm.on .avail-knob-sm{left:16px;}
+
+/* Pol cards */
+.pol-card{display:flex;align-items:flex-start;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:12px 14px;margin-bottom:9px;cursor:pointer;}
+.pol-card.sel{border-color:var(--royal-mid);background:var(--royal-light);}
+.pol-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.pol-card.sel .pol-dot{background:var(--royal-mid);border-color:var(--royal-mid);}
+.pol-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.pol-desc{font-size:10px;color:var(--muted);line-height:1.5;}
+
+/* Driver preview */
+.driver-preview{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.dp-cover{height:90px;background:linear-gradient(135deg,#C8D8F5,#A8C0E8);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.dp-avatar{width:60px;height:60px;border-radius:50%;background:var(--royal-mid);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;position:absolute;bottom:-24px;left:16px;}
+.dp-info{padding:32px 14px 14px;}
+.dp-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.dp-sub{font-size:11px;color:var(--muted);}
+.dp-stats{display:flex;gap:12px;margin-top:10px;}
+.dps{text-align:center;}
+.dps-val{font-size:14px;font-weight:600;color:var(--royal-mid);}
+.dps-label{font-size:9px;color:var(--muted);}
+
+/* Review summary */
+.review-section{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.rs-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:11px;border-bottom:1px solid var(--cream2);}
+.rs-row:last-child{border-bottom:none;}
+.rs-key{color:var(--muted);}
+.rs-val{color:var(--text);}
+.rs-val.green{color:var(--green);}
+.rs-val.amber{color:var(--amber);}
+.rs-val.royal{color:var(--royal-mid);}
+
+/* Bookings coming soon */
+.coming-soon{background:rgba(255,255,255,0.85);border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;}
+
+/* Ride history preview */
+.ride-prev{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;opacity:.55;}
+.rp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.rp-route{font-size:11px;font-weight:500;color:var(--text);}
+.rp-status{font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.rp-completed{background:var(--green-bg);color:var(--green);}
+.rp-pending{background:var(--amber-mid);color:#C47E2A;}
+.rp-detail{font-size:10px;color:var(--muted);}
+
+/* Bottom nav */
+.bot-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:10px 16px 16px;z-index:10;}
+.bn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-size:12px;font-weight:500;color:#5A5550;cursor:pointer;}
+.bn-fill{background:var(--royal-mid);border:none;border-radius:10px;padding:10px 24px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;}
+
+/* Screen label */
+.screen-label-outer{text-align:center;margin-top:10px;}
+.screen-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.screen-label-title{font-size:12px;font-weight:500;color:var(--navy);margin-top:2px;}
+
+/* Footer step index */
+.progress-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;}
+.pf-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;}
+.pf-num{width:18px;height:18px;border-radius:50%;background:var(--royal-mid);color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.add-btn-dashed{width:100%;border:1.5px dashed var(--border);border-radius:12px;padding:10px;background:transparent;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;}
+
+/* Progress bar section */
+.prog-bar-wrap{background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--border);margin-bottom:10px;}
+.pb-label-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;}
+.pb-label-row span:first-child{font-weight:500;color:var(--text);}
+.pb-fill-bar{background:var(--border);border-radius:4px;height:6px;overflow:hidden;}
+.pb-fill{background:var(--royal-mid);height:100%;border-radius:4px;}
+
+/* Expiry warning */
+.expiry-badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;}
+.eb-good{background:var(--green-bg);color:var(--green);}
+.eb-warn{background:var(--amber-mid);color:#C47E2A;}
+.eb-exp{background:var(--red-bg);color:var(--red);}
+</style>
+</head>
+<body>
+
+<h1 class="app-title">StayDirect – Taxi / Cab Driver Onboarding</h1>
+<p class="app-sub">Business Account · Driver & Vehicle Onboarding · 10 Screens · iOS &amp; Android</p>
+<div class="hint-bar"><span>🚖</span> Scroll right to see all 10 screens · All elements are interactive · Open in browser for best experience</div>
+
+<div class="scroll-outer">
+<div class="screens-row">
+
+<!-- ══════════════════════════════
+     SCREEN 1 — DRIVER TYPE & UNIQUE ID
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 1 of 10</div>
+    <div class="s-title">What kind of driver are you?</div>
+    <div class="s-sub">Your type shapes your profile and document requirements</div>
+  </div>
+  <div class="driver-id-banner">
+    <div><div class="did-label">Your Unique Driver ID</div><div class="did-code">DRV-IN-14726-RK</div></div>
+    <div class="did-copy" onclick="this.textContent='Copied ✓'">Copy ID</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+      <div class="info-alert">
+        <div class="ia-icon">🪪</div>
+        <div class="ia-text">Your Driver ID <strong>DRV-IN-14726-RK</strong> is permanent and unique. Passengers can search and book you directly by this ID. It appears on all booking confirmations and receipts.</div>
+      </div>
+
+      <div class="type-card sel" onclick="selType(this)">
+        <div class="type-icon">🧑‍✈️</div>
+        <div class="type-info"><div class="type-name">Individual Driver (Owner-Operator)</div><div class="type-desc">Self-employed — own your vehicle, drive yourself</div></div>
+        <div class="radio"><div class="radio-dot"></div></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🏢</div>
+        <div class="type-info"><div class="type-name">Fleet Operator / Company</div><div class="type-desc">Company with multiple vehicles and drivers</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🚖</div>
+        <div class="type-info"><div class="type-name">Travel Taxi Specialist</div><div class="type-desc">Dedicated to airport transfers and outstation trips</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🚌</div>
+        <div class="type-info"><div class="type-name">Tempo Traveller / Bus Operator</div><div class="type-desc">9–26 seater for group travel and tours</div></div>
+        <div class="radio"></div>
+      </div>
+
+      <div class="sec-div">Years of driving experience <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip" onclick="toggleChip(this)">Under 1 year</div>
+        <div class="chip on" onclick="toggleChip(this)">1 – 3 years</div>
+        <div class="chip" onclick="toggleChip(this)">3 – 5 years</div>
+        <div class="chip" onclick="toggleChip(this)">5 – 10 years</div>
+        <div class="chip" onclick="toggleChip(this)">10+ years</div>
+      </div>
+
+      <div class="sec-div">Languages spoken <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">🇮🇳 Hindi</div>
+        <div class="chip on" onclick="toggleChip(this)">🇬🇧 English</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Marathi</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Gujarati</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Tamil</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Bengali</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Kannada</div>
+        <div class="chip" onclick="toggleChip(this)">🇩🇪 German</div>
+        <div class="chip" onclick="toggleChip(this)">🇫🇷 French</div>
+      </div>
+      <div class="f-input ph" style="font-size:11px;margin-top:8px;cursor:pointer;">+ Add another language…</div>
+    </div>
+    <div class="bot-nav"><button class="bn-fill" style="width:100%;">Continue</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 1</div><div class="screen-label-title">Driver Type &amp; Unique ID</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 2 — PERSONAL DETAILS
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 2 of 10</div>
+    <div class="s-title">Personal &amp; contact details</div>
+    <div class="s-sub">Shown on booking confirmations and public profile</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Profile photo -->
+      <div class="sec-div">Profile photo</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#C8D8F5,#A8C0E8);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid var(--border);flex-shrink:0;">🧑‍✈️</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;">Clear face photo in uniform</div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Square · min 400×400px · shown to passengers</div>
+          <button style="background:var(--royal-mid);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:500;cursor:pointer;">Upload Photo</button>
+        </div>
+      </div>
+
+      <div class="info-alert">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Your <strong>full legal name</strong> is for identity verification. Your <strong>display name</strong> (first name + last initial) is shown to passengers. E.g., "Rahul K."</div>
+      </div>
+
+      <div class="sec-div">Name details</div>
+      <div class="f-group"><div class="f-label">Full legal name <span class="req">*</span></div><div class="f-input">Rahul Suresh Kumar</div></div>
+      <div class="f-group">
+        <div class="f-label">Display name to passengers <span class="req">*</span></div>
+        <div style="display:flex;gap:8px;">
+          <div class="chip on" onclick="toggleChip(this)" style="border-radius:8px;">First name + initial</div>
+          <div class="chip" onclick="toggleChip(this)" style="border-radius:8px;">Full name</div>
+          <div class="chip" onclick="toggleChip(this)" style="border-radius:8px;">Custom</div>
+        </div>
+      </div>
+      <div class="f-group"><div class="f-label">Bio / intro <span class="opt">(optional)</span></div><div class="f-input multi">Brief intro shown to passengers — professional, polite, experienced…</div></div>
+
+      <div class="sec-div">Contact details</div>
+      <div class="f-row">
+        <div class="f-group" style="flex:0 0 78px;"><div class="f-label">Code</div><div class="f-input">🇮🇳 +91</div></div>
+        <div class="f-group"><div class="f-label">Mobile number <span class="req">*</span></div><div class="f-input">98765 43210 <span class="vbadge">✓ OTP</span></div></div>
+      </div>
+      <div class="f-group"><div class="f-label">WhatsApp <span class="opt">(if different)</span></div><div class="f-input ph">Same as mobile or different…</div></div>
+      <div class="f-group"><div class="f-label">Email <span class="req">*</span></div><div class="f-input">rahul@email.com <span class="vbadge">✓ Verified</span></div></div>
+      <div class="f-group"><div class="f-label">Emergency contact (family / co-driver) <span class="req">*</span></div><div class="f-input ph">Name + phone — shown only in emergencies…</div></div>
+
+      <div class="sec-div">Home base address</div>
+      <div class="f-group"><div class="f-label">City / town <span class="req">*</span></div><div class="f-input">Pune, Maharashtra</div></div>
+      <div class="f-group"><div class="f-label">PIN code <span class="req">*</span></div><div class="f-input">411001</div></div>
+      <div class="f-group"><div class="f-label">Preferred pickup area <span class="opt">(shown to passengers)</span></div><div class="f-input ph">e.g. Koregaon Park, Shivajinagar…</div></div>
+
+      <div class="sec-div">Gender <span class="opt">(optional · used for female-only filter)</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">Male</div>
+        <div class="chip" onclick="toggleChip(this)">Female</div>
+        <div class="chip" onclick="toggleChip(this)">Prefer not to say</div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 2</div><div class="screen-label-title">Personal &amp; Contact Details</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 3 — VEHICLE DETAILS
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 3 of 10</div>
+    <div class="s-title">Vehicle details</div>
+    <div class="s-sub">Add your primary vehicle. Fleet operators can add more later.</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Vehicle category -->
+      <div class="sec-div">Vehicle category <span class="req">*</span></div>
+      <div class="svc-grid">
+        <div class="svc-card sel" onclick="selSvc(this)">
+          <div class="svc-icon">🚗</div>
+          <div class="svc-name">Sedan / Saloon</div>
+          <div class="svc-desc">4 seats · AC · Standard</div>
+        </div>
+        <div class="svc-card" onclick="selSvc(this)">
+          <div class="svc-icon">🚙</div>
+          <div class="svc-name">SUV / MUV</div>
+          <div class="svc-desc">6–7 seats · AC · Spacious</div>
+        </div>
+        <div class="svc-card" onclick="selSvc(this)">
+          <div class="svc-icon">🚐</div>
+          <div class="svc-name">Tempo Traveller</div>
+          <div class="svc-desc">9–17 seats · Group trips</div>
+        </div>
+        <div class="svc-card" onclick="selSvc(this)">
+          <div class="svc-icon">🚌</div>
+          <div class="svc-name">Mini Bus</div>
+          <div class="svc-desc">18–26 seats · Tours</div>
+        </div>
+        <div class="svc-card" onclick="selSvc(this)">
+          <div class="svc-icon">💎</div>
+          <div class="svc-name">Luxury / Premium</div>
+          <div class="svc-desc">BMW, Innova Crysta, etc.</div>
+        </div>
+        <div class="svc-card" onclick="selSvc(this)">
+          <div class="svc-icon">🔋</div>
+          <div class="svc-name">Electric Vehicle</div>
+          <div class="svc-desc">EV Sedan or SUV</div>
+        </div>
+      </div>
+
+      <!-- Vehicle identity -->
+      <div class="sec-div">Vehicle identity</div>
+      <div class="f-group"><div class="f-label">Registration number (plate) <span class="req">*</span></div><div class="f-input" style="font-weight:600;letter-spacing:.08em;">MH 12 AB 4567</div></div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">Make / brand <span class="req">*</span></div><div class="f-input">Toyota <span class="f-chevron">›</span></div></div>
+        <div class="f-group"><div class="f-label">Model <span class="req">*</span></div><div class="f-input">Innova Crysta <span class="f-chevron">›</span></div></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">Year of manufacture <span class="req">*</span></div><div class="f-input">2021 <span class="f-chevron">›</span></div></div>
+        <div class="f-group"><div class="f-label">Colour <span class="req">*</span></div><div class="f-input">White <span class="f-chevron">›</span></div></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">Fuel type <span class="req">*</span></div><div class="f-input">Diesel <span class="f-chevron">›</span></div></div>
+        <div class="f-group"><div class="f-label">Seating capacity <span class="req">*</span></div><div class="f-input">6 + driver</div></div>
+      </div>
+      <div class="f-group"><div class="f-label">Chassis / VIN number <span class="req">*</span></div><div class="f-input ph">17-character VIN…</div></div>
+      <div class="f-group"><div class="f-label">Engine number <span class="req">*</span></div><div class="f-input ph">As on RC Book…</div></div>
+
+      <!-- Vehicle amenities -->
+      <div class="sec-div">Vehicle amenities &amp; features</div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">❄️ AC</div>
+        <div class="chip on" onclick="toggleChip(this)">📶 WiFi Hotspot</div>
+        <div class="chip on" onclick="toggleChip(this)">🔋 USB Charging</div>
+        <div class="chip" onclick="toggleChip(this)">📺 Entertainment</div>
+        <div class="chip on" onclick="toggleChip(this)">🧳 Large Boot</div>
+        <div class="chip" onclick="toggleChip(this)">🛞 4WD / AWD</div>
+        <div class="chip" onclick="toggleChip(this)">♿ Wheelchair friendly</div>
+        <div class="chip" onclick="toggleChip(this)">🐾 Pet-friendly</div>
+        <div class="chip on" onclick="toggleChip(this)">🚗 Child seat available</div>
+        <div class="chip" onclick="toggleChip(this)">🎵 Music system</div>
+        <div class="chip" onclick="toggleChip(this)">📷 Dashcam fitted</div>
+        <div class="chip on" onclick="toggleChip(this)">💊 First aid kit</div>
+      </div>
+
+      <!-- Vehicle preview card -->
+      <div class="sec-div">Vehicle preview</div>
+      <div class="vehicle-card">
+        <div class="vc-top">🚙<div class="vc-plate">MH 12 AB 4567</div></div>
+        <div class="vc-body">
+          <div class="vc-name">Toyota Innova Crysta · White · 2021</div>
+          <div class="vc-sub">SUV / MUV · Diesel · 6 passengers + driver</div>
+          <div class="vc-grid">
+            <div class="vc-cell"><div class="vc-l">Category</div><div class="vc-v">SUV / MUV</div></div>
+            <div class="vc-cell"><div class="vc-l">Fuel</div><div class="vc-v">Diesel</div></div>
+            <div class="vc-cell"><div class="vc-l">AC</div><div class="vc-v royal">Yes ✓</div></div>
+            <div class="vc-cell"><div class="vc-l">WiFi</div><div class="vc-v royal">Yes ✓</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle photos -->
+      <div class="sec-div">Vehicle photos <span class="req">*</span> <span class="opt">min 4</span></div>
+      <div class="warn-alert"><strong>Required:</strong> Front, rear, driver's side, interior. Clear photos, clean vehicle only.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;">
+        <div class="img-add" style="aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);background:#F8F6F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;"><div style="font-size:22px;">📷</div><div style="font-size:9px;color:#B0ABA0;">Front</div></div>
+        <div class="img-add" style="aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);background:#F8F6F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;"><div style="font-size:22px;">📷</div><div style="font-size:9px;color:#B0ABA0;">Rear</div></div>
+        <div style="aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#C8D8F5,#A8C0E8);display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;">🚙<div style="position:absolute;bottom:5px;left:5px;background:var(--royal-mid);color:#fff;font-size:8px;font-weight:600;padding:2px 7px;border-radius:4px;">COVER</div></div>
+        <div class="img-add" style="aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);background:#F8F6F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;"><div style="font-size:22px;">📷</div><div style="font-size:9px;color:#B0ABA0;">Interior</div></div>
+        <div class="img-add" style="aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);background:#F8F6F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;"><div style="font-size:22px;">+</div><div style="font-size:9px;color:#B0ABA0;">Add more</div></div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 3</div><div class="screen-label-title">Vehicle Details &amp; Photos</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 4 — VEHICLE DOCUMENTS
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 4 of 10</div>
+    <div class="s-title">Vehicle documents</div>
+    <div class="s-sub">All mandatory — expired documents block listing activation</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+      <div class="info-alert"><div class="ia-icon">📋</div><div class="ia-text">Vehicle documents are validated for expiry dates. The system will alert you 30 days before any document expires. Expired docs automatically deactivate your listing.</div></div>
+
+      <div class="sec-div">Vehicle registration <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info"><div class="doc-name">RC Book (Registration Certificate) <span style="color:var(--red);">*</span></div><div class="doc-sub">Valid RC in driver's or company's name</div></div>
+        <span class="expiry-badge eb-good">Valid · Jun 2030</span>
+      </div>
+
+      <div class="sec-div">Insurance <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🛡️</div>
+        <div class="doc-info"><div class="doc-name">Comprehensive Insurance Policy <span style="color:var(--red);">*</span></div><div class="doc-sub">Commercial / passenger vehicle insurance</div></div>
+        <span class="expiry-badge eb-warn">Exp: 15 Apr 2025</span>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">👥</div>
+        <div class="doc-info"><div class="doc-name">Third-Party Insurance <span style="color:var(--red);">*</span></div><div class="doc-sub">Mandatory under Motor Vehicles Act</div></div>
+        <span class="expiry-badge eb-good">Valid · Apr 2026</span>
+      </div>
+
+      <div class="sec-div">Fitness &amp; roadworthiness <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🔧</div>
+        <div class="doc-info"><div class="doc-name">Vehicle Fitness Certificate <span style="color:var(--red);">*</span></div><div class="doc-sub">Issued by RTO; proves vehicle is roadworthy</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">💨</div>
+        <div class="doc-info"><div class="doc-name">Pollution Under Control (PUC) Certificate <span style="color:var(--red);">*</span></div><div class="doc-sub">Valid emission test certificate</div></div>
+        <span class="expiry-badge eb-exp">Expired! Renew now</span>
+      </div>
+
+      <div class="sec-div">Commercial permit <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY FOR COMMERCIAL USE</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🎫</div>
+        <div class="doc-info"><div class="doc-name">Commercial Vehicle Permit <span style="color:var(--red);">*</span></div><div class="doc-sub">Contract carriage / all-India tourist permit</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🌍</div>
+        <div class="doc-info"><div class="doc-name">All-India Tourist Permit <span style="color:var(--muted);font-size:9px;">If multi-state trips</span></div><div class="doc-sub">Required for inter-state travel bookings</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+
+      <div class="sec-div">Tax documents</div>
+      <div class="doc-row">
+        <div class="doc-icon">🏦</div>
+        <div class="doc-info"><div class="doc-name">Road Tax Receipt <span class="dst-req">If applicable</span></div><div class="doc-sub">State road tax payment proof</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="prog-bar-wrap">
+        <div class="pb-label-row"><span>5 of 6 mandatory vehicle docs valid</span><span style="color:var(--red);font-weight:600;">2 expired / expiring</span></div>
+        <div class="pb-fill-bar"><div class="pb-fill" style="width:75%;"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;">⚠️ Renew <strong style="color:var(--text);">PUC Certificate</strong> and update <strong style="color:var(--text);">Comprehensive Insurance</strong> to activate listing</div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 4</div><div class="screen-label-title">Vehicle Documents</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 5 — DRIVER DOCUMENTS
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 5 of 10</div>
+    <div class="s-title">Driver documents</div>
+    <div class="s-sub">Identity, licence, and background verification</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+      <div class="info-alert"><div class="ia-icon">🔒</div><div class="ia-text">All documents are encrypted and verified by our safety team. A background check is initiated automatically after document approval. Driver badge unlocked post-verification.</div></div>
+
+      <div class="sec-div">Driving licence <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🪪</div>
+        <div class="doc-info"><div class="doc-name">Driving Licence — Front <span style="color:var(--red);">*</span></div><div class="doc-sub">Must be commercial (Transport) category</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🪪</div>
+        <div class="doc-info"><div class="doc-name">Driving Licence — Back <span style="color:var(--red);">*</span></div><div class="doc-sub">Shows vehicle categories authorised</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row" style="border:1.5px solid var(--royal-pale);background:var(--royal-light);">
+        <div class="doc-icon" style="background:var(--royal-pale);">📱</div>
+        <div class="doc-info"><div class="doc-name" style="color:var(--royal-mid);">DigiLocker DL verification <span class="vbadge">Preferred</span></div><div class="doc-sub">Instant verification via government DigiLocker</div></div>
+        <div style="font-size:10px;color:var(--royal-mid);font-weight:600;">Verify →</div>
+      </div>
+
+      <div class="sec-div">Identity verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🪪</div>
+        <div class="doc-info"><div class="doc-name">Aadhaar Card <span style="color:var(--red);">*</span></div><div class="doc-sub">For identity and address verification</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🤳</div>
+        <div class="doc-info"><div class="doc-name">Selfie with Aadhaar <span style="color:var(--red);">*</span></div><div class="doc-sub">Live selfie holding ID — fraud prevention</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">💳</div>
+        <div class="doc-info"><div class="doc-name">PAN Card <span style="color:var(--red);">*</span></div><div class="doc-sub">For payout and tax compliance</div></div>
+        <div class="dst-done">✓ Done</div>
+      </div>
+
+      <div class="sec-div">Background verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🚔</div>
+        <div class="doc-info"><div class="doc-name">Police Verification Certificate <span style="color:var(--red);">*</span></div><div class="doc-sub">Issued by local police station</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">📋</div>
+        <div class="doc-info"><div class="doc-name">Character / Conduct Certificate <span class="opt">Optional</span></div><div class="doc-sub">From previous employer or authority</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <div class="sec-div">Financial verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🏦</div>
+        <div class="doc-info"><div class="doc-name">Cancelled Cheque / Bank Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">For payout to your bank account</div></div>
+        <div class="dst-warn">⚠️ Pending</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info"><div class="doc-name">GST Certificate <span class="opt">If registered</span></div><div class="doc-sub">For fleet operators / companies</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <div class="sec-div">Company documents <span class="opt">(for fleet operators)</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🏢</div>
+        <div class="doc-info"><div class="doc-name">Business Registration Certificate</div><div class="doc-sub">Required for taxi companies and fleet operators</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <!-- Progress -->
+      <div class="prog-bar-wrap">
+        <div class="pb-label-row"><span>7 of 9 mandatory docs uploaded</span><span style="color:var(--amber);font-weight:600;">78%</span></div>
+        <div class="pb-fill-bar"><div class="pb-fill" style="width:78%;"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;">Still needed: <strong style="color:var(--text);">Police Verification</strong> &amp; <strong style="color:var(--text);">Cancelled Cheque</strong></div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 5</div><div class="screen-label-title">Driver Documents</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 6 — SERVICE AREA & COVERAGE
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 6 of 10</div>
+    <div class="s-title">Service area &amp; coverage</div>
+    <div class="s-sub">Where you pick up and where you can go</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Home base -->
+      <div class="sec-div">Home base / pickup city <span class="req">*</span></div>
+      <div class="f-group"><div class="f-label">Primary city <span class="req">*</span></div><div class="f-input">Pune, Maharashtra · <span style="color:var(--royal-mid);font-size:10px;">📍 Set on map</span></div></div>
+      <div class="f-group"><div class="f-label">Airport serving this city <span class="opt">(optional)</span></div><div class="f-input">Pune Airport (PNQ) <span class="f-chevron">›</span></div></div>
+
+      <!-- Service zone map -->
+      <div class="sec-div">Coverage zone — tap to expand radius</div>
+      <div class="zone-map">
+        <div class="zone-dot" style="top:40%;left:48%;"></div>
+        <div class="zone-dot" style="top:55%;left:58%;background:rgba(26,60,143,0.4);width:7px;height:7px;"></div>
+        <div class="zone-dot" style="top:38%;left:65%;background:rgba(26,60,143,0.3);width:6px;height:6px;"></div>
+        <div class="zone-pin">📍</div>
+        <div class="zone-label">Pune Metro Area</div>
+        <div class="zone-sub">~50 km radius · Drag to adjust</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div class="chip" onclick="toggleChip(this)" style="flex:1;justify-content:center;">25 km</div>
+        <div class="chip on" onclick="toggleChip(this)" style="flex:1;justify-content:center;">50 km</div>
+        <div class="chip" onclick="toggleChip(this)" style="flex:1;justify-content:center;">100 km</div>
+        <div class="chip" onclick="toggleChip(this)" style="flex:1;justify-content:center;">State-wide</div>
+      </div>
+
+      <!-- Service types -->
+      <div class="sec-div">Types of trips offered <span class="req">*</span></div>
+      <div class="chip-wrap" style="margin-bottom:10px;">
+        <div class="chip on" onclick="toggleChip(this)">🏙️ Local city rides</div>
+        <div class="chip on" onclick="toggleChip(this)">✈️ Airport transfer</div>
+        <div class="chip on" onclick="toggleChip(this)">🛣️ Outstation / one-way</div>
+        <div class="chip on" onclick="toggleChip(this)">🔄 Outstation / round trip</div>
+        <div class="chip" onclick="toggleChip(this)">🏔️ Hill station trips</div>
+        <div class="chip" onclick="toggleChip(this)">🗓️ Full-day hire</div>
+        <div class="chip" onclick="toggleChip(this)">🌙 Night rides</div>
+        <div class="chip" onclick="toggleChip(this)">🏨 Hotel transfers</div>
+        <div class="chip" onclick="toggleChip(this)">💍 Wedding car</div>
+        <div class="chip" onclick="toggleChip(this)">🏢 Corporate contracts</div>
+      </div>
+
+      <!-- Outstation destinations -->
+      <div class="sec-div">Outstation destinations covered <span class="opt">(for vacation travellers)</span></div>
+      <div class="coverage-wrap">
+        <div class="cov-chip on" onclick="this.classList.toggle('on')">🏔️ Mahabaleshwar</div>
+        <div class="cov-chip on" onclick="this.classList.toggle('on')">🌊 Alibaug</div>
+        <div class="cov-chip on" onclick="this.classList.toggle('on')">🏖️ Goa</div>
+        <div class="cov-chip" onclick="this.classList.toggle('on')">🕌 Aurangabad</div>
+        <div class="cov-chip" onclick="this.classList.toggle('on')">🏛️ Nashik</div>
+        <div class="cov-chip on" onclick="this.classList.toggle('on')">✈️ Mumbai Airport</div>
+        <div class="cov-chip" onclick="this.classList.toggle('on')">🌿 Lonavala</div>
+        <div class="cov-chip" onclick="this.classList.toggle('on')">🏰 Kolhapur</div>
+        <div class="cov-chip" onclick="this.classList.toggle('on')">🏝️ Tarkarli</div>
+      </div>
+      <div class="f-input ph" style="font-size:11px;margin-top:6px;cursor:pointer;">+ Add custom destination…</div>
+
+      <!-- Multi-state permit -->
+      <div class="sec-div">Permit coverage</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">All-India Tourist Permit held</div><div class="ts">Can do inter-state trips across India</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Pick up from other cities</div><div class="ts">Accept trip requests starting outside home city</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Return trips / driver return</div><div class="ts">One-way trips where you drive back empty</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 6</div><div class="screen-label-title">Service Area &amp; Coverage</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 7 — FARES & PRICING
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 7 of 10</div>
+    <div class="s-title">Fares &amp; pricing</div>
+    <div class="s-sub">Set your rates — passengers see these before booking</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Base fare -->
+      <div class="fare-block">
+        <div class="fare-title">Base fare structure <span class="fare-edit">Edit ✏️</span></div>
+        <div class="fare-grid">
+          <div class="fare-cell"><div class="fcl">Base fare (first 2 km)</div><div class="fcv royal">₹80</div></div>
+          <div class="fare-cell"><div class="fcl">Per km after base</div><div class="fcv royal">₹14 / km</div></div>
+          <div class="fare-cell"><div class="fcl">Per min waiting</div><div class="fcv">₹1.50 / min</div></div>
+          <div class="fare-cell"><div class="fcl">Night surcharge</div><div class="fcv">1.2× (10PM–5AM)</div></div>
+        </div>
+      </div>
+
+      <!-- Outstation rates -->
+      <div class="fare-block">
+        <div class="fare-title">Outstation / day trip rates <span class="fare-edit">Edit ✏️</span></div>
+        <div class="fare-grid">
+          <div class="fare-cell"><div class="fcl">One-way (per km)</div><div class="fcv royal">₹12 / km</div></div>
+          <div class="fare-cell"><div class="fcl">Round trip (per km)</div><div class="fcv royal">₹10 / km</div></div>
+          <div class="fare-cell"><div class="fcl">Full day hire (8 hr / 80 km)</div><div class="fcv royal">₹2,200</div></div>
+          <div class="fare-cell"><div class="fcl">Driver allowance / night</div><div class="fcv">₹400</div></div>
+        </div>
+      </div>
+
+      <!-- Airport fare -->
+      <div class="fare-block">
+        <div class="fare-title">Airport transfer (flat rates) <span class="fare-edit">Edit ✏️</span></div>
+        <div class="fare-grid">
+          <div class="fare-cell"><div class="fcl">To / from Pune Airport</div><div class="fcv royal">₹600</div></div>
+          <div class="fare-cell"><div class="fcl">To / from Mumbai Airport</div><div class="fcv royal">₹3,200</div></div>
+        </div>
+      </div>
+
+      <!-- Inclusions in fare -->
+      <div class="sec-div">What's included in fare <span class="req">*</span></div>
+      <div class="chip-wrap" style="margin-bottom:10px;">
+        <div class="chip on" onclick="toggleChip(this)">🅿️ Toll charges</div>
+        <div class="chip on" onclick="toggleChip(this)">🅿️ Parking fees</div>
+        <div class="chip" onclick="toggleChip(this)">🛣️ State tax</div>
+        <div class="chip on" onclick="toggleChip(this)">🧳 Luggage assistance</div>
+        <div class="chip" onclick="toggleChip(this)">💧 Water bottle</div>
+        <div class="chip" onclick="toggleChip(this)">📶 WiFi data</div>
+      </div>
+      <div class="info-alert">
+        <div class="ia-icon">💳</div>
+        <div class="ia-text"><strong>Payment method is the passenger's choice.</strong> They decide platform payment or direct. You set the advance % required to confirm a booking.</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Advance % to confirm booking <span class="req">*</span></div>
+        <div class="chip-wrap">
+          <div class="chip" onclick="toggleChip(this)">0% (Pay on day)</div>
+          <div class="chip on" onclick="toggleChip(this)">25%</div>
+          <div class="chip" onclick="toggleChip(this)">50%</div>
+          <div class="chip" onclick="toggleChip(this)">100%</div>
+        </div>
+      </div>
+
+      <!-- Accepted payment modes -->
+      <div class="sec-div">Accepted payment modes <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">📱 UPI</div>
+        <div class="chip on" onclick="toggleChip(this)">💵 Cash</div>
+        <div class="chip" onclick="toggleChip(this)">💳 Card</div>
+        <div class="chip on" onclick="toggleChip(this)">🏦 Bank transfer</div>
+        <div class="chip" onclick="toggleChip(this)">🔗 Payment link</div>
+      </div>
+      <div class="f-group" style="margin-top:10px;"><div class="f-label">UPI ID</div><div class="f-input">rahulkumar@hdfcbank</div></div>
+
+      <!-- Surge / special -->
+      <div class="sec-div">Special pricing</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Festival / peak season surcharge</div><div class="ts">1.5× during Diwali, Holi, long weekends</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">AC charges (if requested separately)</div><div class="ts">Add ₹100–200 for non-AC booking</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="f-group"><div class="f-label">GST number <span class="opt">(if registered)</span></div><div class="f-input ph">15-char GSTIN…</div></div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 7</div><div class="screen-label-title">Fares &amp; Pricing</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 8 — AVAILABILITY & SCHEDULE
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 8 of 10</div>
+    <div class="s-title">Availability &amp; schedule</div>
+    <div class="s-sub">When you're available — passengers filter by this</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="sec-div">Weekly availability <span class="req">*</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Tap time to change. Toggle to mark unavailable.</div>
+
+      <!-- Day rows -->
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Monday</div><div class="avail-time">6:00 AM – 10:00 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Tuesday</div><div class="avail-time">6:00 AM – 10:00 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Wednesday</div><div class="avail-time">6:00 AM – 10:00 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Thursday</div><div class="avail-time">6:00 AM – 10:00 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Friday</div><div class="avail-time">6:00 AM – 11:59 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row">
+        <div><div class="avail-day-name">Saturday</div><div class="avail-time">5:00 AM – 11:59 PM</div></div>
+        <div class="avail-toggle-sm on" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+      <div class="avail-day-row" style="opacity:.5;">
+        <div><div class="avail-day-name">Sunday</div><div class="avail-time">Unavailable</div></div>
+        <div class="avail-toggle-sm" onclick="toggleAvail(this)"><div class="avail-knob-sm"></div></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="sec-div">Booking settings</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Advance booking only</div><div class="ts">Min 2 hours before trip — no instant bookings</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Instant / same-day bookings</div><div class="ts">Accept bookings under 2 hours before pickup</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Manual booking approval</div><div class="ts">You confirm each request (recommended)</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">24-hour availability option</div><div class="ts">Show as available round the clock</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">Minimum advance booking (hours) <span class="req">*</span></div>
+        <div class="chip-wrap">
+          <div class="chip" onclick="toggleChip(this)">1 hr</div>
+          <div class="chip on" onclick="toggleChip(this)">2 hrs</div>
+          <div class="chip" onclick="toggleChip(this)">4 hrs</div>
+          <div class="chip" onclick="toggleChip(this)">12 hrs</div>
+          <div class="chip" onclick="toggleChip(this)">24 hrs</div>
+        </div>
+      </div>
+
+      <div class="sec-div">Block dates <span class="opt">(leaves, maintenance, personal)</span></div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+          <span style="color:var(--text);font-weight:500;">Apr 18 – Apr 20, 2025</span>
+          <span style="color:var(--muted);">Personal leave · <span style="color:var(--red);cursor:pointer;">Remove</span></span>
+        </div>
+      </div>
+      <button class="add-btn-dashed">+ Block a date or date range</button>
+
+      <!-- Max concurrent bookings -->
+      <div class="f-group"><div class="f-label">Max simultaneous bookings <span class="opt">(fleet only)</span></div><div class="f-input">1 vehicle <span class="f-chevron">›</span></div></div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 8</div><div class="screen-label-title">Availability &amp; Schedule</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 9 — CANCELLATION POLICY & SAFETY
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 9 of 10</div>
+    <div class="s-title">Policies &amp; safety</div>
+    <div class="s-sub">Shown to passengers before booking</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="sec-div">Cancellation policy <span class="req">*</span></div>
+      <div class="pol-card sel" onclick="selPol(this)">
+        <div class="pol-dot"><div class="radio-dot" style="background:var(--royal-mid);width:7px;height:7px;border-radius:50%;"></div></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <div class="pol-name">Flexible</div>
+            <span style="background:var(--green-bg);color:var(--green);font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Most bookings</span>
+          </div>
+          <div class="pol-desc">Full refund if cancelled 2+ hours before pickup. 50% refund within 2 hours. No refund for no-show.</div>
+        </div>
+      </div>
+      <div class="pol-card" onclick="selPol(this)">
+        <div class="pol-dot"></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <div class="pol-name">Moderate</div>
+            <span style="background:var(--amber-mid);color:#C47E2A;font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Balanced</span>
+          </div>
+          <div class="pol-desc">Full refund 6+ hours before pickup. 50% refund 2–6 hours. No refund under 2 hours.</div>
+        </div>
+      </div>
+      <div class="pol-card" onclick="selPol(this)">
+        <div class="pol-dot"></div>
+        <div>
+          <div class="pol-name">Strict</div>
+          <div class="pol-desc">Full refund 24+ hours before pickup. 50% refund 6–24 hours. No refund under 6 hours.</div>
+        </div>
+      </div>
+      <div class="pol-card" onclick="selPol(this)">
+        <div class="pol-dot"></div>
+        <div>
+          <div class="pol-name">Custom policy</div>
+          <div class="pol-desc">Define your own refund window, percentage and conditions.</div>
+        </div>
+      </div>
+
+      <!-- Driver-cancel policy -->
+      <div class="sec-div">If you (driver) cancel</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Full refund on driver cancellation</div><div class="ts">Passenger gets 100% back if you cancel</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="f-group"><div class="f-label">Minimum notice to cancel (hours) <span class="req">*</span></div><div class="f-input">4 hours <span class="f-chevron">›</span></div></div>
+
+      <!-- Passenger safety -->
+      <div class="sec-div">Passenger safety features</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Share live location during trip</div><div class="ts">Passenger &amp; emergency contact see live map</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">SOS button in app (passenger)</div><div class="ts">Passenger can trigger emergency alert</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Dashcam recording during trips</div><div class="ts">Footage stored 24 hrs; accessible for disputes</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Female-only rides (if female driver)</div><div class="ts">Appear in women-only filter for safety</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+      <!-- Conduct rules -->
+      <div class="sec-div">Passenger conduct & comfort</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">No smoking inside vehicle</div><div class="ts">Shown as policy on listing</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Pets allowed</div><div class="ts">In carrier/crate only</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Eating/drinking allowed</div><div class="ts">Non-messy items permitted</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+      <!-- Policy preview -->
+      <div class="sec-div">Passenger will see</div>
+      <div style="background:var(--royal-light);border-radius:12px;padding:12px;border:1px solid var(--royal-pale);">
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px;">Cancellation: Flexible</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.8;">✅ Cancel 2+ hrs before pickup — Full refund<br>⚠️ Cancel within 2 hrs — 50% refund<br>❌ No-show — No refund<br>🚗 Driver cancels — 100% refund to passenger</div>
+      </div>
+
+    </div>
+    <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 9</div><div class="screen-label-title">Cancellation Policy &amp; Safety</div></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 10 — REVIEW & SUBMIT
+══════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+    </div>
+    <div class="step-tag">Driver Onboarding · Step 10 of 10</div>
+    <div class="s-title">Review &amp; go live</div>
+    <div class="s-sub">Preview your public driver profile before submitting</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Driver preview card -->
+      <div class="driver-preview">
+        <div class="dp-cover">
+          🚙
+          <div style="position:absolute;top:8px;right:8px;background:var(--royal-mid);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;">✓ VERIFIED READY</div>
+        </div>
+        <div class="dp-avatar">🧑‍✈️</div>
+        <div class="dp-info">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="dp-name">Rahul K.</div>
+            <span style="font-size:9px;font-weight:600;background:var(--royal-light);color:var(--royal-mid);padding:2px 8px;border-radius:10px;">DRV-IN-14726-RK</span>
+          </div>
+          <div class="dp-sub">Individual Driver · 1–3 yrs · Pune · Toyota Innova Crysta</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+            <span style="background:var(--royal-light);color:var(--royal-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">✈️ Airport transfers</span>
+            <span style="background:var(--royal-light);color:var(--royal-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🛣️ Outstation</span>
+            <span style="background:var(--royal-light);color:var(--royal-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">❄️ AC · WiFi</span>
+          </div>
+          <div class="dp-stats">
+            <div class="dps"><div class="dps-val">—</div><div class="dps-label">Rating</div></div>
+            <div class="dps"><div class="dps-val">0</div><div class="dps-label">Trips done</div></div>
+            <div class="dps"><div class="dps-val">SUV</div><div class="dps-label">Category</div></div>
+            <div class="dps"><div class="dps-val">₹80</div><div class="dps-label">Base fare</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle summary -->
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+        <div style="width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#C8D8F5,#A8C0E8);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🚙</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);">Toyota Innova Crysta 2021</div>
+          <div style="font-size:11px;color:var(--muted);">MH 12 AB 4567 · White · 6 seats</div>
+          <div style="font-size:10px;color:var(--royal-mid);font-weight:600;margin-top:2px;">AC · WiFi · USB · Child seat</div>
+        </div>
+        <span style="font-size:9px;background:var(--amber-mid);color:#C47E2A;padding:3px 8px;border-radius:10px;font-weight:600;flex-shrink:0;">1 doc expiring</span>
+      </div>
+
+      <!-- Summary checklist -->
+      <div class="review-section">
+        <div class="rs-title">Onboarding summary</div>
+        <div class="rs-row"><div class="rs-key">Driver ID</div><div class="rs-val royal">DRV-IN-14726-RK</div></div>
+        <div class="rs-row"><div class="rs-key">Display name</div><div class="rs-val">Rahul K.</div></div>
+        <div class="rs-row"><div class="rs-key">Driver type</div><div class="rs-val">Individual Owner-Operator</div></div>
+        <div class="rs-row"><div class="rs-key">Vehicle</div><div class="rs-val">Toyota Innova Crysta · SUV</div></div>
+        <div class="rs-row"><div class="rs-key">Registration</div><div class="rs-val">MH 12 AB 4567</div></div>
+        <div class="rs-row"><div class="rs-key">Home base</div><div class="rs-val">Pune, Maharashtra</div></div>
+        <div class="rs-row"><div class="rs-key">Trip types</div><div class="rs-val royal">4 selected</div></div>
+        <div class="rs-row"><div class="rs-key">Outstation routes</div><div class="rs-val royal">3 destinations</div></div>
+        <div class="rs-row"><div class="rs-key">Base fare</div><div class="rs-val">₹80 + ₹14/km</div></div>
+        <div class="rs-row"><div class="rs-key">Vehicle docs</div><div class="rs-val amber">⚠️ PUC expired · Insurance expiring</div></div>
+        <div class="rs-row"><div class="rs-key">Driver docs</div><div class="rs-val amber">7 of 9 uploaded</div></div>
+        <div class="rs-row"><div class="rs-key">Background check</div><div class="rs-val amber">Pending — after doc submission</div></div>
+        <div class="rs-row"><div class="rs-key">Status after submit</div><div class="rs-val green">Pending verification</div></div>
+      </div>
+
+      <!-- Action required -->
+      <div style="background:var(--amber-light);border:1.5px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:600;color:#C47E2A;margin-bottom:8px;">⚠️ Complete before going live</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+          • Renew <strong style="color:var(--text);">PUC Certificate</strong> (expired — mandatory)<br>
+          • Upload <strong style="color:var(--text);">Police Verification Certificate</strong> (mandatory)<br>
+          • Upload <strong style="color:var(--text);">Cancelled Cheque</strong> (mandatory)<br>
+          • Renew <strong style="color:var(--text);">Insurance</strong> expiring Apr 15 <span style="color:#B0ABA0;">(recommended)</span>
+        </div>
+      </div>
+
+      <!-- Ride requests — read only -->
+      <div class="sec-div">Ride requests — preview</div>
+      <div class="coming-soon">
+        <div style="font-size:24px;margin-bottom:6px;">🚗</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;">Ride requests appear after approval</div>
+        <div style="font-size:10px;color:var(--muted);">Passenger booking requests will appear in your trip dashboard once verified and live. You do not add trips manually here.</div>
+      </div>
+      <div style="opacity:.5;pointer-events:none;">
+        <div class="ride-prev"><div class="rp-top"><div class="rp-route">Pune Station → Mahabaleshwar</div><span class="rp-status rp-completed">Confirmed</span></div><div class="rp-detail">Apr 18 · 6:00 AM · 2 passengers · ₹2,400</div></div>
+        <div class="ride-prev"><div class="rp-top"><div class="rp-route">Koregaon Park → Pune Airport</div><span class="rp-status rp-pending">Pending</span></div><div class="rp-detail">Apr 20 · 4:30 AM · 3 passengers · ₹620</div></div>
+      </div>
+
+      <!-- Legal agreements -->
+      <div class="sec-div">Legal agreements <span class="req">*</span></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Platform Terms &amp; Conditions</div><div class="ts">Listing guidelines and driver service agreement</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Passenger safety compliance</div><div class="ts">I will maintain a safe, clean, compliant vehicle</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Driver code of conduct</div><div class="ts">No discrimination, harassment or reckless driving</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Data privacy policy (DPDP 2023)</div><div class="ts">Passenger data handled per regulations</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Cancellation policy agreement</div><div class="ts">I will honour the refund policy I've set</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);background:var(--cream2);border-radius:8px;padding:10px;line-height:1.5;margin-top:4px;margin-bottom:12px;">StayDirect connects passengers with drivers. All ride bookings and payments are arranged between the driver and passenger. StayDirect is not responsible for transportation services or financial transactions unless platform payment is enabled.</div>
+
+      <div class="info-alert">
+        <div class="ia-icon">⏱️</div>
+        <div class="ia-text">Driver profiles are reviewed within <strong>24–48 hours</strong>. Background verification runs in parallel and takes 3–5 business days. Your listing goes live once both are complete. You'll be notified by push, email &amp; SMS.</div>
+      </div>
+
+    </div>
+    <div class="bot-nav" style="flex-direction:column;gap:8px;">
+      <button class="bn-fill" style="width:100%;font-size:13px;padding:13px;">Submit for Verification 🚀</button>
+      <button class="bn-ghost" style="width:100%;text-align:center;">Save as Draft</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 10</div><div class="screen-label-title">Review &amp; Submit</div></div>
+</div>
+
+</div><!-- end screens-row -->
+</div><!-- end scroll-outer -->
+
+<div class="progress-footer">
+  <div class="pf-item"><div class="pf-num">1</div> Driver Type &amp; ID</div>
+  <div class="pf-item"><div class="pf-num">2</div> Personal Details</div>
+  <div class="pf-item"><div class="pf-num">3</div> Vehicle Details</div>
+  <div class="pf-item"><div class="pf-num">4</div> Vehicle Documents</div>
+  <div class="pf-item"><div class="pf-num">5</div> Driver Documents</div>
+  <div class="pf-item"><div class="pf-num">6</div> Service Area</div>
+  <div class="pf-item"><div class="pf-num">7</div> Fares &amp; Pricing</div>
+  <div class="pf-item"><div class="pf-num">8</div> Availability</div>
+  <div class="pf-item"><div class="pf-num">9</div> Policies &amp; Safety</div>
+  <div class="pf-item"><div class="pf-num">10</div> Review &amp; Submit</div>
+</div>
+
+<script>
+function selType(el){
+  const sb=el.closest('.screen-body')||el.parentElement;
+  sb.querySelectorAll('.type-card').forEach(c=>{c.classList.remove('sel');const r=c.querySelector('.radio');if(r)r.innerHTML='';});
+  el.classList.add('sel');
+  const r=el.querySelector('.radio');if(r)r.innerHTML='<div class="radio-dot"></div>';
+}
+function selSvc(el){
+  el.closest('.svc-grid').querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function toggleChip(el){el.classList.toggle('on');}
+function toggleSwitch(el){el.classList.toggle('on');}
+function toggleAvail(el){
+  el.classList.toggle('on');
+  const row=el.closest('.avail-day-row');
+  row.style.opacity=el.classList.contains('on')?'1':'0.5';
+}
+function selPol(el){
+  el.parentElement.querySelectorAll('.pol-card').forEach(c=>{c.classList.remove('sel');const d=c.querySelector('.pol-dot');if(d)d.innerHTML='';});
+  el.classList.add('sel');
+  const d=el.querySelector('.pol-dot');if(d)d.innerHTML='<div class="radio-dot" style="background:var(--royal-mid);width:7px;height:7px;border-radius:50%;"></div>';
+}
+</script>
+</body>
+</html>

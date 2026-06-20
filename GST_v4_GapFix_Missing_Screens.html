@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST – Business Dashboard v4 — Gap-Fix Missing Screens</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1C2B3A; --amber:#E8A04A; --amber-light:#FDF8F1; --amber-mid:#FDF0DC;
+  --cream:#F9F6F2; --cream2:#F4EFE8; --border:#E8E0D5; --muted:#8B8078; --text:#1C2B3A;
+  --green:#1B7A55; --green-bg:#EAF6F1; --red:#C0392B; --red-bg:#FDECEA;
+  --blue:#1565C0; --blue-bg:#E8F1FB; --teal:#0D7377; --teal-bg:#E0F4F4;
+}
+body{font-family:'DM Sans',sans-serif;background:#EDEAE4;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 60px;}
+
+/* ── COVER ── */
+.cover{width:100%;max-width:1400px;background:var(--navy);border-radius:20px;padding:40px 48px 36px;margin-bottom:32px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:rgba(232,160,74,0.07);}
+.cover::after{content:'';position:absolute;bottom:-40px;left:200px;width:160px;height:160px;border-radius:50%;background:rgba(232,160,74,0.05);}
+.cover-tag{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:10px;}
+.cover-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:8px;}
+.cover-title span{color:var(--amber);}
+.cover-sub{font-size:13px;color:rgba(255,255,255,0.5);max-width:560px;line-height:1.6;margin-bottom:28px;}
+.cover-meta{display:flex;gap:32px;flex-wrap:wrap;}
+.cm{border-left:2px solid rgba(232,160,74,0.35);padding-left:12px;}
+.cm-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;}
+.cm-val{font-size:13px;font-weight:500;color:#fff;}
+
+/* ── GAP LEGEND ── */
+.gap-legend{width:100%;max-width:1400px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:24px;}
+.gap-legend-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;}
+.gap-legend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+.gap-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);}
+.gap-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.gap-text strong{display:block;font-size:11px;font-weight:600;color:var(--navy);margin-bottom:2px;}
+.gap-text span{font-size:10px;color:var(--muted);line-height:1.4;}
+.gap-item.critical{background:var(--red-bg);border-color:#F0B8B4;}
+.gap-item.high{background:var(--amber-light);border-color:rgba(232,160,74,0.3);}
+.gap-item.medium{background:var(--blue-bg);border-color:#B5D4F4;}
+.gap-item.done{background:var(--green-bg);border-color:#B8E0CF;}
+
+/* ── TRANSITION ANNOTATION ── */
+.trans-note{width:100%;max-width:1400px;background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:11px;color:var(--muted);line-height:1.6;}
+.trans-note strong{color:var(--navy);}
+.trans-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-right:5px;vertical-align:middle;}
+.tb-push{background:var(--blue-bg);color:var(--blue);}
+.tb-modal{background:var(--amber-mid);color:#C47E2A;}
+.tb-tab{background:#EAF3DE;color:#3B6D11;}
+.tb-back{background:var(--red-bg);color:var(--red);}
+.tb-slide-up{background:var(--teal-bg);color:var(--teal);}
+.tb-new{background:var(--green-bg);color:var(--green);}
+
+/* ── SECTION LABELS ── */
+.section-label{font-family:'Playfair Display',serif;font-size:15px;color:var(--navy);margin:32px 0 10px;text-align:center;border-bottom:2px solid var(--amber);padding-bottom:6px;width:100%;max-width:1400px;}
+.section-desc{font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;max-width:700px;}
+.new-badge{display:inline-block;background:var(--green-bg);color:var(--green);font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle;}
+.gap-badge{display:inline-block;background:var(--red-bg);color:var(--red);font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle;}
+
+/* ── SCROLL ROW ── */
+.scroll-outer{width:100%;overflow-x:auto;padding-bottom:16px;}
+.screens-row{display:flex;gap:24px;align-items:flex-start;width:max-content;padding:4px 8px;}
+
+/* ── PHONE FRAME ── */
+.phone{width:320px;border-radius:40px;border:9px solid #1a1a1a;background:var(--cream);position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 60px rgba(0,0,0,0.25);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:20;display:flex;align-items:center;justify-content:center;gap:7px;}
+.n-dot{width:7px;height:7px;border-radius:50%;background:#2d2d2d;}
+.n-cam{width:11px;height:11px;border-radius:50%;background:#2d2d2d;border:1.5px solid #3a3a3a;}
+.screen-body{overflow-y:auto;max-height:680px;padding-bottom:76px;}
+.screen-body::-webkit-scrollbar{width:3px;}
+.screen-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:36px 20px 8px;font-size:11px;font-weight:600;color:var(--navy);}
+
+/* ── SCREEN LABEL ── */
+.screen-label-outer{text-align:center;margin-top:10px;}
+.screen-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.screen-label-title{font-size:12px;font-weight:500;color:var(--navy);margin-top:2px;}
+
+/* ── TRANSITION INFO UNDER PHONE ── */
+.screen-trans{margin-top:8px;width:320px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.st-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;}
+.st-row{display:flex;align-items:flex-start;gap:7px;margin-bottom:5px;font-size:10px;}
+.st-trigger{color:var(--muted);width:110px;flex-shrink:0;}
+.st-dest{font-weight:600;color:var(--navy);flex:1;}
+.st-note{font-size:9px;color:var(--muted);margin-top:1px;}
+.back-info{display:flex;align-items:flex-start;gap:8px;background:var(--red-bg);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.bi-icon{color:var(--red);font-size:11px;flex-shrink:0;}
+.bi-text{font-size:10px;color:var(--red);line-height:1.4;}
+
+/* ── SHARED COMPONENTS ── */
+.s-head{background:var(--navy);padding:8px 20px 18px;}
+.back-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#fff;line-height:1;}
+.s-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:2px;}
+.s-sub{font-size:10px;color:rgba(255,255,255,0.48);}
+.s-body{padding:14px 16px;}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:12px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.f-group{margin-bottom:11px;}
+.f-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.f-label .req{color:var(--amber);}
+.f-label .opt{color:#B8AFA6;font-weight:400;text-transform:none;letter-spacing:0;}
+.f-input{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:36px;}
+.f-input.ph{color:#B8AFA6;}
+.f-input.multi{min-height:58px;align-items:flex-start;font-size:11px;color:#B8AFA6;}
+.f-input.filled{color:var(--text);}
+.f-row{display:flex;gap:8px;}
+.f-row .f-group{flex:1;}
+.f-chevron{color:#B8AFA6;font-size:12px;}
+.badge{font-size:9px;font-weight:600;border-radius:20px;padding:3px 8px;}
+.badge.green{background:var(--green-bg);color:var(--green);}
+.badge.amber{background:var(--amber-mid);color:#C47E2A;}
+.badge.red{background:var(--red-bg);color:var(--red);}
+.badge.blue{background:var(--blue-bg);color:var(--blue);}
+.badge.navy{background:var(--navy);color:#fff;}
+.badge.grey{background:var(--cream2);color:var(--muted);}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--text);}
+.toggle-info .ts{font-size:10px;color:var(--muted);}
+.toggle{width:38px;height:22px;border-radius:11px;background:#D4C9BE;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--amber);}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on .toggle-knob{left:18px;}
+.info-alert{border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start;}
+.info-alert.blue{background:var(--blue-bg);}
+.info-alert.amber{background:var(--amber-light);border-left:3px solid var(--amber);}
+.info-alert.green{background:var(--green-bg);}
+.info-alert.red{background:var(--red-bg);}
+.ia-icon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.ia-text{font-size:10px;line-height:1.5;}
+.info-alert.blue .ia-text{color:var(--blue);}
+.info-alert.amber .ia-text{color:#8B6A3A;}
+.info-alert.green .ia-text{color:var(--green);}
+.info-alert.red .ia-text{color:var(--red);}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--text);cursor:pointer;}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.chip.remove{background:var(--cream2);border-color:var(--border);padding-right:6px;}
+
+/* ── BOTTOM BARS ── */
+.bottom-tab-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 4px 14px;z-index:10;}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;position:relative;}
+.tab-icon{font-size:18px;line-height:1;}
+.tab-label{font-size:9px;font-weight:500;color:var(--muted);}
+.tab-item.active .tab-label{color:var(--amber);}
+.tab-badge-dot{position:absolute;top:-2px;right:calc(50% - 14px);background:var(--red);color:#fff;font-size:7px;font-weight:700;min-width:13px;height:13px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;padding:0 3px;}
+.bot-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:10px 16px 14px;z-index:10;gap:8px;}
+.bn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:10px 16px;font-size:12px;font-weight:500;color:#5A5050;cursor:pointer;flex:1;}
+.bn-amber{background:var(--amber);border:none;border-radius:10px;padding:10px 20px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;flex:1;}
+.bn-navy{background:var(--navy);border:none;border-radius:10px;padding:10px 20px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;flex:1;}
+.bn-full{background:var(--amber);border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;width:100%;text-align:center;}
+.bn-full-navy{background:var(--navy);border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;width:100%;text-align:center;}
+
+/* ── HSCROLL ── */
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none;}
+.hscroll::-webkit-scrollbar{display:none;}
+.ftab{flex:0 0 auto;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.ftab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ── SECTION HEADER ── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px;}
+.sec-title{font-size:12px;font-weight:600;color:var(--navy);}
+.sec-link{font-size:11px;color:var(--amber);font-weight:500;cursor:pointer;}
+
+/* ── PROFILE ROW ── */
+.profile-row{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;margin-bottom:7px;cursor:pointer;}
+.pr-icon{width:34px;height:34px;border-radius:10px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.pr-info{flex:1;}
+.pr-title{font-size:12px;font-weight:500;color:var(--text);}
+.pr-sub{font-size:10px;color:var(--muted);}
+.pr-arrow{color:#B8AFA6;font-size:16px;}
+
+/* ── VERIFIED BADGE ── */
+.verified-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(27,122,85,0.2);border:1px solid rgba(27,122,85,0.4);border-radius:20px;padding:3px 10px;font-size:10px;color:#4ADE80;margin:0 auto;width:fit-content;}
+.tier-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(232,160,74,0.15);border:1px solid rgba(232,160,74,0.4);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--amber);font-weight:500;}
+
+/* ── MAP PLACEHOLDER ── */
+.map-placeholder{background:linear-gradient(145deg,#E8F4E8,#D0E8D8);border:1.5px solid #B8D4C0;border-radius:12px;height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-bottom:10px;}
+.map-placeholder-text{font-size:11px;color:#4A7A5A;font-weight:500;}
+.map-pins{font-size:24px;}
+
+/* ── REGION CHIP ── */
+.region-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;background:var(--navy);color:#fff;font-size:10px;font-weight:500;}
+.region-chip .x{color:rgba(255,255,255,0.5);cursor:pointer;font-size:12px;}
+
+/* ── SECURITY ROWS ── */
+.security-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;}
+.sr-left{display:flex;align-items:center;gap:10px;}
+.sr-icon{width:32px;height:32px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.sr-title{font-size:12px;font-weight:500;color:var(--text);}
+.sr-sub{font-size:10px;color:var(--muted);}
+.sr-action{font-size:11px;color:var(--amber);font-weight:600;cursor:pointer;}
+
+/* ── SESSION CARD ── */
+.session-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px;}
+.sc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.sc-icon{font-size:18px;}
+.sc-device{font-size:11px;font-weight:500;color:var(--text);}
+.sc-loc{font-size:10px;color:var(--muted);}
+.sc-current{font-size:9px;font-weight:600;color:var(--green);background:var(--green-bg);padding:2px 7px;border-radius:20px;}
+.sc-revoke{font-size:10px;color:var(--red);font-weight:600;cursor:pointer;}
+
+/* ── NOTIFICATION PREF ROWS ── */
+.notif-pref-group{background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:8px;}
+.npg-header{padding:10px 12px;background:var(--cream);border-bottom:1px solid var(--border);}
+.npg-title{font-size:11px;font-weight:600;color:var(--navy);}
+.npg-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);}
+.npg-row:last-child{border-bottom:none;}
+.npr-info{flex:1;}
+.npr-title{font-size:11px;color:var(--text);}
+.npr-sub{font-size:9px;color:var(--muted);}
+.npr-toggles{display:flex;gap:10px;align-items:center;}
+.tog-mini{width:30px;height:17px;border-radius:9px;background:#D4C9BE;position:relative;flex-shrink:0;}
+.tog-mini.on{background:var(--amber);}
+.tog-mini-knob{width:13px;height:13px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;}
+.tog-mini.on .tog-mini-knob{left:15px;}
+.tog-label{font-size:8px;font-weight:600;color:var(--muted);text-align:center;}
+
+/* ── LANGUAGE ROW ── */
+.lang-option{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:7px;cursor:pointer;}
+.lang-left{display:flex;align-items:center;gap:10px;}
+.lang-flag{font-size:18px;}
+.lang-name{font-size:12px;font-weight:500;color:var(--text);}
+.lang-native{font-size:10px;color:var(--muted);}
+.lang-check{color:var(--amber);font-size:16px;}
+
+/* ── SOCIAL LINKS ── */
+.social-row{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.social-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+
+/* ── OTP INPUT ── */
+.otp-row{display:flex;gap:8px;justify-content:center;margin:12px 0;}
+.otp-box{width:38px;height:44px;border:2px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--navy);}
+.otp-box.filled{border-color:var(--amber);background:var(--amber-light);}
+.otp-box.active{border-color:var(--amber);}
+
+/* ── STEP INDICATOR ── */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);}
+.step-dot.done{background:var(--green);}
+.step-dot.active{background:var(--amber);width:24px;border-radius:4px;}
+
+/* ── CURRENCY ROW ── */
+.currency-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:7px;cursor:pointer;}
+.cr-left{display:flex;align-items:center;gap:8px;}
+.cr-code{font-size:12px;font-weight:700;color:var(--text);}
+.cr-name{font-size:10px;color:var(--muted);}
+
+/* ── AI SETTINGS ── */
+.ai-listing-row{background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:8px;}
+.alr-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);}
+.alr-icon{font-size:18px;}
+.alr-title{font-size:12px;font-weight:500;color:var(--text);flex:1;}
+.alr-badge{font-size:9px;padding:2px 7px;border-radius:20px;}
+.alr-body{padding:8px 12px;background:var(--cream);}
+.alr-detail{font-size:10px;color:var(--muted);line-height:1.5;}
+.intent-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;background:var(--teal-bg);color:var(--teal);font-size:9px;font-weight:500;margin:2px;}
+
+/* ── PAYMENT DETAILS ── */
+.bank-card{background:linear-gradient(135deg,var(--navy),#2E4A63);border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative;overflow:hidden;}
+.bank-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(232,160,74,0.1);}
+.bank-logo{font-size:10px;font-weight:600;color:rgba(255,255,255,0.5);margin-bottom:4px;}
+.bank-name{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px;}
+.bank-number{font-size:12px;color:rgba(255,255,255,0.7);letter-spacing:.1em;margin-bottom:8px;}
+.bank-meta{display:flex;justify-content:space-between;}
+.bank-meta-label{font-size:9px;color:rgba(255,255,255,0.4);}
+.bank-meta-val{font-size:11px;color:#fff;font-weight:500;}
+.upi-row{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.upi-icon{font-size:18px;}
+.upi-id{font-size:12px;font-weight:500;color:var(--text);}
+.upi-sub{font-size:10px;color:var(--muted);}
+
+/* ── CONTACT DETAILS ── */
+.contact-row{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.cr-icon{width:32px;height:32px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cr-info{flex:1;}
+.cr-type{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.cr-value{font-size:12px;font-weight:500;color:var(--text);}
+.cr-edit{font-size:11px;color:var(--amber);font-weight:600;cursor:pointer;}
+
+/* ── BUSINESS SIGNUP ── */
+.signup-header{background:var(--navy);padding:30px 20px 24px;text-align:center;}
+.sh-logo{font-size:32px;margin-bottom:8px;}
+.sh-title{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:4px;}
+.sh-sub{font-size:11px;color:rgba(255,255,255,0.5);}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin:0 16px 14px;}
+.progress-fill{height:100%;background:var(--amber);border-radius:2px;transition:width .3s;}
+.step-label{font-size:10px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em;}
+.plan-compare-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:8px;cursor:pointer;}
+.pcc-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.pcc-name{font-size:13px;font-weight:600;color:var(--navy);}
+.pcc-price{font-size:11px;font-weight:500;color:var(--muted);}
+.pcc-body{padding:10px 12px;}
+.pcc-feat{font-size:10px;color:var(--text);margin-bottom:4px;display:flex;gap:6px;align-items:center;}
+.pcc-feat.yes::before{content:'✓';color:var(--green);font-weight:700;}
+.pcc-feat.no::before{content:'✕';color:#B8AFA6;}
+.plan-compare-card.selected{border-color:var(--amber);border-width:2px;}
+.plan-compare-card.selected .pcc-head{background:var(--amber-light);}
+
+/* ── BOOKING DETAIL ── */
+.booking-detail-header{background:var(--navy);padding:10px 20px 18px;}
+.bdh-back{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bdh-guest{display:flex;align-items:center;gap:12px;}
+.bdh-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;}
+.bdh-name{font-family:'Playfair Display',serif;font-size:17px;color:#fff;}
+.bdh-meta{font-size:10px;color:rgba(255,255,255,0.5);}
+.booking-status-timeline{display:flex;align-items:center;padding:12px 16px;gap:0;overflow-x:auto;}
+.bst-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:60px;}
+.bst-circle{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.bst-circle.done{background:var(--green);color:#fff;}
+.bst-circle.active{background:var(--amber);color:#fff;}
+.bst-circle.todo{background:var(--cream2);color:var(--muted);}
+.bst-label{font-size:8px;color:var(--muted);text-align:center;}
+.bst-line{flex:1;height:2px;background:var(--border);margin-top:-13px;}
+.bst-line.done{background:var(--green);}
+.detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
+.detail-row:last-child{border-bottom:none;}
+.dr-key{font-size:11px;color:var(--muted);}
+.dr-val{font-size:11px;font-weight:500;color:var(--text);}
+
+/* ── REFUND / CANCEL ── */
+.reason-option{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.ro-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;}
+.ro-radio.selected{border-color:var(--amber);background:var(--amber);}
+.ro-text{font-size:12px;color:var(--text);}
+
+/* ── GROUP OFFER FORM ── */
+.go-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.go-label{font-size:11px;color:var(--muted);}
+.go-val{font-size:13px;font-weight:600;color:var(--navy);}
+.go-input{font-size:13px;font-weight:600;color:var(--navy);border:none;outline:none;text-align:right;background:transparent;width:80px;}
+
+/* ── LISTING CREATE FORM ── */
+.listing-form-step{background:var(--amber-light);border:1px solid rgba(232,160,74,0.3);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.lfs-icon{font-size:16px;}
+.lfs-text{font-size:11px;color:#8B6A3A;font-weight:500;}
+
+/* ── PHOTO UPLOAD ── */
+.photo-upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 10px;}
+.photo-slot{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;}
+.photo-slot img{width:100%;height:100%;object-fit:cover;}
+.photo-slot.empty{background:var(--cream2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;}
+.photo-slot .cover-pill{position:absolute;top:4px;left:4px;background:var(--amber);color:#fff;font-size:7px;font-weight:700;padding:2px 5px;border-radius:4px;}
+.photo-slot .del-btn{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.5);color:#fff;font-size:9px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+/* ── DISPUTE FORM ── */
+.evidence-slot{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.es-icon{width:36px;height:36px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.es-info{flex:1;}
+.es-name{font-size:11px;font-weight:500;color:var(--text);}
+.es-size{font-size:9px;color:var(--muted);}
+.es-add{font-size:10px;font-weight:600;color:var(--amber);}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-tag">GST Travel Marketplace — Business Dashboard</div>
+  <div class="cover-title">v4.0 — <span>Gap-Fix: Missing Screens</span></div>
+  <div class="cover-sub">This document adds all screens identified as missing from v3. Covers: 7 Profile sub-screens with proper entry/exit transitions, Business Signup flow (5 steps), Booking Detail view, Listing Creation multi-step form, AI Reply Settings panel, Payment Details, and Decline/Cancel reason modals. All transition directions are now annotated.</div>
+  <div class="cover-meta">
+    <div class="cm"><div class="cm-label">Gaps Fixed</div><div class="cm-val">17 screens added</div></div>
+    <div class="cm"><div class="cm-label">Priority</div><div class="cm-val">Critical · High · Medium</div></div>
+    <div class="cm"><div class="cm-label">Baseline</div><div class="cm-val">v3.0 Consolidated FRD</div></div>
+    <div class="cm"><div class="cm-label">Transition</div><div class="cm-val">All annotated per screen</div></div>
+  </div>
+</div>
+
+<!-- GAP ANALYSIS LEGEND -->
+<div class="gap-legend">
+  <div class="gap-legend-title">🔍 Gap Analysis — What Was Missing &amp; Why</div>
+  <div class="gap-legend-grid">
+    <div class="gap-item critical">
+      <div class="gap-icon">🚨</div>
+      <div class="gap-text"><strong>S5 Profile: 7 sub-screens had no landing designs</strong><span>Business Profile Edit, Contact Details, Areas of Operation, Social Links, Payment Details, Notification Preferences, Language &amp; Currency — all referenced from Profile rows but never designed.</span></div>
+    </div>
+    <div class="gap-item critical">
+      <div class="gap-icon">🚨</div>
+      <div class="gap-text"><strong>Business Signup Flow: 0 of 5 steps designed</strong><span>FRD Section 23 defines BS-01–BS-09 across 5 steps but no prototype screens existed. Referenced in Deep-Link table but never drawn.</span></div>
+    </div>
+    <div class="gap-item high">
+      <div class="gap-icon">⚠️</div>
+      <div class="gap-text"><strong>Account Security sub-screen missing</strong><span>Referenced in FRD (G-08), NAV guide, and Profile rows but no design. Covers password change, 2FA toggle, and active session management.</span></div>
+    </div>
+    <div class="gap-item high">
+      <div class="gap-icon">⚠️</div>
+      <div class="gap-text"><strong>AI Reply Settings panel missing</strong><span>Referenced in Profile rows (P-29) and AI auto-reply FRs (M-21–M-25). Has per-listing toggles + intent categories. Designed as standalone screen.</span></div>
+    </div>
+    <div class="gap-item high">
+      <div class="gap-icon">⚠️</div>
+      <div class="gap-text"><strong>Booking Detail view missing</strong><span>S6 Bookings Management lists booking cards but tapping one has no destination screen. Full detail view with status timeline, guest info, and action buttons needed.</span></div>
+    </div>
+    <div class="gap-item high">
+      <div class="gap-icon">⚠️</div>
+      <div class="gap-text"><strong>Listing Creation Form (multi-step) missing</strong><span>S8 Onboarding shows step indicators but the actual step-by-step form UI for hotels/treks/cabs was never designed. Only category selection existed.</span></div>
+    </div>
+    <div class="gap-item medium">
+      <div class="gap-icon">ℹ️</div>
+      <div class="gap-text"><strong>Transition directions incomplete throughout</strong><span>Nav guide describes transition types (Push/Modal/Tab) but many screens lacked "appears from" direction. Now all screens have explicit enter/exit annotations.</span></div>
+    </div>
+    <div class="gap-item medium">
+      <div class="gap-icon">ℹ️</div>
+      <div class="gap-text"><strong>Decline / Reason-selection modals not shown</strong><span>FRD H-18, B-05 reference reason-selection modals for decline/reject but no design existed for the bottom sheet or modal content.</span></div>
+    </div>
+    <div class="gap-item done">
+      <div class="gap-icon">✅</div>
+      <div class="gap-text"><strong>Already present in v3: BD1–BD5, S1–S15</strong><span>All 21 primary screens + gap-fix screens from v3 are retained. This document adds the missing sub-screens and flows only.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ROW A: PROFILE SUB-SCREENS ═══════ -->
+<div class="section-label">Row A — Profile Sub-Screens  (S5-A through S5-G)<span class="gap-badge">7 MISSING</span></div>
+<div class="section-desc">All 7 sub-screens accessible from the Profile &amp; Plan (S5) settings rows. Each slides in from the right. Back returns to S5.</div>
+
+<div class="scroll-outer"><div class="screens-row">
+
+<!-- S5-A: BUSINESS PROFILE EDIT -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Business Profile</div><div class="s-sub">Edit name, bio, logo &amp; cover</div></div></div>
+    </div>
+    <div style="padding:0 16px;margin-top:-10px;position:relative;z-index:2;">
+      <!-- Cover image strip -->
+      <div style="height:80px;background:linear-gradient(135deg,#2E4A63,var(--navy));border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,0.4);cursor:pointer;position:relative;">
+        📷 Change cover image
+        <div style="position:absolute;bottom:8px;right:8px;background:rgba(255,255,255,0.15);border-radius:6px;padding:3px 7px;font-size:9px;color:#fff;">1280×480px min</div>
+      </div>
+      <!-- Avatar -->
+      <div style="display:flex;justify-content:center;margin-top:-22px;margin-bottom:10px;">
+        <div style="position:relative;">
+          <div style="width:44px;height:44px;border-radius:50%;background:var(--navy);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;">HV</div>
+          <div style="position:absolute;bottom:0;right:0;width:16px;height:16px;background:var(--amber);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:8px;cursor:pointer;">✏️</div>
+        </div>
+      </div>
+    </div>
+    <div class="s-body">
+      <div class="f-group">
+        <div class="f-label">Business Name <span class="req">*</span></div>
+        <div class="f-input filled">Himalayan Ventures</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Tagline <span class="opt">(optional)</span></div>
+        <div class="f-input ph">Your business in one line…</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">About / Bio <span class="req">*</span></div>
+        <div class="f-input multi">Award-winning trek guide &amp; adventure operator based in Shimla since 2018. We specialize in high-altitude treks and Spiti valley expeditions…</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Category Tags</div>
+        <div class="chip-wrap">
+          <div class="chip on">🏕️ Trek Guide</div>
+          <div class="chip on">🏨 Hotel</div>
+          <div class="chip on">🚕 Cab / Taxi</div>
+          <div class="chip">+ Add</div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">GST Number <span class="opt">(optional)</span></div>
+        <div class="f-input ph">29XXXXX1234Z1XX</div>
+      </div>
+      <div class="info-alert blue">
+        <div class="ia-icon">ℹ️</div>
+        <div class="ia-text" style="color:var(--blue);">Changes to business name require re-verification. Admin will review within 24–48h.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Save Changes</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-A</div><div class="screen-label-title">Business Profile Edit</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right. Profile tab stays active.</div></div>
+  <div class="st-row"><div class="st-trigger">Save Changes</div><div><span class="trans-badge tb-back">Back</span> Returns to S5 with success toast</div></div>
+  <div class="st-row"><div class="st-trigger">Cancel</div><div><span class="trans-badge tb-back">Back</span> Returns to S5, no save</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back always returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-B: CONTACT DETAILS -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Contact Details</div><div class="s-sub">Phone, email, WhatsApp, website</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="contact-row">
+        <div class="cr-icon">📱</div>
+        <div class="cr-info">
+          <div class="cr-type">Primary Phone</div>
+          <div class="cr-value">+91 98765 43210</div>
+        </div>
+        <div class="cr-edit">Edit</div>
+      </div>
+      <div class="info-alert amber" style="margin-top:-4px;margin-bottom:10px;">
+        <div class="ia-icon">⚠️</div>
+        <div class="ia-text">Changing phone triggers OTP re-verification.</div>
+      </div>
+      <div class="contact-row">
+        <div class="cr-icon">📧</div>
+        <div class="cr-info">
+          <div class="cr-type">Business Email</div>
+          <div class="cr-value">hello@himalayanventures.in</div>
+        </div>
+        <div class="cr-edit">Edit</div>
+      </div>
+      <div class="contact-row">
+        <div class="cr-icon">💬</div>
+        <div class="cr-info">
+          <div class="cr-type">WhatsApp Number</div>
+          <div class="cr-value">+91 98765 43210</div>
+        </div>
+        <div class="cr-edit">Edit</div>
+      </div>
+      <div class="contact-row">
+        <div class="cr-icon">🌐</div>
+        <div class="cr-info">
+          <div class="cr-type">Website URL</div>
+          <div class="cr-value ph" style="color:#B8AFA6;">https://yourwebsite.com</div>
+        </div>
+        <div class="cr-edit">Add</div>
+      </div>
+      <div class="sec-div">Business Address</div>
+      <div class="f-group">
+        <div class="f-label">Street / Area <span class="req">*</span></div>
+        <div class="f-input filled">The Ridge, Cart Road</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">City</div>
+          <div class="f-input filled">Shimla</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">State</div>
+          <div class="f-input filled">Himachal Pradesh</div>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">PIN Code</div>
+          <div class="f-input filled">171001</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Country</div>
+          <div class="f-input filled">India 🇮🇳</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Save</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-B</div><div class="screen-label-title">Contact Details</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">"Edit" phone/email</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> OTP bottom sheet (verify change)</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-C: AREAS OF OPERATION -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Areas of Operation</div><div class="s-sub">8 of 20 regions selected</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="info-alert blue">
+        <div class="ia-icon">📍</div>
+        <div class="ia-text" style="color:var(--blue);">Your listings are discoverable only in selected regions. Max 20 regions. Changes take effect in 1–2 hours.</div>
+      </div>
+      <!-- Search -->
+      <div class="f-group">
+        <div class="f-label">Search City or District</div>
+        <div class="f-input ph">🔍  e.g. Manali, Leh, Kufri…</div>
+      </div>
+      <!-- Map placeholder -->
+      <div class="map-placeholder">
+        <div class="map-pins">📍🗺️📍</div>
+        <div class="map-placeholder-text">Tap map or search to add regions</div>
+        <div style="font-size:9px;color:#6A9A7A;">Powered by Google Maps SDK</div>
+      </div>
+      <!-- Selected regions -->
+      <div class="sec-div">Selected Regions (8/20)</div>
+      <div class="chip-wrap">
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Shimla <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Manali <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Spiti Valley <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Kufri <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Kasauli <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Dharamshala <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Dalhousie <span class="x">×</span></div>
+        <div class="chip remove" style="background:var(--navy);color:#fff;">Chail <span class="x">×</span></div>
+      </div>
+      <div style="margin-top:10px;padding:8px 10px;background:var(--cream2);border-radius:8px;font-size:10px;color:var(--muted);">
+        12 more regions available. Upgrade plan to add up to 20 regions total.
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Save Regions</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-C</div><div class="screen-label-title">Areas of Operation</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">Tap map region</div><div><span class="trans-badge tb-modal">In-page</span> Region chip added inline</div></div>
+  <div class="st-row"><div class="st-trigger">Save Regions</div><div><span class="trans-badge tb-back">Back</span> Returns with success toast</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-D: SOCIAL LINKS -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Social Links</div><div class="s-sub">Website, Instagram, Facebook &amp; more</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="info-alert green">
+        <div class="ia-icon">✅</div>
+        <div class="ia-text">3 of 5 social links added. These appear on your public listing profile.</div>
+      </div>
+      <div class="social-row">
+        <div class="social-icon" style="background:#F0F0F0;">🌐</div>
+        <div style="flex:1;">
+          <div class="f-label">Website</div>
+          <div style="font-size:12px;color:var(--text);">himalayanventures.in</div>
+        </div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;cursor:pointer;">Edit</div>
+      </div>
+      <div class="social-row">
+        <div class="social-icon" style="background:#FCE4EC;">📸</div>
+        <div style="flex:1;">
+          <div class="f-label">Instagram</div>
+          <div style="font-size:12px;color:var(--text);">@himalayanventures</div>
+        </div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;cursor:pointer;">Edit</div>
+      </div>
+      <div class="social-row">
+        <div class="social-icon" style="background:#E3F2FD;">📘</div>
+        <div style="flex:1;">
+          <div class="f-label">Facebook</div>
+          <div style="font-size:12px;color:var(--text);">fb.com/himalayanventures</div>
+        </div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;cursor:pointer;">Edit</div>
+      </div>
+      <div class="social-row" style="cursor:pointer;">
+        <div class="social-icon" style="background:#E0F7FA;">🎥</div>
+        <div style="flex:1;">
+          <div class="f-label">YouTube Channel</div>
+          <div style="font-size:12px;color:#B8AFA6;">Not added</div>
+        </div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;">+ Add</div>
+      </div>
+      <div class="social-row" style="cursor:pointer;">
+        <div class="social-icon" style="background:#F3E5F5;">💼</div>
+        <div style="flex:1;">
+          <div class="f-label">LinkedIn Page</div>
+          <div style="font-size:12px;color:#B8AFA6;">Not added</div>
+        </div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;">+ Add</div>
+      </div>
+      <div class="info-alert amber" style="margin-top:6px;">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Businesses with Instagram links get 28% more profile visits on average.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Save</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-D</div><div class="screen-label-title">Social Links</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">"Edit" link</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> URL input bottom sheet</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-E: PAYMENT DETAILS -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Payment Details</div><div class="s-sub">UPI, bank account &amp; GST</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="sec-div">Bank Account</div>
+      <div class="bank-card">
+        <div class="bank-logo">State Bank of India</div>
+        <div class="bank-name">Himalayan Ventures Pvt Ltd</div>
+        <div class="bank-number">•••• •••• •••• 8823</div>
+        <div class="bank-meta">
+          <div><div class="bank-meta-label">IFSC</div><div class="bank-meta-val">SBIN0001234</div></div>
+          <div><div class="bank-meta-label">Account Type</div><div class="bank-meta-val">Current</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="bn-ghost" style="flex:1;font-size:10px;">Edit Account</button>
+        <button style="flex:1;background:var(--red-bg);border:1px solid #F0B8B4;border-radius:10px;padding:10px;font-size:10px;font-weight:600;color:var(--red);cursor:pointer;">Remove</button>
+      </div>
+      <div class="info-alert amber">
+        <div class="ia-icon">🔒</div>
+        <div class="ia-text">Editing bank details requires OTP verification to your registered mobile. Changes apply to future payouts only.</div>
+      </div>
+      <div class="sec-div">UPI</div>
+      <div class="upi-row">
+        <div class="upi-icon">📲</div>
+        <div style="flex:1;"><div class="upi-id">himalayanventures@okaxis</div><div class="upi-sub">Primary UPI ID</div></div>
+        <div style="color:var(--amber);font-size:11px;font-weight:600;cursor:pointer;">Edit</div>
+      </div>
+      <div class="sec-div">GST / Tax Info</div>
+      <div class="f-group">
+        <div class="f-label">GST Number <span class="opt">(if applicable)</span></div>
+        <div class="f-input filled">29ABCDE1234F1Z5</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">PAN Number <span class="req">*</span></div>
+        <div class="f-input filled">ABCDE1234F</div>
+      </div>
+      <div style="padding-bottom:8px;">
+        <button class="bn-full-navy" style="font-size:11px;">📄 Download TDS Certificate (FY 2025–26)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-E</div><div class="screen-label-title">Payment Details</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">"Edit Account"</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> OTP-gated bank edit sheet</div></div>
+  <div class="st-row"><div class="st-trigger">"View Payout History"</div><div><span class="trans-badge tb-push">Push →</span> BD1 Payout Management</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-F: NOTIFICATION PREFERENCES -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Notifications</div><div class="s-sub">Push &amp; email per event type</div></div></div>
+    </div>
+    <div class="s-body">
+      <!-- Column headers -->
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:4px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;width:46px;">Push</div>
+        <div style="font-size:9px;font-weight:700;color:var(--muted);text-align:center;width:46px;">Email</div>
+      </div>
+      <div class="notif-pref-group">
+        <div class="npg-header"><div class="npg-title">📋 Bookings</div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">New Booking Request</div><div class="npr-sub">When a guest books your listing</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Booking Confirmed</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Booking Cancelled</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini"><div class="tog-mini-knob"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Dispute Raised</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+      </div>
+      <div class="notif-pref-group">
+        <div class="npg-header"><div class="npg-title">🏢 Listings &amp; Documents</div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Listing Approved</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Document Expiring Soon</div><div class="npr-sub">30 days before expiry</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">New Review</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini"><div class="tog-mini-knob"></div></div></div></div></div>
+      </div>
+      <div class="notif-pref-group">
+        <div class="npg-header"><div class="npg-title">💸 Payouts &amp; Plan</div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Payout Processed</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+        <div class="npg-row"><div class="npr-info"><div class="npr-title">Subscription Renewing</div><div class="npr-sub">7 days before renewal</div></div><div class="npr-toggles"><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div><div><div class="tog-mini on"><div class="tog-mini-knob" style="left:15px;"></div></div></div></div></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);text-align:center;padding:8px 0;">Transactional emails (booking confirmations, payout receipts) cannot be disabled.</div>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-F</div><div class="screen-label-title">Notification Preferences</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">Toggle change</div><div><span class="trans-badge tb-modal">In-page</span> Saves immediately, no confirmation</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-G: LANGUAGE & CURRENCY -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Language &amp; Currency</div><div class="s-sub">App display language and monetary format</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="sec-div">Display Language</div>
+      <div class="lang-option">
+        <div class="lang-left"><div class="lang-flag">🇮🇳</div><div><div class="lang-name">English</div><div class="lang-native">English</div></div></div>
+        <div class="lang-check">✓</div>
+      </div>
+      <div class="lang-option">
+        <div class="lang-left"><div class="lang-flag">🇮🇳</div><div><div class="lang-name">Hindi</div><div class="lang-native">हिंदी</div></div></div>
+        <div></div>
+      </div>
+      <div class="lang-option">
+        <div class="lang-left"><div class="lang-flag">🇮🇳</div><div><div class="lang-name">Tamil</div><div class="lang-native">தமிழ்</div></div></div>
+        <div></div>
+      </div>
+      <div class="lang-option">
+        <div class="lang-left"><div class="lang-flag">🇮🇳</div><div><div class="lang-name">Telugu</div><div class="lang-native">తెలుగు</div></div></div>
+        <div></div>
+      </div>
+      <div class="lang-option">
+        <div class="lang-left"><div class="lang-flag">🇮🇳</div><div><div class="lang-name">Kannada</div><div class="lang-native">ಕನ್ನಡ</div></div></div>
+        <div></div>
+      </div>
+      <div class="sec-div">Currency Display</div>
+      <div class="currency-row">
+        <div class="cr-left"><div class="cr-code">₹ INR</div><div class="cr-name">Indian Rupee</div></div>
+        <div class="lang-check">✓</div>
+      </div>
+      <div class="currency-row">
+        <div class="cr-left"><div class="cr-code">$ USD</div><div class="cr-name">US Dollar</div></div>
+        <div></div>
+      </div>
+      <div class="currency-row">
+        <div class="cr-left"><div class="cr-code">€ EUR</div><div class="cr-name">Euro</div></div>
+        <div></div>
+      </div>
+      <div class="info-alert blue" style="margin-top:6px;">
+        <div class="ia-icon">ℹ️</div>
+        <div class="ia-text" style="color:var(--blue);">Currency display only affects your dashboard view. All transactions and payouts are processed in INR.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Save</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-G</div><div class="screen-label-title">Language &amp; Currency</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">Save language</div><div><span class="trans-badge tb-back">Back</span> App re-renders in selected language</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+</div></div><!-- end row A -->
+
+<!-- ═══════ ROW B: ACCOUNT SECURITY & AI SETTINGS ═══════ -->
+<div class="section-label">Row B — Account Security &amp; AI Reply Settings<span class="gap-badge">2 MISSING</span></div>
+<div class="section-desc">Security management and per-listing AI auto-reply configuration. Both slide in from the right.</div>
+
+<div class="scroll-outer"><div class="screens-row">
+
+<!-- S5-H: ACCOUNT SECURITY -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Account Security</div><div class="s-sub">Password, 2FA, active sessions</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="sec-div">Authentication</div>
+      <div class="security-row">
+        <div class="sr-left">
+          <div class="sr-icon">🔑</div>
+          <div><div class="sr-title">Password</div><div class="sr-sub">Last changed 45 days ago</div></div>
+        </div>
+        <div class="sr-action">Change</div>
+      </div>
+      <div class="security-row">
+        <div class="sr-left">
+          <div class="sr-icon">📲</div>
+          <div><div class="sr-title">Two-Factor Auth (2FA)</div><div class="sr-sub">SMS OTP enabled</div></div>
+        </div>
+        <div><span class="badge green">ON</span></div>
+      </div>
+      <div class="security-row">
+        <div class="sr-left">
+          <div class="sr-icon">🤳</div>
+          <div><div class="sr-title">Biometric Login</div><div class="sr-sub">Face ID / Fingerprint</div></div>
+        </div>
+        <div class="toggle on"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="security-row">
+        <div class="sr-left">
+          <div class="sr-icon">⏱️</div>
+          <div><div class="sr-title">Auto-lock after</div><div class="sr-sub">Biometric re-auth timer</div></div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:var(--navy);">15 min ›</div>
+      </div>
+      <div class="sec-div">Active Sessions</div>
+      <div class="session-card">
+        <div class="sc-top">
+          <div class="sc-icon">📱</div>
+          <div style="flex:1;"><div class="sc-device">iPhone 15 Pro</div><div class="sc-loc">Shimla, Himachal Pradesh · Active now</div></div>
+          <div class="sc-current">Current</div>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="sc-top">
+          <div class="sc-icon">💻</div>
+          <div style="flex:1;"><div class="sc-device">MacBook Pro · Safari</div><div class="sc-loc">Delhi · 2 days ago</div></div>
+          <div class="sc-revoke">Revoke</div>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="sc-top">
+          <div class="sc-icon">📱</div>
+          <div style="flex:1;"><div class="sc-device">Samsung Galaxy S23</div><div class="sc-loc">Chandigarh · 6 days ago</div></div>
+          <div class="sc-revoke">Revoke</div>
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <button style="width:100%;background:var(--red-bg);border:1px solid #F0B8B4;border-radius:10px;padding:11px;font-size:12px;font-weight:600;color:var(--red);cursor:pointer;">Sign Out of All Other Devices</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-H</div><div class="screen-label-title">Account Security</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">"Change" password</div><div><span class="trans-badge tb-push">Push →</span> Change Password form</div></div>
+  <div class="st-row"><div class="st-trigger">"Revoke" session</div><div><span class="trans-badge tb-modal">Modal</span> Confirm revocation</div></div>
+  <div class="st-row"><div class="st-trigger">"Sign out all"</div><div><span class="trans-badge tb-modal">Modal</span> Confirm, then logs out</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+<!-- S5-I: AI REPLY SETTINGS -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">AI Reply Settings</div><div class="s-sub">Auto-reply per listing · Intent categories</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="info-alert amber">
+        <div class="ia-icon">🤖</div>
+        <div class="ia-text">AI auto-reply uses live listing data (calendar, prices) to answer guest queries. Responses are labelled "Sent by AI" in chat. You can always correct a reply.</div>
+      </div>
+      <div class="sec-div">Per-Listing AI Toggle</div>
+      <div class="ai-listing-row">
+        <div class="alr-head">
+          <div class="alr-icon">🏨</div>
+          <div class="alr-title">Hotel — The Ridge Stay</div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="alr-body">
+          <div class="alr-detail">Responds to: <div style="display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:3px;">
+            <span class="intent-chip">Availability</span><span class="intent-chip">Pricing</span><span class="intent-chip">Directions</span>
+          </div></div>
+        </div>
+      </div>
+      <div class="ai-listing-row">
+        <div class="alr-head">
+          <div class="alr-icon">🏕️</div>
+          <div class="alr-title">Trek Guide — Spiti Expeditions</div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="alr-body">
+          <div class="alr-detail">Responds to: <div style="display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:3px;">
+            <span class="intent-chip">Group size</span><span class="intent-chip">What to bring</span><span class="intent-chip">Safety</span>
+          </div></div>
+        </div>
+      </div>
+      <div class="ai-listing-row">
+        <div class="alr-head">
+          <div class="alr-icon">🚕</div>
+          <div class="alr-title">Cab Service — Shimla Transfers</div>
+          <div class="toggle"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="alr-body"><div class="alr-detail" style="color:#B8AFA6;">AI auto-reply is OFF for this listing.</div></div>
+      </div>
+      <div class="sec-div" style="display:flex;align-items:center;justify-content:space-between;">
+        Quick Reply Templates
+        <span style="font-size:10px;color:var(--amber);font-weight:600;cursor:pointer;">Manage templates →</span>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:500;color:var(--text);">5 templates saved</div>
+        <div style="font-size:10px;color:var(--muted);">Pricing enquiry · Availability · Directions · Safety info · Group size</div>
+      </div>
+      <div class="info-alert green">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Add more intent-specific templates to improve AI response coverage. <span style="color:var(--green);font-weight:600;cursor:pointer;">Add template →</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S5-I</div><div class="screen-label-title">AI Reply Settings</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> Slides in from right</div></div>
+  <div class="st-row"><div class="st-trigger">"Manage templates →"</div><div><span class="trans-badge tb-push">Push →</span> S15 Quick Reply Templates</div></div>
+  <div class="st-row"><div class="st-trigger">Toggle per listing</div><div><span class="trans-badge tb-modal">In-page</span> Saves immediately</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S5 Profile &amp; Plan</div></div>
+</div>
+</div>
+
+</div></div><!-- end row B -->
+
+<!-- ═══════ ROW C: BUSINESS SIGNUP (5 STEPS) ═══════ -->
+<div class="section-label">Row C — Business Signup Flow  (Steps 1–5)<span class="gap-badge">ALL MISSING</span></div>
+<div class="section-desc">Entry: Login screen → "Register as Business". Full 5-step onboarding as defined in FRD Section 23 (BS-01–BS-09). Each step pushes forward. Back on Step 1 returns to Login.</div>
+
+<div class="scroll-outer"><div class="screens-row">
+
+<!-- SIGNUP STEP 1: BASIC INFO -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">🏔️</div>
+      <div class="sh-title">GST Travel</div>
+      <div class="sh-sub">Business Account Registration</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="step-label">Step 1 of 5 — Basic Info</div>
+    <div class="s-body">
+      <div class="f-group">
+        <div class="f-label">Business Name <span class="req">*</span></div>
+        <div class="f-input ph">e.g. Himalayan Ventures</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Owner / Contact Name <span class="req">*</span></div>
+        <div class="f-input ph">Your full name</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Business Email <span class="req">*</span></div>
+        <div class="f-input ph">hello@yourbusiness.com</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Mobile Number <span class="req">*</span></div>
+        <div class="f-input">
+          <span style="color:var(--navy);font-weight:600;">🇮🇳 +91</span>
+          <span style="flex:1;padding-left:8px;color:#B8AFA6;font-size:12px;">10-digit mobile</span>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Password <span class="req">*</span></div>
+        <div class="f-input ph">Min 8 chars, 1 number, 1 symbol</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Confirm Password <span class="req">*</span></div>
+        <div class="f-input ph">Re-enter password</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:10px;">
+        <div style="width:16px;height:16px;border:1.5px solid var(--amber);border-radius:4px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0;margin-top:1px;">✓</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.5;">I agree to the <span style="color:var(--amber);">Terms of Service</span> and <span style="color:var(--amber);">Privacy Policy</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Cancel</button><button class="bn-amber">Continue</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 1</div><div class="screen-label-title">Basic Info</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> From Login screen (Register as Business)</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> OTP Verification screen</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Login screen</div></div>
+</div>
+</div>
+
+<!-- SIGNUP STEP 1b: OTP VERIFY -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">📲</div>
+      <div class="sh-title">Verify Mobile</div>
+      <div class="sh-sub">OTP sent to +91 98765 43210</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="step-label">Step 1 of 5 — Verify Mobile</div>
+    <div class="s-body">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--text);margin-bottom:4px;">Enter the 6-digit OTP sent to</div>
+        <div style="font-size:14px;font-weight:600;color:var(--navy);">+91 98765 43210</div>
+      </div>
+      <div class="otp-row">
+        <div class="otp-box filled">4</div>
+        <div class="otp-box filled">7</div>
+        <div class="otp-box filled">3</div>
+        <div class="otp-box active"></div>
+        <div class="otp-box"></div>
+        <div class="otp-box"></div>
+      </div>
+      <div style="text-align:center;margin:12px 0;font-size:11px;color:var(--muted);">
+        Resend OTP in <span style="font-weight:600;color:var(--navy);">42s</span>
+      </div>
+      <div class="info-alert green">
+        <div class="ia-icon">📧</div>
+        <div class="ia-text">An email verification link has also been sent to hello@yourbusiness.com. Please verify within 24h.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Verify OTP</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 1b</div><div class="screen-label-title">OTP Verification</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After Step 1 form submit</div></div>
+  <div class="st-row"><div class="st-trigger">Verify OTP</div><div><span class="trans-badge tb-push">Push →</span> Step 2 Category Selection</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Step 1 Basic Info</div></div>
+</div>
+</div>
+
+<!-- SIGNUP STEP 2: CATEGORY SELECTION -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">🏢</div>
+      <div class="sh-title">Your Business Type</div>
+      <div class="sh-sub">Select all categories you offer</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="step-label">Step 2 of 5 — Category Selection</div>
+    <div class="s-body">
+      <div class="info-alert blue">
+        <div class="ia-icon">ℹ️</div>
+        <div class="ia-text" style="color:var(--blue);">You can add more categories later. Select all that apply to your business.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div style="background:var(--navy);border:2px solid var(--amber);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">🏨</div>
+          <div style="font-size:11px;font-weight:600;color:#fff;">Hotels &amp; Homestays</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.5);">Rooms · Amenities</div>
+          <div class="badge green" style="width:fit-content;">✓ Selected</div>
+        </div>
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">✈️</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text);">Travel Agents</div>
+          <div style="font-size:9px;color:var(--muted);">Tour packages</div>
+        </div>
+        <div style="background:var(--navy);border:2px solid var(--amber);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">🏕️</div>
+          <div style="font-size:11px;font-weight:600;color:#fff;">Trek Guides</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.5);">Routes · Groups</div>
+          <div class="badge green" style="width:fit-content;">✓ Selected</div>
+        </div>
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">🪂</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text);">Adventure Activities</div>
+          <div style="font-size:9px;color:var(--muted);">Safety · Duration</div>
+        </div>
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">🚕</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text);">Cab / Taxi</div>
+          <div style="font-size:9px;color:var(--muted);">Per-day rates</div>
+        </div>
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:22px;">🛵</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text);">Ride Rentals</div>
+          <div style="font-size:9px;color:var(--muted);">Self-drive · Fleet</div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;display:flex;align-items:center;gap:10px;">
+        <div style="font-size:22px;">👕</div>
+        <div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--text);">Gear &amp; Clothing</div><div style="font-size:9px;color:var(--muted);">Affiliate links · CPC model</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Continue (2 selected)</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 2</div><div class="screen-label-title">Category Selection</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After OTP verified</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> Step 3 Plan Selection</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to OTP Verification</div></div>
+</div>
+</div>
+
+<!-- SIGNUP STEP 3: PLAN SELECTION -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">⭐</div>
+      <div class="sh-title">Choose Your Plan</div>
+      <div class="sh-sub">You can upgrade or change anytime</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot done"></div><div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="step-label">Step 3 of 5 — Plan Selection</div>
+    <div class="s-body">
+      <div class="plan-compare-card selected">
+        <div class="pcc-head"><div class="pcc-name">🆓 Free</div><div class="pcc-price">₹0/month</div></div>
+        <div class="pcc-body">
+          <div class="pcc-feat yes">1 listing</div>
+          <div class="pcc-feat yes">5 photos/listing</div>
+          <div class="pcc-feat no">Analytics dashboard</div>
+          <div class="pcc-feat no">AI Auto-Reply</div>
+          <div class="pcc-feat yes">5 chats/day</div>
+        </div>
+        <div style="padding:0 12px 10px;"><div style="font-size:9px;text-align:center;color:var(--amber);font-weight:700;">✓ CURRENTLY SELECTED</div></div>
+      </div>
+      <div class="plan-compare-card">
+        <div class="pcc-head"><div class="pcc-name">🏅 Standard</div><div class="pcc-price">₹TBD/month</div></div>
+        <div class="pcc-body">
+          <div class="pcc-feat yes">5 listings</div>
+          <div class="pcc-feat yes">10 photos/listing</div>
+          <div class="pcc-feat yes">Full analytics</div>
+          <div class="pcc-feat yes">AI Auto-Reply (basic)</div>
+          <div class="pcc-feat yes">Unlimited chats</div>
+        </div>
+      </div>
+      <div class="plan-compare-card">
+        <div class="pcc-head"><div class="pcc-name">🌟 Premium</div><div class="pcc-price">₹TBD/month</div></div>
+        <div class="pcc-body">
+          <div class="pcc-feat yes">Unlimited listings</div>
+          <div class="pcc-feat yes">20 photos/listing</div>
+          <div class="pcc-feat yes">Revenue + AI analytics</div>
+          <div class="pcc-feat yes">AI Conversation mode</div>
+          <div class="pcc-feat yes">National featured placement</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Continue with Free →</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 3</div><div class="screen-label-title">Plan Selection</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After category selection</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> Step 4 Address &amp; Area</div></div>
+  <div class="st-row"><div class="st-trigger">Non-free plan</div><div><span class="trans-badge tb-push">Push →</span> Payment gateway before Step 4</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Category Selection</div></div>
+</div>
+</div>
+
+<!-- SIGNUP STEP 4: ADDRESS & AREA -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">📍</div>
+      <div class="sh-title">Business Location</div>
+      <div class="sh-sub">Address &amp; areas you operate in</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+    <div class="step-label">Step 4 of 5 — Address &amp; Area</div>
+    <div class="s-body">
+      <div class="sec-div">Registered Address</div>
+      <div class="f-group">
+        <div class="f-label">Street / Area <span class="req">*</span></div>
+        <div class="f-input ph">e.g. The Ridge, Cart Road</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">City <span class="req">*</span></div><div class="f-input ph">City</div></div>
+        <div class="f-group"><div class="f-label">State <span class="req">*</span></div><div class="f-input ph">State</div></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">PIN Code <span class="req">*</span></div><div class="f-input ph">6 digits</div></div>
+        <div class="f-group"><div class="f-label">Country</div><div class="f-input filled">India 🇮🇳 <span class="f-chevron">›</span></div></div>
+      </div>
+      <div class="sec-div">Areas of Operation (up to 20)</div>
+      <div class="f-group">
+        <div class="f-input ph">🔍  Search city or district…</div>
+      </div>
+      <div class="map-placeholder" style="height:120px;">
+        <div class="map-pins">🗺️</div>
+        <div class="map-placeholder-text">Search to add regions</div>
+      </div>
+      <div class="info-alert blue" style="margin-top:6px;">
+        <div class="ia-icon">ℹ️</div>
+        <div class="ia-text" style="color:var(--blue);">You can update areas of operation anytime in Profile → Areas of Operation.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Continue</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 4</div><div class="screen-label-title">Address &amp; Area</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After plan selection</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> Step 5 GST / PAN</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Plan Selection</div></div>
+</div>
+</div>
+
+<!-- SIGNUP STEP 5: GST / DONE -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="signup-header">
+      <div class="sh-logo">✅</div>
+      <div class="sh-title">Almost Done!</div>
+      <div class="sh-sub">Optional tax details (add later)</div>
+    </div>
+    <div class="step-indicator">
+      <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+    </div>
+    <div class="step-label">Step 5 of 5 — Tax Info</div>
+    <div class="s-body">
+      <div class="info-alert amber">
+        <div class="ia-icon">📋</div>
+        <div class="ia-text">GST and PAN are required before your listing goes live. You can skip this now and add it in Profile → Payment Details before submitting your first listing.</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">GST Number <span class="opt">(optional now)</span></div>
+        <div class="f-input ph">29XXXXX1234Z1XX</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">PAN Number <span class="opt">(optional now)</span></div>
+        <div class="f-input ph">ABCDE1234F</div>
+      </div>
+      <!-- Summary card -->
+      <div class="sec-div">Summary</div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;">
+        <div class="detail-row"><div class="dr-key">Business Name</div><div class="dr-val">Himalayan Ventures</div></div>
+        <div class="detail-row"><div class="dr-key">Categories</div><div class="dr-val">Hotel · Trek Guide</div></div>
+        <div class="detail-row"><div class="dr-key">Plan</div><div class="dr-val" style="color:var(--amber);">Free Plan</div></div>
+        <div class="detail-row"><div class="dr-key">City</div><div class="dr-val">Shimla, HP</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Create Account 🎉</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Signup — Step 5</div><div class="screen-label-title">Tax Info &amp; Finish</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After address &amp; area</div></div>
+  <div class="st-row"><div class="st-trigger">"Create Account"</div><div><span class="trans-badge tb-tab">Tab switch</span> Navigates to S1 Home Dashboard + welcome prompt</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Step 4 Address &amp; Area</div></div>
+</div>
+</div>
+
+</div></div><!-- end row C -->
+
+<!-- ═══════ ROW D: BOOKING DETAIL & MODALS ═══════ -->
+<div class="section-label">Row D — Booking Detail View &amp; Action Modals<span class="gap-badge">3 MISSING</span></div>
+<div class="section-desc">Tapping any booking card in S6 opens a full detail view. Approve/Decline actions trigger modal bottom sheets. These were referenced but never designed.</div>
+
+<div class="scroll-outer"><div class="screens-row">
+
+<!-- BOOKING DETAIL -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="booking-detail-header">
+      <div class="bdh-back"><button class="back-btn">←</button><div style="font-size:10px;color:rgba(255,255,255,0.5);">Booking #GST-28834</div></div>
+      <div class="bdh-guest">
+        <div class="bdh-avatar" style="background:var(--green-bg);color:var(--green);">RS</div>
+        <div><div class="bdh-name">Rahul Sharma</div><div class="bdh-meta">Spiti Valley Trek · 2 guests</div></div>
+        <div style="margin-left:auto;"><span class="badge amber">Pending</span></div>
+      </div>
+    </div>
+    <!-- Status timeline -->
+    <div style="padding:10px 16px;background:#fff;border-bottom:1px solid var(--border);">
+      <div style="font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Booking Status</div>
+      <div style="display:flex;align-items:center;gap:0;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;">✓</div>
+          <div style="font-size:8px;color:var(--muted);text-align:center;">Payment<br>Received</div>
+        </div>
+        <div style="flex:1;height:2px;background:var(--green);margin-top:-11px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;">!</div>
+          <div style="font-size:8px;color:var(--muted);text-align:center;">Awaiting<br>Confirm</div>
+        </div>
+        <div style="flex:1;height:2px;background:var(--border);margin-top:-11px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--cream2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;">3</div>
+          <div style="font-size:8px;color:var(--muted);text-align:center;">Confirmed</div>
+        </div>
+        <div style="flex:1;height:2px;background:var(--border);margin-top:-11px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--cream2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;">4</div>
+          <div style="font-size:8px;color:var(--muted);text-align:center;">Completed</div>
+        </div>
+      </div>
+      <div style="font-size:9px;color:var(--amber);text-align:center;margin-top:6px;font-weight:600;">⏱ You have 14h 22m to confirm or auto-cancel applies</div>
+    </div>
+    <div class="s-body">
+      <div class="sec-div">Booking Details</div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div class="detail-row"><div class="dr-key">Listing</div><div class="dr-val">Spiti Valley Trek</div></div>
+        <div class="detail-row"><div class="dr-key">Dates</div><div class="dr-val">Jun 14 – Jun 20, 2025</div></div>
+        <div class="detail-row"><div class="dr-key">Duration</div><div class="dr-val">7 nights</div></div>
+        <div class="detail-row"><div class="dr-key">Guests</div><div class="dr-val">2 adults</div></div>
+        <div class="detail-row"><div class="dr-key">Gross Amount</div><div class="dr-val" style="color:var(--amber);font-weight:700;">₹8,400</div></div>
+        <div class="detail-row"><div class="dr-key">Platform Fee (3%)</div><div class="dr-val" style="color:var(--red);">– ₹252</div></div>
+        <div class="detail-row"><div class="dr-key">TDS (1%)</div><div class="dr-val" style="color:var(--red);">– ₹84</div></div>
+        <div class="detail-row" style="border-top:2px solid var(--border);margin-top:4px;padding-top:8px;"><div class="dr-key" style="font-weight:700;">You Receive</div><div class="dr-val" style="color:var(--green);font-weight:700;">₹8,064</div></div>
+      </div>
+      <div class="sec-div">Guest Info</div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div class="detail-row"><div class="dr-key">Name</div><div class="dr-val">Rahul Sharma</div></div>
+        <div class="detail-row"><div class="dr-key">Mobile</div><div class="dr-val">Verified ✓</div></div>
+        <div class="detail-row"><div class="dr-key">Advance Paid</div><div class="dr-val" style="color:var(--green);">25% (₹2,100)</div></div>
+        <div class="detail-row"><div class="dr-key">Special Request</div><div class="dr-val">Vegetarian meals only</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button style="flex:1;padding:10px;border-radius:10px;background:var(--teal-bg);border:1px solid var(--teal);color:var(--teal);font-size:11px;font-weight:600;cursor:pointer;">💬 Chat Guest</button>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn-ghost" style="color:var(--red);border-color:#F0B8B4;">✕ Decline</button>
+    <button class="bn-amber">✓ Confirm Booking</button>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S6 Detail</div><div class="screen-label-title">Booking Detail View</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> From booking card tap in S6 or S1</div></div>
+  <div class="st-row"><div class="st-trigger">"Confirm Booking"</div><div><span class="trans-badge tb-slide-up">↑ Modal</span> Confirmation bottom sheet</div></div>
+  <div class="st-row"><div class="st-trigger">"Decline"</div><div><span class="trans-badge tb-slide-up">↑ Modal</span> Decline reason bottom sheet</div></div>
+  <div class="st-row"><div class="st-trigger">"Chat Guest"</div><div><span class="trans-badge tb-push">Push →</span> S3 Message Centre (open thread)</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S6 Bookings Management (caller screen)</div></div>
+</div>
+</div>
+
+<!-- DECLINE REASON MODAL -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Decline Booking</div><div class="s-sub">Rahul Sharma · Spiti Trek</div></div></div>
+    </div>
+    <div class="s-body">
+      <div class="info-alert red">
+        <div class="ia-icon">⚠️</div>
+        <div class="ia-text">Declining will notify the guest immediately and trigger a full refund to their payment method.</div>
+      </div>
+      <div class="sec-div">Reason for Declining</div>
+      <div class="reason-option">
+        <div class="ro-radio selected"></div>
+        <div class="ro-text">Dates no longer available</div>
+      </div>
+      <div class="reason-option">
+        <div class="ro-radio"></div>
+        <div class="ro-text">Capacity full (group too large)</div>
+      </div>
+      <div class="reason-option">
+        <div class="ro-radio"></div>
+        <div class="ro-text">Guest requirements cannot be met</div>
+      </div>
+      <div class="reason-option">
+        <div class="ro-radio"></div>
+        <div class="ro-text">Listing under maintenance</div>
+      </div>
+      <div class="reason-option">
+        <div class="ro-radio"></div>
+        <div class="ro-text">Other (specify below)</div>
+      </div>
+      <div class="f-group" style="margin-top:8px;">
+        <div class="f-label">Additional Message <span class="opt">(optional)</span></div>
+        <div class="f-input multi ph">Sorry, the selected dates are no longer available. We'd love to host you on another date!</div>
+      </div>
+      <div class="info-alert amber" style="margin-top:4px;">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Declining frequently lowers your listing's ranking. Suggest alternate dates when possible.</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn-ghost">Keep Pending</button>
+    <button style="background:var(--red);border:none;border-radius:10px;padding:10px 20px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;flex:1;">Decline Booking</button>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S6 Modal</div><div class="screen-label-title">Decline Reason Sheet</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> Slides up from bottom (50% height)</div></div>
+  <div class="st-row"><div class="st-trigger">"Decline Booking"</div><div><span class="trans-badge tb-back">↓ Dismiss</span> Sheet dismisses. Booking card removed from list. Toast: "Booking declined"</div></div>
+  <div class="st-row"><div class="st-trigger">"Keep Pending"</div><div><span class="trans-badge tb-back">↓ Dismiss</span> Sheet dismisses, no action taken</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Swipe down or tap "Keep Pending" to dismiss</div></div>
+</div>
+</div>
+
+<!-- CONFIRM BOOKING MODAL -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div style="background:var(--navy);padding:10px 20px 18px;">
+      <div class="back-row"><button class="back-btn">←</button><div style="font-size:10px;color:rgba(255,255,255,0.5);">Confirmation</div></div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:#fff;">Confirm Booking?</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.48);">Review details before confirming</div>
+    </div>
+    <div class="s-body">
+      <!-- Summary card -->
+      <div style="background:#fff;border:2px solid var(--green-bg);border-radius:16px;padding:16px;margin-bottom:12px;text-align:center;">
+        <div style="font-size:32px;margin-bottom:6px;">🎉</div>
+        <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--navy);margin-bottom:4px;">Confirm for Rahul Sharma</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Spiti Trek · Jun 14–20 · 2 guests</div>
+        <div style="font-size:22px;font-weight:700;color:var(--amber);">₹8,400</div>
+        <div style="font-size:10px;color:var(--muted);">You receive ₹8,064 after fees</div>
+      </div>
+      <div class="info-alert green">
+        <div class="ia-icon">✅</div>
+        <div class="ia-text">Rahul will be notified immediately via push notification and email. ₹2,100 advance is held in escrow.</div>
+      </div>
+      <div class="info-alert amber">
+        <div class="ia-icon">📅</div>
+        <div class="ia-text">These dates (Jun 14–20) will be auto-blocked in your Availability Calendar.</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;">
+        <div class="detail-row"><div class="dr-key">Instant Confirm</div><div class="dr-val">OFF — manual</div></div>
+        <div class="detail-row"><div class="dr-key">Payout Release</div><div class="dr-val">D+1 after Jun 20</div></div>
+        <div class="detail-row"><div class="dr-key">Cancellation Policy</div><div class="dr-val">Moderate (50% refund)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn-ghost">Cancel</button>
+    <button class="bn-amber" style="background:var(--green);">✓ Confirm Booking</button>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S6 Modal</div><div class="screen-label-title">Confirm Booking Modal</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> Full-screen sheet slides up</div></div>
+  <div class="st-row"><div class="st-trigger">"Confirm Booking"</div><div><span class="trans-badge tb-back">Back</span> Returns to S6. Card status changes to Confirmed. Toast shown.</div></div>
+  <div class="st-row"><div class="st-trigger">"Cancel"</div><div><span class="trans-badge tb-back">↓ Dismiss</span> Dismisses sheet, booking stays pending</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Swipe down or tap Cancel to dismiss</div></div>
+</div>
+</div>
+
+</div></div><!-- end row D -->
+
+<!-- ═══════ ROW E: LISTING CREATION FORM ═══════ -->
+<div class="section-label">Row E — Listing Creation Multi-Step Form<span class="gap-badge">MISSING</span></div>
+<div class="section-desc">After category tap in S8, the listing creation multi-step form begins. 5 steps: Basic Details → Photos → Documents → Pricing → Review &amp; Submit. Shown here for Hotels &amp; Homestays as the reference pattern.</div>
+
+<div class="scroll-outer"><div class="screens-row">
+
+<!-- LISTING CREATE STEP 1 -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">New Listing</div><div class="s-sub">🏨 Hotels &amp; Homestays — Step 1 of 5</div></div></div>
+    </div>
+    <div style="padding:0 16px;margin-bottom:4px;">
+      <div class="progress-bar" style="margin:8px 0;"><div class="progress-fill" style="width:20%;"></div></div>
+      <div style="font-size:9px;color:var(--muted);text-align:right;">Step 1 of 5: Basic Details</div>
+    </div>
+    <div class="s-body">
+      <div class="f-group">
+        <div class="f-label">Property Name <span class="req">*</span></div>
+        <div class="f-input ph">e.g. The Ridge Boutique Stay</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Property Type <span class="req">*</span></div>
+        <div class="f-input">Hotel <span class="f-chevron">›</span></div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Description <span class="req">*</span> <span class="opt">(min 100 words)</span></div>
+        <div class="f-input multi ph">Describe your property — what makes it special, amenities, proximity to attractions…</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">Total Rooms</div>
+          <div class="f-input ph">0</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Max Guests/Room</div>
+          <div class="f-input ph">0</div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Amenities</div>
+        <div class="chip-wrap">
+          <div class="chip on">📶 WiFi</div>
+          <div class="chip on">🅿️ Parking</div>
+          <div class="chip on">🍽️ Breakfast</div>
+          <div class="chip">❄️ AC</div>
+          <div class="chip">♨️ Hot water</div>
+          <div class="chip">🔥 Heater</div>
+          <div class="chip">+ More</div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Check-in / Check-out</div>
+        <div class="f-row">
+          <div class="f-input" style="flex:1;">12:00 PM <span class="f-chevron">›</span></div>
+          <div style="padding:8px 6px;font-size:12px;color:var(--muted);">→</div>
+          <div class="f-input" style="flex:1;">11:00 AM <span class="f-chevron">›</span></div>
+        </div>
+      </div>
+      <!-- AI Assist nudge -->
+      <div style="background:var(--teal-bg);border:1px solid var(--teal);border-radius:10px;padding:10px;margin-top:6px;display:flex;align-items:center;gap:8px;">
+        <div style="font-size:16px;">✨</div>
+        <div style="flex:1;font-size:10px;color:var(--teal);">AI Listing Assistant can improve your description and suggest tags. <span style="font-weight:700;cursor:pointer;">Try it →</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Save Draft</button><button class="bn-amber">Continue</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S8 Create — Step 1</div><div class="screen-label-title">Basic Details Form</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After category tap in S8</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> Step 2 Photos</div></div>
+  <div class="st-row"><div class="st-trigger">"Try AI Assist"</div><div><span class="trans-badge tb-slide-up">↑ Sheet</span> S13 AI Listing Assistant panel</div></div>
+  <div class="st-row"><div class="st-trigger">"Save Draft"</div><div><span class="trans-badge tb-back">Back</span> Returns to S8 with draft saved</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to S8 Category Selection. Progress auto-saved as draft.</div></div>
+</div>
+</div>
+
+<!-- LISTING CREATE STEP 4: PRICING -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Pricing &amp; Policies</div><div class="s-sub">🏨 Hotels &amp; Homestays — Step 4 of 5</div></div></div>
+    </div>
+    <div style="padding:0 16px;margin-bottom:4px;">
+      <div class="progress-bar" style="margin:8px 0;"><div class="progress-fill" style="width:80%;"></div></div>
+      <div style="font-size:9px;color:var(--muted);text-align:right;">Step 4 of 5: Pricing &amp; Policies</div>
+    </div>
+    <div class="s-body">
+      <div class="f-group">
+        <div class="f-label">Base Price per Night <span class="req">*</span></div>
+        <div class="f-input">
+          <span style="font-weight:600;color:var(--navy);">₹</span>
+          <span style="flex:1;padding-left:6px;color:#B8AFA6;font-size:13px;">2,500</span>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">Weekend Price</div>
+          <div class="f-input ph">₹ 0</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Peak Season Price</div>
+          <div class="f-input ph">₹ 0</div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Minimum Stay (nights)</div>
+        <div class="f-input">1 night <span class="f-chevron">›</span></div>
+      </div>
+      <div class="sec-div">Cancellation Policy</div>
+      <div class="reason-option" style="margin-bottom:6px;">
+        <div class="ro-radio selected"></div>
+        <div>
+          <div class="ro-text">Flexible — Full refund up to 24h before check-in</div>
+          <div style="font-size:9px;color:var(--green);margin-top:2px;">Recommended · Higher booking rate</div>
+        </div>
+      </div>
+      <div class="reason-option" style="margin-bottom:6px;">
+        <div class="ro-radio"></div>
+        <div><div class="ro-text">Moderate — 50% refund up to 5 days before</div></div>
+      </div>
+      <div class="reason-option">
+        <div class="ro-radio"></div>
+        <div><div class="ro-text">Strict — No refund after 24h of booking</div></div>
+      </div>
+      <div class="sec-div">Instant Confirm</div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="tl">Instant Booking Confirmation</div>
+          <div class="ts">Auto-confirm when guest pays. No manual review.</div>
+        </div>
+        <div class="toggle"><div class="toggle-knob"></div></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);padding-bottom:8px;">When OFF: you have 24h to confirm. Unconfirmed bookings auto-cancel with full refund.</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber">Continue</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S8 Create — Step 4</div><div class="screen-label-title">Pricing &amp; Policies</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After Step 3 Documents</div></div>
+  <div class="st-row"><div class="st-trigger">Continue</div><div><span class="trans-badge tb-push">Push →</span> Step 5 Review &amp; Submit</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Step 3 Documents. All data auto-saved as draft.</div></div>
+</div>
+</div>
+
+<!-- LISTING CREATE STEP 5: REVIEW & SUBMIT -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="screen-body">
+    <div class="s-head">
+      <div class="back-row"><button class="back-btn">←</button><div><div class="s-title">Review &amp; Submit</div><div class="s-sub">🏨 Hotels &amp; Homestays — Step 5 of 5</div></div></div>
+    </div>
+    <div style="padding:0 16px;margin-bottom:4px;">
+      <div class="progress-bar" style="margin:8px 0;"><div class="progress-fill" style="width:100%;background:var(--green);"></div></div>
+      <div style="font-size:9px;color:var(--green);text-align:right;font-weight:600;">All steps complete!</div>
+    </div>
+    <div class="s-body">
+      <!-- AI Health Score Preview -->
+      <div style="background:var(--teal-bg);border:1px solid var(--teal);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+        <div style="width:48px;height:48px;border-radius:50%;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--green);">82</div>
+        <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:2px;">Listing Health: Good</div><div style="font-size:10px;color:var(--teal);">Add 2 more photos to reach 90+ score</div></div>
+      </div>
+      <!-- Checklist -->
+      <div class="sec-div">Submission Checklist</div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;color:var(--green);">✅</div><div style="font-size:11px;color:var(--text);">Basic Details completed</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;color:var(--green);">✅</div><div style="font-size:11px;color:var(--text);">6 photos uploaded</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;color:var(--amber);">⚠️</div><div style="font-size:11px;color:var(--text);">Documents: 2 of 3 uploaded — FSSAI pending</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;color:var(--green);">✅</div><div style="font-size:11px;color:var(--text);">Pricing &amp; policies set</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 12px;">
+          <div style="font-size:14px;color:var(--green);">✅</div><div style="font-size:11px;color:var(--text);">Terms accepted</div>
+        </div>
+      </div>
+      <div class="info-alert amber">
+        <div class="ia-icon">ℹ️</div>
+        <div class="ia-text">You can submit now and upload the missing FSSAI document within 7 days. Your listing will go live once all documents are approved by admin (24–48h).</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-amber" style="background:var(--green);">Submit for Review 🚀</button></div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">S8 Create — Step 5</div><div class="screen-label-title">Review &amp; Submit</div></div>
+<div class="screen-trans">
+  <div class="st-label">Transitions</div>
+  <div class="st-row"><div class="st-trigger">Entry</div><div><span class="trans-badge tb-push">Push →</span> After Step 4 Pricing</div></div>
+  <div class="st-row"><div class="st-trigger">"Submit for Review"</div><div><span class="trans-badge tb-modal">Modal</span> "Listing submitted!" success screen, then pops to S7 Listings Grid</div></div>
+  <div class="back-info"><div class="bi-icon">←</div><div class="bi-text">Back returns to Step 4 Pricing. All steps auto-saved as draft.</div></div>
+</div>
+</div>
+
+</div></div><!-- end row E -->
+
+<!-- ═══════ TRANSITION MASTER TABLE ═══════ -->
+<div class="section-label" style="border-color:var(--teal);">Transition Master Reference — All Gap-Fix Screens</div>
+<div style="width:100%;max-width:1400px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:24px;">
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px;">Legend</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+    <span><span class="trans-badge tb-push">Push →</span> Slides in from RIGHT edge</span>
+    <span><span class="trans-badge tb-back">Back</span> Slides out to RIGHT (reverse)</span>
+    <span><span class="trans-badge tb-slide-up">↑ Sheet</span> Slides UP from bottom</span>
+    <span><span class="trans-badge tb-modal">Modal</span> Fade-in overlay (full or partial)</span>
+    <span><span class="trans-badge tb-tab">Tab switch</span> Cross-fade, no directional slide</span>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <thead>
+      <tr style="background:var(--cream);">
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Screen</th>
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Trigger</th>
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Transition Type</th>
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Back Behaviour</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">S5-A Business Profile</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">S5-B Contact Details</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">S5-C Areas of Operation</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">S5-D Social Links</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">S5-E Payment Details</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap or BD1 link</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← Dynamic (S5 or BD1)</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">S5-F Notification Prefs</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">S5-G Language &amp; Currency</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">S5-H Account Security</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">S5-I AI Reply Settings</td><td style="padding:8px 10px;color:var(--muted);">Profile row tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S5 Profile</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">Signup Step 1–5</td><td style="padding:8px 10px;color:var(--muted);">Login → "Register as Business"</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span> each step</td><td style="padding:8px 10px;color:var(--muted);">← Previous step (Step 1 → Login)</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">OTP Verification</td><td style="padding:8px 10px;color:var(--muted);">After Step 1 form submit</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← Step 1 Basic Info</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">Booking Detail View</td><td style="padding:8px 10px;color:var(--muted);">Booking card tap in S6 or S1</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← Dynamic (S6 or S1)</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">Decline Reason Sheet</td><td style="padding:8px 10px;color:var(--muted);">"Decline" button tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-slide-up">↑ Sheet (50%)</span></td><td style="padding:8px 10px;color:var(--muted);">↓ Swipe down or Cancel</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">Confirm Booking Modal</td><td style="padding:8px 10px;color:var(--muted);">"Confirm" button tap</td><td style="padding:8px 10px;"><span class="trans-badge tb-slide-up">↑ Full sheet</span></td><td style="padding:8px 10px;color:var(--muted);">↓ Swipe or Cancel</td></tr>
+      <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 10px;font-weight:600;">Listing Create Step 1</td><td style="padding:8px 10px;color:var(--muted);">Category card tap in S8</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span></td><td style="padding:8px 10px;color:var(--muted);">← S8 Category Selection</td></tr>
+      <tr style="border-bottom:1px solid var(--border);background:#FAFAF8;"><td style="padding:8px 10px;font-weight:600;">Listing Create Steps 2–5</td><td style="padding:8px 10px;color:var(--muted);">"Continue" in each step</td><td style="padding:8px 10px;"><span class="trans-badge tb-push">Push →</span> each step</td><td style="padding:8px 10px;color:var(--muted);">← Previous step</td></tr>
+      <tr><td style="padding:8px 10px;font-weight:600;">Submit for Review</td><td style="padding:8px 10px;color:var(--muted);">Step 5 submit</td><td style="padding:8px 10px;"><span class="trans-badge tb-modal">Fade modal</span></td><td style="padding:8px 10px;color:var(--muted);">Pops stack to S7 Listings Grid</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FOOTER NOTE -->
+<div style="width:100%;max-width:1400px;background:var(--navy);border-radius:14px;padding:20px 24px;text-align:center;">
+  <div style="font-family:'Playfair Display',serif;font-size:16px;color:#fff;margin-bottom:6px;">GST Business Dashboard — v4.0 Gap-Fix</div>
+  <div style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.6;">17 screens added · 7 Profile sub-screens · 5-step Signup flow · Booking Detail · 3 modals · Listing Creation steps · All transitions annotated<br>Combine with GST_Business_Dashboard_v3_gaps.html for the complete 38-screen prototype.</div>
+</div>
+
+</body>
+</html>

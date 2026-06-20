@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayDirect – Adventure Activity Operator Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --violet:#3A1A6B;--violet-mid:#5B2D9E;--violet-light:#EEE8FA;--violet-pale:#D4C2F0;--violet-accent:#8B5CF6;
+  --navy:#1C2B3A;--amber:#E8A04A;--amber-light:#FDF8F1;--cream:#F7F5FC;--cream2:#EDE8F5;
+  --border:#DDD5EE;--muted:#6E6880;--text:#1C2B3A;
+  --green:#1B7A55;--green-bg:#EAF6F1;--red:#C0392B;--red-bg:#FDECEA;
+  --blue:#1565C0;--blue-bg:#E8F1FB;--orange:#D4580A;--orange-bg:#FEF0E7;
+}
+body{font-family:'DM Sans',sans-serif;background:#E2DCF0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;}
+.app-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:4px;text-align:center;}
+.app-sub{font-size:12px;color:var(--muted);margin-bottom:20px;text-align:center;}
+.hint-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 16px;margin-bottom:20px;font-size:11px;color:var(--muted);}
+.scroll-outer{width:100%;overflow-x:auto;padding-bottom:16px;}
+.screens-row{display:flex;gap:24px;align-items:flex-start;width:max-content;padding:4px 8px;}
+/* Phone */
+.phone{width:320px;border-radius:40px;border:9px solid #1a1a1a;background:var(--cream);position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:20;display:flex;align-items:center;justify-content:center;gap:7px;}
+.n-dot{width:7px;height:7px;border-radius:50%;background:#2d2d2d;}
+.n-cam{width:11px;height:11px;border-radius:50%;background:#2d2d2d;border:1.5px solid #3a3a3a;}
+.screen-body{overflow-y:auto;max-height:680px;padding-bottom:80px;}
+.screen-body::-webkit-scrollbar{width:3px;}
+.screen-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:36px 20px 8px;font-size:11px;font-weight:600;color:var(--navy);}
+/* Header */
+.s-head{background:var(--violet);padding:8px 20px 22px;}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.12);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;font-size:14px;color:#fff;line-height:1;}
+.progress-bar{display:flex;gap:4px;margin-bottom:14px;}
+.pb-step{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,0.18);}
+.pb-step.done{background:rgba(255,255,255,0.55);}
+.pb-step.active{background:var(--violet-accent);}
+.step-tag{font-size:10px;font-weight:500;color:var(--violet-accent);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.s-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:3px;}
+.s-sub{font-size:11px;color:rgba(255,255,255,0.48);}
+.s-body{padding:16px;}
+/* ID Banner */
+.id-banner{background:var(--violet);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+.id-label{font-size:10px;color:rgba(255,255,255,0.5);}
+.id-code{font-size:13px;font-weight:600;color:var(--violet-accent);letter-spacing:.08em;font-family:monospace;}
+.id-copy{font-size:10px;color:var(--amber);cursor:pointer;}
+/* Fields */
+.f-group{margin-bottom:12px;}
+.f-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.f-label .req{color:var(--amber);}
+.f-label .opt{color:#B0AAC0;font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;}
+.f-input{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:38px;}
+.f-input.ph{color:#B0AAC0;}
+.f-input.multi{min-height:58px;align-items:flex-start;font-size:11px;color:#B0AAC0;}
+.f-row{display:flex;gap:8px;}.f-row .f-group{flex:1;}
+.f-chev{color:#B0AAC0;font-size:12px;}
+.vbadge{font-size:9px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:5px;font-weight:600;}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+/* Chips */
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--text);cursor:pointer;}
+.chip.on{background:var(--violet-mid);border-color:var(--violet-mid);color:#fff;}
+/* Type cards */
+.type-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:13px;margin-bottom:9px;cursor:pointer;}
+.type-card.sel{border-color:var(--violet-mid);background:var(--violet-light);}
+.type-icon{width:42px;height:42px;border-radius:11px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.type-card.sel .type-icon{background:var(--violet-pale);}
+.type-info{flex:1;}.type-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}.type-desc{font-size:10px;color:var(--muted);}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.type-card.sel .radio{background:var(--violet-mid);border-color:var(--violet-mid);}
+.radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;}
+/* Toggles */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--text);}
+.toggle-info .ts{font-size:10px;color:var(--muted);}
+.toggle{width:38px;height:22px;border-radius:11px;background:#C4BDD8;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--violet-mid);}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on .toggle-knob{left:18px;}
+/* Docs */
+.doc-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.doc-icon{width:36px;height:36px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.doc-info{flex:1;}.doc-name{font-size:11px;font-weight:500;color:var(--text);}.doc-sub{font-size:10px;color:var(--muted);}
+.dst-done{color:var(--green);font-size:10px;font-weight:600;}.dst-req{color:#B0AAC0;font-size:10px;}.dst-warn{color:var(--amber);font-size:10px;font-weight:600;}
+.eb-good{font-size:9px;font-weight:600;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:5px;}
+.eb-warn{font-size:9px;font-weight:600;background:#FDF0DC;color:#C47E2A;padding:2px 7px;border-radius:5px;}
+.eb-exp{font-size:9px;font-weight:600;background:var(--red-bg);color:var(--red);padding:2px 7px;border-radius:5px;}
+/* Alerts */
+.info-alert{background:var(--blue-bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.ia-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ia-text{font-size:10px;color:var(--blue);line-height:1.5;}
+.warn-alert{background:var(--amber-light);border-left:3px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:10px;color:#8B6A3A;margin-bottom:10px;line-height:1.5;}
+.warn-alert strong{color:#C47E2A;}
+.safety-alert{background:#FEF0E7;border-left:3px solid var(--orange);border-radius:6px;padding:8px 10px;font-size:10px;color:#6A2E08;margin-bottom:10px;line-height:1.5;}
+.safety-alert strong{color:var(--orange);}
+/* Activity cards */
+.act-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.ac-banner{height:80px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.ac-para{background:linear-gradient(135deg,#C8D8F5,#A8B8E8);}
+.ac-water{background:linear-gradient(135deg,#A8D8E8,#88B8D0);}
+.ac-bike{background:linear-gradient(135deg,#C8E8C8,#A8C8A8);}
+.ac-climb{background:linear-gradient(135deg,#D8C8B8,#C0A890);}
+.ac-sky{background:linear-gradient(135deg,#D0C8E8,#B0A8D0);}
+.ac-status{position:absolute;top:8px;right:8px;font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.ac-live{background:var(--green-bg);color:var(--green);}
+.ac-draft{background:#FDF0DC;color:#C47E2A;}
+.ac-review{background:var(--blue-bg);color:var(--blue);}
+.ac-body{padding:10px 14px 8px;}
+.ac-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ac-meta{font-size:10px;color:var(--muted);margin-bottom:8px;}
+.ac-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;}
+.ac-cell{background:var(--cream);border-radius:7px;padding:6px 9px;}
+.acl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px;}
+.acv{font-size:11px;font-weight:600;color:var(--text);}
+.acv.v{color:var(--violet-mid);}
+.ac-actions{display:flex;gap:6px;padding:0 14px 10px;}
+.ac-btn{flex:1;border:1px solid var(--border);border-radius:8px;padding:6px;font-size:10px;font-weight:500;color:var(--muted);background:#fff;cursor:pointer;text-align:center;}
+.ac-btn.primary{background:var(--violet-mid);color:#fff;border-color:var(--violet-mid);}
+/* Activity category grid */
+.acat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.acat-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;}
+.acat-card.sel{border-color:var(--violet-mid);background:var(--violet-light);}
+.acat-icon{font-size:22px;margin-bottom:4px;}
+.acat-name{font-size:9px;font-weight:500;color:var(--text);}
+/* Difficulty */
+.diff-wrap{display:flex;gap:6px;flex-wrap:wrap;}
+.diff-chip{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:11px;font-weight:500;cursor:pointer;}
+.diff-chip.easy.sel{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+.diff-chip.mod.sel{background:var(--orange-bg);border-color:var(--orange);color:var(--orange);}
+.diff-chip.hard.sel{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.diff-chip.extreme.sel{background:var(--violet-light);border-color:var(--violet-mid);color:var(--violet-mid);}
+/* Safety card */
+.safety-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;}
+.safety-card.sos{border-left:3px solid var(--red);}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--cream2);}
+.sc-row:last-child{border-bottom:none;}
+.sc-label{font-size:11px;color:var(--text);}
+.sc-yes{font-size:11px;font-weight:600;color:var(--green);}
+.sc-no{font-size:11px;color:var(--muted);}
+/* Policy cards */
+.pol-card{display:flex;align-items:flex-start;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:12px 14px;margin-bottom:9px;cursor:pointer;}
+.pol-card.sel{border-color:var(--violet-mid);background:var(--violet-light);}
+.pol-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.pol-card.sel .pol-dot{background:var(--violet-mid);border-color:var(--violet-mid);}
+.pol-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.pol-desc{font-size:10px;color:var(--muted);line-height:1.5;}
+/* Pricing block */
+.price-block{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.pb-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;}
+.pb-edit{font-size:10px;color:var(--violet-mid);cursor:pointer;}
+.pb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.pbc{background:var(--cream);border-radius:8px;padding:8px 10px;}
+.pbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.pbv{font-size:12px;font-weight:600;color:var(--text);}
+.pbv.v{color:var(--violet-mid);}
+/* Slot rows */
+.slot-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:7px;}
+.slot-time{font-size:12px;font-weight:500;color:var(--text);}
+.slot-meta{font-size:10px;color:var(--muted);}
+.slot-pill{font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.sp-open{background:var(--green-bg);color:var(--green);}
+.sp-fill{background:#FDF0DC;color:#C47E2A;}
+.sp-block{background:var(--cream2);color:var(--muted);}
+/* Inc/Exc */
+.inc-exc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.inc-box{background:#fff;border-radius:12px;padding:10px;border:1.5px solid var(--border);border-top:3px solid var(--green);}
+.exc-box{background:#fff;border-radius:12px;padding:10px;border:1.5px solid var(--border);border-top:3px solid var(--red);}
+.ie-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.ie-title.green{color:var(--green);}
+.ie-title.red{color:var(--red);}
+.ie-item{display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--cream2);}
+.ie-item:last-of-type{border-bottom:none;}
+.ie-text{font-size:10px;color:var(--text);}
+.ie-rm{color:var(--muted);font-size:12px;cursor:pointer;}
+.ie-add{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);}
+.ie-inp{border:none;background:transparent;font-size:10px;color:var(--muted);flex:1;outline:none;font-family:'DM Sans',sans-serif;}
+.ie-plus{font-size:14px;color:var(--violet-mid);cursor:pointer;font-weight:600;}
+/* Images */
+.img-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
+.img-t{border-radius:10px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;}
+.ia1{background:#C8D8F5;}.ia2{background:#C8E8C8;}.ia3{background:#E8D8C8;}.ia4{background:#D8C8E8;}
+.img-badge{position:absolute;top:4px;right:4px;background:rgba(28,43,58,.7);color:#fff;font-size:8px;padding:2px 5px;border-radius:4px;}
+.img-cv{position:absolute;bottom:4px;left:4px;background:var(--violet-mid);color:#fff;font-size:8px;font-weight:600;padding:2px 6px;border-radius:4px;}
+.img-add{aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#B0AAC0;background:#F8F5FC;cursor:pointer;}
+/* Operator preview */
+.op-preview{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.op-cover{height:90px;background:linear-gradient(135deg,#C8C8E8,#A8A8C8);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.op-avatar{width:60px;height:60px;border-radius:50%;background:var(--violet-mid);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;position:absolute;bottom:-24px;left:16px;}
+.op-info{padding:32px 14px 14px;}
+.op-name{font-size:15px;font-weight:600;color:var(--text);}
+.op-sub{font-size:11px;color:var(--muted);}
+.op-stats{display:flex;gap:12px;margin-top:10px;}
+.ops{text-align:center;}
+.ops-val{font-size:14px;font-weight:600;color:var(--violet-mid);}
+.ops-label{font-size:9px;color:var(--muted);}
+/* Review */
+.review-section{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.rs-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:11px;border-bottom:1px solid var(--cream2);}
+.rs-row:last-child{border-bottom:none;}
+.rs-key{color:var(--muted);}
+.rs-val{color:var(--text);}
+.rs-val.green{color:var(--green);}
+.rs-val.amber{color:var(--amber);}
+.rs-val.violet{color:var(--violet-mid);}
+/* Progress */
+.prog-wrap{background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--border);margin-bottom:10px;}
+.pw-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;}
+.pw-fill{background:var(--border);border-radius:4px;height:6px;overflow:hidden;}
+.pw-bar{background:var(--violet-mid);height:100%;border-radius:4px;}
+/* Coming soon */
+.coming-soon{background:rgba(255,255,255,0.85);border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;}
+/* Bottom nav */
+.bot-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:10px 16px 16px;z-index:10;}
+.bn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-size:12px;font-weight:500;color:#5A5060;cursor:pointer;}
+.bn-fill{background:var(--violet-mid);border:none;border-radius:10px;padding:10px 24px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;}
+/* Labels */
+.screen-label-outer{text-align:center;margin-top:10px;}
+.screen-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.screen-label-title{font-size:12px;font-weight:500;color:var(--navy);margin-top:2px;}
+.progress-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;}
+.pf-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;}
+.pf-num{width:18px;height:18px;border-radius:50%;background:var(--violet-mid);color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.add-dashed{width:100%;border:1.5px dashed var(--border);border-radius:12px;padding:10px;background:transparent;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<h1 class="app-title">StayDirect – Adventure Activity Onboarding</h1>
+<p class="app-sub">Business Account · Adventure Operator Onboarding · 10 Screens · iOS &amp; Android</p>
+<div class="hint-bar"><span>🪂</span> Scroll right to see all 10 screens · All elements are interactive · Open in browser for best experience</div>
+<div class="scroll-outer">
+<div class="screens-row">
+
+<!-- ═══════════════════════════════════
+     SCREEN 1 — OPERATOR TYPE & UNIQUE ID
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 1 of 10</div>
+    <div class="s-title">What kind of adventure operator are you?</div>
+    <div class="s-sub">Your type shapes your profile &amp; compliance needs</div>
+  </div>
+  <div class="id-banner">
+    <div><div class="id-label">Your Unique Operator ID</div><div class="id-code">ADV-IN-07231-SK</div></div>
+    <div class="id-copy" onclick="this.textContent='Copied ✓'">Copy ID</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🪪</div><div class="ia-text">Your Operator ID <strong>ADV-IN-07231-SK</strong> is permanent. Adventurers can find and re-book you directly by this ID. Appears on all booking confirmations and waivers.</div></div>
+    <div class="type-card sel" onclick="selType(this)"><div class="type-icon">🧑‍🏫</div><div class="type-info"><div class="type-name">Individual Instructor / Guide</div><div class="type-desc">Certified instructor running activities solo</div></div><div class="radio"><div class="radio-dot"></div></div></div>
+    <div class="type-card" onclick="selType(this)"><div class="type-icon">🏢</div><div class="type-info"><div class="type-name">Adventure Company / Startup</div><div class="type-desc">Registered business with multiple activities &amp; staff</div></div><div class="radio"></div></div>
+    <div class="type-card" onclick="selType(this)"><div class="type-icon">🏨</div><div class="type-info"><div class="type-name">Hotel / Resort Partner</div><div class="type-desc">Activities offered as part of a hospitality property</div></div><div class="radio"></div></div>
+    <div class="type-card" onclick="selType(this)"><div class="type-icon">🏕️</div><div class="type-info"><div class="type-name">Camp / Eco-tourism Operator</div><div class="type-desc">Outdoor camp providing immersive adventure activities</div></div><div class="radio"></div></div>
+    <div class="sec-div">Years of operation <span class="req">*</span></div>
+    <div class="chip-wrap">
+      <div class="chip" onclick="toggleChip(this)">Just started</div>
+      <div class="chip on" onclick="toggleChip(this)">1 – 3 years</div>
+      <div class="chip" onclick="toggleChip(this)">3 – 7 years</div>
+      <div class="chip" onclick="toggleChip(this)">7+ years</div>
+    </div>
+    <div class="sec-div">Activity categories you offer <span class="req">*</span></div>
+    <div class="chip-wrap">
+      <div class="chip on" onclick="toggleChip(this)">🪂 Air / Sky</div>
+      <div class="chip on" onclick="toggleChip(this)">🌊 Watersports</div>
+      <div class="chip" onclick="toggleChip(this)">🧗 Rock Climbing</div>
+      <div class="chip on" onclick="toggleChip(this)">🚵 Cycling / Biking</div>
+      <div class="chip" onclick="toggleChip(this)">🏄 Surfing / Boarding</div>
+      <div class="chip" onclick="toggleChip(this)">🤿 Diving / Snorkeling</div>
+      <div class="chip" onclick="toggleChip(this)">🌊 River Rafting</div>
+      <div class="chip" onclick="toggleChip(this)">🪢 Bungee / Zipline</div>
+      <div class="chip" onclick="toggleChip(this)">🏕️ Camping / Trekking</div>
+      <div class="chip" onclick="toggleChip(this)">🎣 Kayaking / Fishing</div>
+      <div class="chip" onclick="toggleChip(this)">🎯 Team / Group Sports</div>
+    </div>
+    <div class="sec-div">Certifications held <span class="opt">(adds trust badges &amp; search priority)</span></div>
+    <div class="chip-wrap">
+      <div class="chip on" onclick="toggleChip(this)">PADI Certified</div>
+      <div class="chip on" onclick="toggleChip(this)">IMF / NIM</div>
+      <div class="chip" onclick="toggleChip(this)">ACMG / UIAGM</div>
+      <div class="chip" onclick="toggleChip(this)">BVI Paragliding</div>
+      <div class="chip on" onclick="toggleChip(this)">Lifeguard Certified</div>
+      <div class="chip" onclick="toggleChip(this)">Wilderness First Aid</div>
+      <div class="chip" onclick="toggleChip(this)">AORE Certified</div>
+      <div class="chip" onclick="toggleChip(this)">State Tourism Cert.</div>
+    </div>
+    <div class="f-group" style="margin-top:10px;"><div class="f-label">Other certification <span class="opt">(enter manually)</span></div><div class="f-input ph">Type certification name…</div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-fill" style="width:100%;">Continue</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 1</div><div class="screen-label-title">Operator Type &amp; Unique ID</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 2 — PROFILE & CONTACT
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 2 of 10</div>
+    <div class="s-title">Profile &amp; contact details</div>
+    <div class="s-sub">Shown publicly on every activity listing page</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="sec-div">Profile photo / company logo</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+      <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#C8C8E8,#A8A8C8);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid var(--border);flex-shrink:0;">🧗</div>
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;">Action shot or company logo</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Square · min 400×400px · shown to adventurers</div>
+        <button style="background:var(--violet-mid);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:500;cursor:pointer;">Upload Photo</button>
+      </div>
+    </div>
+    <div class="info-alert"><div class="ia-icon">💡</div><div class="ia-text">Your <strong>full legal name</strong> is for verification only. Your <strong>brand / company name</strong> is what adventurers see. They can be different.</div></div>
+    <div class="sec-div">Name details</div>
+    <div class="f-group"><div class="f-label">Full legal name <span class="req">*</span></div><div class="f-input">Suraj Kishore Nair</div></div>
+    <div class="f-group"><div class="f-label">Brand / company name <span class="req">*</span></div><div class="f-input">SkyRush Adventures Goa</div></div>
+    <div class="f-group"><div class="f-label">Tagline <span class="req">*</span></div><div class="f-input ph">"Goa's premier paragliding &amp; water sports hub"</div></div>
+    <div class="f-group"><div class="f-label">About / description <span class="req">*</span> <span class="opt">min 80 words</span></div><div class="f-input multi">Tell adventurers about your experience, certifications, safety record, and what makes your activities special…</div></div>
+    <div class="sec-div">Contact details</div>
+    <div class="f-row">
+      <div class="f-group" style="flex:0 0 78px;"><div class="f-label">Code</div><div class="f-input">🇮🇳 +91</div></div>
+      <div class="f-group"><div class="f-label">Mobile <span class="req">*</span></div><div class="f-input">96660 12345 <span class="vbadge">✓ OTP</span></div></div>
+    </div>
+    <div class="f-group"><div class="f-label">WhatsApp <span class="opt">(if different)</span></div><div class="f-input ph">Same as mobile or different…</div></div>
+    <div class="f-group"><div class="f-label">Email <span class="req">*</span></div><div class="f-input">suraj@skyrush.in <span class="vbadge">✓ Verified</span></div></div>
+    <div class="f-group"><div class="f-label">24-hr safety / emergency hotline <span class="req">*</span></div><div class="f-input ph">Always-reachable number for active participants…</div></div>
+    <div class="sec-div">Base location</div>
+    <div class="f-group"><div class="f-label">Office / base address <span class="req">*</span></div><div class="f-input">Baga Beach Rd, North Goa – 403516</div></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">City <span class="req">*</span></div><div class="f-input">Goa</div></div>
+      <div class="f-group"><div class="f-label">PIN <span class="req">*</span></div><div class="f-input">403516</div></div>
+    </div>
+    <div class="f-group"><div class="f-label">GPS / pin on map <span class="req">*</span></div><div class="f-input" style="color:var(--violet-mid);font-size:11px;">📍 15.5577° N, 73.7489° E · Pinned</div></div>
+    <div class="sec-div">Online presence <span class="opt">(optional)</span></div>
+    <div class="f-group"><div class="f-label">Website</div><div class="f-input ph">https://www.skyrush.in</div></div>
+    <div class="f-group"><div class="f-label">Instagram</div><div class="f-input"><span style="color:var(--muted);">@</span>skyrush_adventures</div></div>
+    <div class="f-group"><div class="f-label">YouTube channel <span class="opt">(activity videos)</span></div><div class="f-input ph">Channel URL…</div></div>
+    <div class="sec-div">Operating hours &amp; season</div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Open from</div><div class="f-input">6:00 AM <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Close at</div><div class="f-input">6:00 PM <span class="f-chev">›</span></div></div>
+    </div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Open 7 days a week</div><div class="ts">Including Sundays and public holidays</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Seasonal operation only</div><div class="ts">Activity available in specific months (set in Step 3)</div></div><div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 2</div><div class="screen-label-title">Profile &amp; Contact</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 3 — OPERATING REGIONS
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 3 of 10</div>
+    <div class="s-title">Operating regions</div>
+    <div class="s-sub">Where adventurers meet you and where activities happen</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">📍</div><div class="ia-text">Activities are searched by region. Different activities may happen at different sites — e.g., paragliding at Arambol Hills, scuba diving at Grande Island. Add exact sites per activity in Step 5.</div></div>
+    <div class="sec-div">Primary operating state <span class="req">*</span></div>
+    <div class="f-group"><div class="f-label">State <span class="req">*</span></div><div class="f-input">Goa <span class="f-chev">›</span></div></div>
+    <div class="sec-div">Districts &amp; specific areas <span class="req">*</span></div>
+    <div class="chip-wrap" style="margin-bottom:10px;">
+      <div class="chip on" onclick="toggleChip(this)">North Goa</div>
+      <div class="chip on" onclick="toggleChip(this)">South Goa</div>
+      <div class="chip on" onclick="toggleChip(this)">Baga / Calangute</div>
+      <div class="chip" onclick="toggleChip(this)">Anjuna / Vagator</div>
+      <div class="chip" onclick="toggleChip(this)">Arambol</div>
+      <div class="chip on" onclick="toggleChip(this)">Palolem / Colva</div>
+      <div class="chip" onclick="toggleChip(this)">Panaji / Ponda</div>
+    </div>
+    <!-- Activity-specific sites preview -->
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:8px;">Activity-specific sites <span style="font-size:9px;color:var(--muted);font-weight:400;">(added per activity in Step 5)</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;"><span>🪂</span><span style="color:var(--violet-mid);font-weight:500;">Paragliding</span><span style="color:var(--muted);">→ Arambol Hills, North Goa</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;"><span>🤿</span><span style="color:var(--violet-mid);font-weight:500;">Scuba Diving</span><span style="color:var(--muted);">→ Grande Island, Goa</span></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#B0AAC0;"><span>+</span><span>More sites added automatically when you create activities</span></div>
+    </div>
+    <!-- Additional regions -->
+    <div class="sec-div">Additional regions <span class="opt">(if you operate across multiple states)</span></div>
+    <div class="doc-row" style="border-color:var(--violet-pale);background:var(--violet-light);">
+      <div class="doc-icon" style="background:var(--violet-pale);font-size:16px;">📍</div>
+      <div class="doc-info"><div class="doc-name" style="color:var(--violet-mid);">Region 1 — Goa</div><div class="doc-sub">Primary operating state · 4 districts selected</div></div>
+      <div style="font-size:10px;color:var(--violet-mid);font-weight:600;">Primary</div>
+    </div>
+    <button class="add-dashed">+ Add another operating region</button>
+    <!-- Transport -->
+    <div class="sec-div">Getting participants to the activity site</div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Hotel / accommodation pickup</div><div class="ts">You or a partner transports participants to the site</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="f-group"><div class="f-label">Pickup charge <span class="opt">(if applicable)</span></div><div class="f-input ph">e.g. ₹200 per person from Calangute beach…</div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Meeting point only (no pickup)</div><div class="ts">Participants come to activity site themselves</div></div><div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <!-- Operating months -->
+    <div class="sec-div">Operating months <span class="req">*</span></div>
+    <div class="chip-wrap">
+      <div class="chip" onclick="toggleChip(this)">Jan</div><div class="chip" onclick="toggleChip(this)">Feb</div>
+      <div class="chip on" onclick="toggleChip(this)">Mar</div><div class="chip on" onclick="toggleChip(this)">Apr</div>
+      <div class="chip on" onclick="toggleChip(this)">May</div><div class="chip" onclick="toggleChip(this)">Jun</div>
+      <div class="chip" onclick="toggleChip(this)">Jul</div><div class="chip" onclick="toggleChip(this)">Aug</div>
+      <div class="chip on" onclick="toggleChip(this)">Sep</div><div class="chip on" onclick="toggleChip(this)">Oct</div>
+      <div class="chip on" onclick="toggleChip(this)">Nov</div><div class="chip on" onclick="toggleChip(this)">Dec</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 3</div><div class="screen-label-title">Operating Regions</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 4 — ACTIVITY MANAGER
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 4 of 10</div>
+    <div class="s-title">Your activities</div>
+    <div class="s-sub">Add all activities you offer. Each gets its own listing.</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🎯</div><div class="ia-text">Each activity has its own pricing, safety details, photos, and participant limits. Use <strong>Clone</strong> to quickly copy similar activities (e.g., beginner vs advanced paragliding).</div></div>
+    <div class="sec-div">Your activities (3 added)</div>
+    <div class="act-card">
+      <div class="ac-banner ac-para">🪂<div class="ac-status ac-live">🟢 Live</div></div>
+      <div class="ac-body">
+        <div class="ac-name">Paragliding — Arambol Hills</div>
+        <div class="ac-meta">🪂 Air / Sky · Tandem · 20 min · Moderate</div>
+        <div class="ac-grid">
+          <div class="ac-cell"><div class="acl">Adult price</div><div class="acv v">₹2,500/pp</div></div>
+          <div class="ac-cell"><div class="acl">Max per session</div><div class="acv">1 person</div></div>
+        </div>
+      </div>
+      <div class="ac-actions"><div class="ac-btn">✏️ Edit</div><div class="ac-btn">📋 Clone</div><div class="ac-btn primary">📅 Slots</div></div>
+    </div>
+    <div class="act-card">
+      <div class="ac-banner ac-water">🤿<div class="ac-status ac-live">🟢 Live</div></div>
+      <div class="ac-body">
+        <div class="ac-name">Scuba Diving — Grande Island</div>
+        <div class="ac-meta">🤿 Diving · Group · 2 hrs · Difficult (PADI guided)</div>
+        <div class="ac-grid">
+          <div class="ac-cell"><div class="acl">Adult price</div><div class="acv v">₹3,800/pp</div></div>
+          <div class="ac-cell"><div class="acl">Max per session</div><div class="acv">6 divers</div></div>
+        </div>
+      </div>
+      <div class="ac-actions"><div class="ac-btn">✏️ Edit</div><div class="ac-btn">📋 Clone</div><div class="ac-btn primary">📅 Slots</div></div>
+    </div>
+    <div class="act-card">
+      <div class="ac-banner ac-bike">🚵<div class="ac-status ac-draft">Draft</div></div>
+      <div class="ac-body">
+        <div class="ac-name">Mountain Bike Trail — Sahyadri</div>
+        <div class="ac-meta">🚵 Cycling · Group · Full day · Moderate</div>
+        <div class="ac-grid">
+          <div class="ac-cell"><div class="acl">Adult price</div><div class="acv v">₹1,800/pp</div></div>
+          <div class="ac-cell"><div class="acl">Status</div><div class="acv" style="color:var(--amber);">1 doc missing</div></div>
+        </div>
+      </div>
+      <div class="ac-actions"><div class="ac-btn">✏️ Edit</div><div class="ac-btn primary">Complete</div></div>
+    </div>
+    <!-- Add new activity -->
+    <div class="sec-div">Add a new activity — choose category</div>
+    <div class="acat-grid">
+      <div class="acat-card sel" onclick="selAcat(this)"><div class="acat-icon">🪂</div><div class="acat-name">Paragliding / Parasailing</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🤿</div><div class="acat-name">Scuba / Snorkeling</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🏄</div><div class="acat-name">Surfing / Watersports</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🧗</div><div class="acat-name">Rock Climbing</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🚵</div><div class="acat-name">Mountain / Road Biking</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🌊</div><div class="acat-name">River Rafting</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🪢</div><div class="acat-name">Bungee / Zipline</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🎣</div><div class="acat-name">Kayaking / Fishing</div></div>
+      <div class="acat-card" onclick="selAcat(this)"><div class="acat-icon">🏕️</div><div class="acat-name">Camping / Hiking</div></div>
+    </div>
+    <button class="bn-fill" style="width:100%;margin-bottom:8px;">+ Add Paragliding Activity →</button>
+    <div class="info-alert"><div class="ia-icon">💡</div><div class="ia-text">Already added a similar activity? Use <strong>Clone</strong> on any existing card — pre-fills all details. You only need to update the name and price.</div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Continue with Activities</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 4</div><div class="screen-label-title">Activity Manager</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 5 — ACTIVITY DETAILS
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 5 of 10</div>
+    <div class="s-title">Activity details</div>
+    <div class="s-sub">Paragliding — Arambol Hills</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="f-group"><div class="f-label">Activity name <span class="req">*</span></div><div class="f-input">Paragliding — Arambol Hills</div></div>
+    <div class="f-group"><div class="f-label">Specific location / activity site <span class="req">*</span></div><div class="f-input">Arambol Hills, North Goa · 📍 GPS pinned</div></div>
+    <div class="f-group"><div class="f-label">Description <span class="req">*</span> <span class="opt">min 60 words</span></div><div class="f-input multi">Soar over Arambol beach with an experienced tandem pilot. Experience 15–20 minutes of breathtaking views over the Goan coastline…</div></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Duration <span class="req">*</span></div><div class="f-input">20 minutes <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Activity format</div><div class="f-input">Tandem <span class="f-chev">›</span></div></div>
+    </div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Min group size</div><div class="f-input">1 <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Max group / session <span class="req">*</span></div><div class="f-input">1 per session</div></div>
+    </div>
+    <div class="sec-div">Difficulty &amp; risk level <span class="req">*</span></div>
+    <div class="diff-wrap">
+      <div class="diff-chip easy" onclick="selDiff(this)">🟢 Easy</div>
+      <div class="diff-chip mod sel" onclick="selDiff(this)">🟠 Moderate</div>
+      <div class="diff-chip hard" onclick="selDiff(this)">🔴 Difficult</div>
+      <div class="diff-chip extreme" onclick="selDiff(this)">🟣 Extreme</div>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px;margin-bottom:10px;">Moderate: supervised activity with trained instructor, minimal personal risk for participant</div>
+    <div class="sec-div">Participant requirements <span class="req">*</span></div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Min age</div><div class="f-input">10 yrs <span class="f-chev">›</span></div></div>
+      <div class="f-group"><div class="f-label">Max age</div><div class="f-input">65 yrs <span class="f-chev">›</span></div></div>
+    </div>
+    <div class="f-row">
+      <div class="f-group"><div class="f-label">Min weight</div><div class="f-input">30 kg</div></div>
+      <div class="f-group"><div class="f-label">Max weight <span class="req">*</span></div><div class="f-input">110 kg <span class="f-chev">›</span></div></div>
+    </div>
+    <div class="f-group"><div class="f-label">Medical exclusions <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">No heart conditions</div>
+        <div class="chip on" onclick="toggleChip(this)">No seizures / epilepsy</div>
+        <div class="chip on" onclick="toggleChip(this)">No recent surgery</div>
+        <div class="chip" onclick="toggleChip(this)">No pregnancy</div>
+        <div class="chip" onclick="toggleChip(this)">No vertigo / acrophobia</div>
+        <div class="chip" onclick="toggleChip(this)">No back / spine injury</div>
+        <div class="chip" onclick="toggleChip(this)">No high blood pressure</div>
+      </div>
+    </div>
+    <div class="f-group"><div class="f-label">Prior experience required</div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">None — beginner-friendly</div>
+        <div class="chip" onclick="toggleChip(this)">Basic fitness</div>
+        <div class="chip" onclick="toggleChip(this)">Prior experience needed</div>
+      </div>
+    </div>
+    <!-- Inclusions / Exclusions -->
+    <div class="sec-div">What's included &amp; excluded <span class="req">*</span></div>
+    <div class="chip-wrap" style="margin-bottom:8px;">
+      <div class="chip on" onclick="toggleChip(this)">🪂 All equipment</div>
+      <div class="chip on" onclick="toggleChip(this)">🪖 Safety helmet</div>
+      <div class="chip on" onclick="toggleChip(this)">👨‍✈️ Expert instructor</div>
+      <div class="chip on" onclick="toggleChip(this)">🚌 Hotel pickup</div>
+      <div class="chip" onclick="toggleChip(this)">📸 GoPro video</div>
+      <div class="chip" onclick="toggleChip(this)">🛡️ Personal insurance</div>
+      <div class="chip" onclick="toggleChip(this)">🏅 Certificate</div>
+    </div>
+    <div class="inc-exc">
+      <div class="inc-box">
+        <div class="ie-title green">✅ Included</div>
+        <div class="ie-item"><span class="ie-text">🪂 Full equipment</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-item"><span class="ie-text">👨‍✈️ Tandem pilot</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-item"><span class="ie-text">🪖 Safety harness</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-item"><span class="ie-text">🚌 Hotel pickup</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-add"><input class="ie-inp" placeholder="Add item…" id="incA"><span class="ie-plus" onclick="addItem('incA',this,true)">+</span></div>
+      </div>
+      <div class="exc-box">
+        <div class="ie-title red">❌ Excluded</div>
+        <div class="ie-item"><span class="ie-text">📸 GoPro video</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-item"><span class="ie-text">🛡️ Insurance</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-item"><span class="ie-text">🍽️ Meals</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span></div>
+        <div class="ie-add"><input class="ie-inp" placeholder="Add item…" id="excA"><span class="ie-plus" onclick="addItem('excA',this,false)">+</span></div>
+      </div>
+    </div>
+    <!-- Photos -->
+    <div class="sec-div">Activity photos <span class="req">*</span> <span class="opt">min 4 photos for this activity</span></div>
+    <div class="warn-alert"><strong>Required shots:</strong> Activity in action, participant experience, safety briefing / equipment, view from activity site.</div>
+    <div class="img-grid-3">
+      <div class="img-t ia1">🪂<div class="img-cv">COVER</div></div>
+      <div class="img-t ia2">🌊<div class="img-badge">View</div></div>
+      <div class="img-t ia3">🪖<div class="img-badge">Gear</div></div>
+      <div class="img-add"><div style="font-size:18px;">+</div><div>Add Photo</div></div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 5</div><div class="screen-label-title">Activity Details</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 6 — SAFETY & COMPLIANCE
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 6 of 10</div>
+    <div class="s-title">Safety &amp; compliance</div>
+    <div class="s-sub">Mandatory — reviewed before approval, shown to participants</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="safety-alert"><strong>⚠️ Critical section:</strong> Adventure activities carry inherent risk. Your safety information is reviewed by our team before approval. Inaccurate safety claims result in immediate suspension. All details are shown to participants before they book.</div>
+    <!-- Safety summary card -->
+    <div class="sec-div">Safety at a glance — live summary</div>
+    <div class="safety-card">
+      <div class="sc-row"><span class="sc-label">🩺 First aid trained staff on site</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">🚁 Emergency evacuation plan</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">📡 Emergency communication device</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">🛡️ Participant insurance included</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">📋 Digital waiver required</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">🌤️ Weather check before activity</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">🔧 Equipment inspection log</span><span class="sc-yes">Yes ✓</span></div>
+      <div class="sc-row"><span class="sc-label">👶 Age / weight verified on arrival</span><span class="sc-yes">Yes ✓</span></div>
+    </div>
+    <div class="sec-div">Safety features — toggle each</div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">🩺 First aid trained staff on site</div><div class="ts">Wilderness or standard first aid certification</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">🚁 Emergency evacuation plan</div><div class="ts">Defined protocol with routes and contacts</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">📡 Emergency communication device</div><div class="ts">Satellite phone, VHF radio, or equivalent</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">🛡️ Participant insurance included in price</div><div class="ts">Accidental injury cover for every participant</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">📋 Digital / signed waiver required</div><div class="ts">Participant signs liability waiver before activity</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">🌤️ Weather check before each session</div><div class="ts">Activity cancelled / postponed in unsafe conditions</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">🔧 Daily equipment inspection log maintained</div><div class="ts">Equipment checked and signed off before each session</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">👶 Age / weight verified on arrival</div><div class="ts">ID and weight checked before activity starts</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <!-- Evacuation plan -->
+    <div class="sec-div">Emergency evacuation plan <span class="req">*</span></div>
+    <div class="f-input multi" style="min-height:72px;align-items:flex-start;color:var(--text);font-size:11px;">Participant assessed at launch site → Guide contacts coast guard via VHF radio → Nearest hospital: Goa Medical College (25 km) · Helicopter LZ: Arambol Beach…</div>
+    <!-- SOS -->
+    <div class="sec-div">SOS &amp; emergency contacts</div>
+    <div class="safety-card sos">
+      <div class="sc-row"><span class="sc-label" style="font-weight:600;">SOS / base contact</span><span style="font-size:11px;">Rahul (Base, Arambol)</span></div>
+      <div class="sc-row"><span class="sc-label" style="font-weight:600;">SOS phone</span><span style="font-size:11px;">+91 94220 XXXXX</span></div>
+      <div class="sc-row"><span class="sc-label" style="font-weight:600;">Nearest hospital</span><span style="font-size:11px;">Goa Medical College · 25 km</span></div>
+      <div class="sc-row"><span class="sc-label" style="font-weight:600;">Rescue authority</span><span style="font-size:11px;">Indian Coast Guard, Panaji</span></div>
+    </div>
+    <div class="f-group"><div class="f-label">SOS contact name <span class="req">*</span></div><div class="f-input ph">Base camp or backup contact during activity…</div></div>
+    <div class="f-group"><div class="f-label">SOS phone number <span class="req">*</span></div><div class="f-input ph">Always-available during activity sessions…</div></div>
+    <div class="f-group"><div class="f-label">Nearest hospital / rescue facility</div><div class="f-input ph">Name + estimated distance / time…</div></div>
+    <div class="f-group"><div class="f-label">Relevant rescue authority <span class="opt">(coast guard, mountain rescue, NDRF, etc.)</span></div><div class="f-input ph">Local rescue authority contact…</div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 6</div><div class="screen-label-title">Safety &amp; Compliance</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 7 — OPERATOR DOCUMENTS
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 7 of 10</div>
+    <div class="s-title">Operator documents</div>
+    <div class="s-sub">Identity, certifications, permits &amp; business documents</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">🔒</div><div class="ia-text">All documents encrypted and reviewed by our safety &amp; trust team. Verified operators get a 🛡️ badge and rank higher in adventure searches. Review takes 48–72 hrs due to safety checks.</div></div>
+    <!-- Identity -->
+    <div class="sec-div">Identity verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+    <div class="doc-row"><div class="doc-icon">🪪</div><div class="doc-info"><div class="doc-name">Government Photo ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Aadhaar / Passport / Driving Licence</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🤳</div><div class="doc-info"><div class="doc-name">Selfie with Government ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Live selfie holding open ID — fraud prevention</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🏠</div><div class="doc-info"><div class="doc-name">Address Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">Utility bill / bank statement (within 3 months)</div></div><div class="dst-req">Upload</div></div>
+    <!-- Professional certs -->
+    <div class="sec-div">Professional certifications <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY PER ACTIVITY</span></div>
+    <div class="doc-row"><div class="doc-icon">🪂</div><div class="doc-info"><div class="doc-name">Activity-Specific Certification <span style="color:var(--red);">*</span></div><div class="doc-sub">PADI, BVI, IMF, ACMG, state authority cert per activity</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🩺</div><div class="doc-info"><div class="doc-name">First Aid / Wilderness First Responder <span style="color:var(--red);">*</span></div><div class="doc-sub">Valid certification with expiry tracked</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🛡️</div><div class="doc-info"><div class="doc-name">Public Liability Insurance <span style="color:var(--red);">*</span></div><div class="doc-sub">Covers participant accidents during activity</div></div><span class="eb-warn">Exp: Sep 2025</span></div>
+    <div class="doc-row"><div class="doc-icon">🏅</div><div class="doc-info"><div class="doc-name">Instructor Licence / Permit <span style="color:var(--amber);">Recommended</span></div><div class="doc-sub">Issued by state sports / tourism authority</div></div><div class="dst-done">✓ Done</div></div>
+    <!-- Regulatory permits -->
+    <div class="sec-div">Regulatory permits <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+    <div class="doc-row"><div class="doc-icon">🏛️</div><div class="doc-info"><div class="doc-name">Adventure Tourism Permit <span style="color:var(--red);">*</span></div><div class="doc-sub">State / district authority permit to operate</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🌊</div><div class="doc-info"><div class="doc-name">Water Sports / Coastal Permit <span class="opt">Water activities</span></div><div class="doc-sub">Coast Guard / State Maritime Board authorisation</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🌲</div><div class="doc-info"><div class="doc-name">Forest Dept. / National Park Permit <span class="opt">Protected areas</span></div><div class="doc-sub">Required for activities in forest / reserve land</div></div><div class="dst-req">Upload</div></div>
+    <div class="doc-row"><div class="doc-icon">✈️</div><div class="doc-info"><div class="doc-name">DGCA / Aviation Permit <span class="opt">Air activities only</span></div><div class="doc-sub">DGCA authorisation for paragliding, hot air balloon, etc.</div></div><div class="dst-done">✓ Done</div></div>
+    <!-- Financial & business -->
+    <div class="sec-div">Financial &amp; business documents</div>
+    <div class="doc-row"><div class="doc-icon">💳</div><div class="doc-info"><div class="doc-name">PAN Card <span style="color:var(--red);">*</span></div><div class="doc-sub">Tax compliance and payout</div></div><div class="dst-done">✓ Done</div></div>
+    <div class="doc-row"><div class="doc-icon">🏦</div><div class="doc-info"><div class="doc-name">Cancelled Cheque / Bank Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">For payout to bank account</div></div><div class="dst-warn">⚠️ Pending</div></div>
+    <div class="doc-row"><div class="doc-icon">🏢</div><div class="doc-info"><div class="doc-name">Business Registration <span class="opt">If company</span></div><div class="doc-sub">GST registration / company incorporation</div></div><div class="dst-done">✓ Done</div></div>
+    <!-- Equipment -->
+    <div class="sec-div">Equipment records <span class="opt">(strongly recommended)</span></div>
+    <div class="doc-row"><div class="doc-icon">🔧</div><div class="doc-info"><div class="doc-name">Equipment Inspection / Maintenance Log</div><div class="doc-sub">Shows regular equipment checks and maintenance dates</div></div><div class="dst-req">Upload</div></div>
+    <!-- Progress -->
+    <div class="prog-wrap">
+      <div class="pw-row"><span style="font-weight:500;color:var(--text);">10 of 13 mandatory docs uploaded</span><span style="color:var(--amber);font-weight:600;">77%</span></div>
+      <div class="pw-fill"><div class="pw-bar" style="width:77%;"></div></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px;">Still needed: <strong style="color:var(--text);">Address Proof</strong> · <strong style="color:var(--text);">Cancelled Cheque</strong> · <strong style="color:var(--text);">Forest Dept. Permit</strong></div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 7</div><div class="screen-label-title">Operator Documents</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 8 — PRICING & TIME SLOTS
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 8 of 10</div>
+    <div class="s-title">Pricing &amp; time slots</div>
+    <div class="s-sub">Paragliding — set rates and recurring session schedule</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <!-- Per-person pricing -->
+    <div class="price-block">
+      <div class="pb-title">Per-person pricing <span class="pb-edit">Edit ✏️</span></div>
+      <div class="pb-grid">
+        <div class="pbc"><div class="pbl">Adult (18+ yrs)</div><div class="pbv v">₹2,500</div></div>
+        <div class="pbc"><div class="pbl">Child (10–17 yrs)</div><div class="pbv">₹1,800</div></div>
+        <div class="pbc"><div class="pbl">Private / solo session</div><div class="pbv v">₹3,200</div></div>
+        <div class="pbc"><div class="pbl">Group (6+ people)</div><div class="pbv">₹2,200/pp</div></div>
+      </div>
+    </div>
+    <!-- Add-ons -->
+    <div class="sec-div">Add-on extras <span class="opt">(optional upgrades at booking)</span></div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;font-weight:600;color:var(--text);">Add-on packages <span style="color:var(--violet-mid);cursor:pointer;font-weight:400;">+ Add more</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--cream2);"><span>📸 GoPro video package</span><span style="font-weight:600;color:var(--violet-mid);">₹800</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--cream2);"><span>🚌 Hotel pickup — Calangute area</span><span style="font-weight:600;color:var(--violet-mid);">₹200/pp</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;"><span>🏅 Completion certificate</span><span style="font-weight:600;color:var(--violet-mid);">₹150</span></div>
+    </div>
+    <!-- GST & advance -->
+    <div class="f-group"><div class="f-label">GST / tax</div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">Included in price</div>
+        <div class="chip" onclick="toggleChip(this)">Added at checkout (18%)</div>
+        <div class="chip" onclick="toggleChip(this)">Not applicable</div>
+      </div>
+    </div>
+    <div class="info-alert"><div class="ia-icon">💳</div><div class="ia-text"><strong>Participant chooses payment method.</strong> You set the advance % needed to confirm a slot. Balance can be paid on arrival.</div></div>
+    <div class="f-group"><div class="f-label">Advance % to confirm slot <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip" onclick="toggleChip(this)">0%</div>
+        <div class="chip on" onclick="toggleChip(this)">25%</div>
+        <div class="chip" onclick="toggleChip(this)">50%</div>
+        <div class="chip" onclick="toggleChip(this)">100%</div>
+      </div>
+    </div>
+    <div class="chip-wrap" style="margin-bottom:10px;">
+      <div class="chip on" onclick="toggleChip(this)">📱 UPI</div>
+      <div class="chip on" onclick="toggleChip(this)">💵 Cash</div>
+      <div class="chip" onclick="toggleChip(this)">💳 Card</div>
+      <div class="chip on" onclick="toggleChip(this)">🏦 Bank transfer</div>
+    </div>
+    <div class="f-group"><div class="f-label">UPI ID</div><div class="f-input">suraj@ybl</div></div>
+    <!-- Time slots -->
+    <div class="sec-div">Daily recurring time slots</div>
+    <div class="info-alert"><div class="ia-icon">⏰</div><div class="ia-text">Set your standard daily schedule. Participants book specific slots. Block individual dates from your dashboard after approval.</div></div>
+    <div class="slot-row">
+      <div><div class="slot-time">7:00 AM – 7:30 AM</div><div class="slot-meta">1 tandem session · 1 participant</div></div>
+      <span class="slot-pill sp-open">Open</span>
+    </div>
+    <div class="slot-row">
+      <div><div class="slot-time">9:00 AM – 9:30 AM</div><div class="slot-meta">1 tandem session · 1 participant</div></div>
+      <span class="slot-pill sp-fill">Filling</span>
+    </div>
+    <div class="slot-row">
+      <div><div class="slot-time">11:00 AM – 11:30 AM</div><div class="slot-meta">1 tandem session · 1 participant</div></div>
+      <span class="slot-pill sp-open">Open</span>
+    </div>
+    <div class="slot-row">
+      <div><div class="slot-time">2:00 PM – 2:30 PM</div><div class="slot-meta">1 tandem session · 1 participant</div></div>
+      <span class="slot-pill sp-open">Open</span>
+    </div>
+    <div class="slot-row" style="opacity:.5;">
+      <div><div class="slot-time">4:00 PM – 4:30 PM</div><div class="slot-meta">Blocked — poor afternoon thermals</div></div>
+      <span class="slot-pill sp-block">Blocked</span>
+    </div>
+    <button class="add-dashed">+ Add time slot</button>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Weather-dependent slots</div><div class="ts">Slots may be cancelled due to unsafe conditions — full refund</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Manual booking approval</div><div class="ts">You confirm each participant request</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 8</div><div class="screen-label-title">Pricing &amp; Time Slots</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 9 — CANCELLATION POLICY
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 9 of 10</div>
+    <div class="s-title">Cancellation &amp; weather policy</div>
+    <div class="s-sub">Shown to participants before they confirm booking</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <div class="info-alert"><div class="ia-icon">📋</div><div class="ia-text">Adventure activities are weather-dependent. A transparent policy covering both participant and weather cancellations builds trust and reduces disputes.</div></div>
+    <div class="sec-div">Participant cancellation policy <span class="req">*</span></div>
+    <div class="pol-card sel" onclick="selPol(this)">
+      <div class="pol-dot"><div class="radio-dot" style="background:var(--violet-mid);width:7px;height:7px;border-radius:50%;"></div></div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div class="pol-name">Flexible</div>
+          <span style="background:var(--green-bg);color:var(--green);font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Most bookings</span>
+        </div>
+        <div class="pol-desc">Full refund 24+ hrs before activity. 50% refund within 24 hrs. No refund for no-show.</div>
+      </div>
+    </div>
+    <div class="pol-card" onclick="selPol(this)">
+      <div class="pol-dot"></div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div class="pol-name">Moderate</div>
+          <span style="background:#FDF0DC;color:#C47E2A;font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Balanced</span>
+        </div>
+        <div class="pol-desc">Full refund 48+ hrs before. 50% refund 24–48 hrs. No refund within 24 hrs.</div>
+      </div>
+    </div>
+    <div class="pol-card" onclick="selPol(this)">
+      <div class="pol-dot"></div>
+      <div>
+        <div class="pol-name">Strict</div>
+        <div class="pol-desc">Full refund 72+ hrs before. 50% refund 24–72 hrs. No refund within 24 hrs of activity.</div>
+      </div>
+    </div>
+    <div class="pol-card" onclick="selPol(this)">
+      <div class="pol-dot"></div>
+      <div>
+        <div class="pol-name">Custom policy</div>
+        <div class="pol-desc">Define your own refund windows, percentages, and conditions.</div>
+      </div>
+    </div>
+    <!-- Weather — unique to adventure -->
+    <div class="sec-div">Weather &amp; force majeure cancellation</div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Full refund on weather / unsafe conditions</div><div class="ts">Operator cancels due to dangerous weather</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Free reschedule to next available slot</div><div class="ts">Alternative to refund on operator-cancel</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Platform credit in lieu of refund</div><div class="ts">Issue platform credit if participant prefers</div></div><div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <!-- No-show -->
+    <div class="sec-div">No-show &amp; late arrival</div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;color:var(--text);">No-show charge</span>
+      <span style="font-size:11px;font-weight:600;">100% (full forfeit) <span class="f-chev">›</span></span>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;color:var(--text);">Late arrival grace period</span>
+      <span style="font-size:11px;font-weight:600;">15 minutes <span class="f-chev">›</span></span>
+    </div>
+    <!-- Policy preview -->
+    <div class="sec-div">Participant will see this policy</div>
+    <div style="background:var(--violet-light);border-radius:12px;padding:12px;border:1px solid var(--violet-pale);">
+      <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px;">Cancellation Policy: Flexible</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.8;">✅ Cancel 24+ hrs before — Full refund<br>⚠️ Cancel within 24 hrs — 50% refund<br>❌ No-show — No refund<br>🌦️ Unsafe weather cancel by operator — Full refund / Free reschedule<br>⏰ Arrive &gt; 15 min late — Slot forfeited</div>
+    </div>
+  </div>
+  <div class="bot-nav"><button class="bn-ghost">Back</button><button class="bn-fill">Save &amp; Next</button></div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 9</div><div class="screen-label-title">Cancellation Policy</div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 10 — REVIEW & SUBMIT
+════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+    </div>
+    <div class="step-tag">Adventure Onboarding · Step 10 of 10</div>
+    <div class="s-title">Review &amp; go live</div>
+    <div class="s-sub">Preview your operator profile before submitting for review</div>
+  </div>
+  <div class="screen-body"><div class="s-body">
+    <!-- Operator preview -->
+    <div class="op-preview">
+      <div class="op-cover">🪂<div style="position:absolute;top:8px;right:8px;background:var(--violet-mid);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;">✓ VERIFIED READY</div></div>
+      <div class="op-avatar">🧗</div>
+      <div class="op-info">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="op-name">SkyRush Adventures Goa</div>
+          <span style="font-size:9px;font-weight:600;background:var(--violet-light);color:var(--violet-mid);padding:2px 8px;border-radius:10px;">ADV-IN-07231-SK</span>
+        </div>
+        <div class="op-sub">Adventure Company · 1–3 yrs · Baga, Goa · PADI · Lifeguard Certified</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+          <span style="background:var(--violet-light);color:var(--violet-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🪂 Air / Sky</span>
+          <span style="background:var(--violet-light);color:var(--violet-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🤿 Diving</span>
+          <span style="background:var(--violet-light);color:var(--violet-mid);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🚵 Biking</span>
+        </div>
+        <div class="op-stats">
+          <div class="ops"><div class="ops-val">—</div><div class="ops-label">Rating</div></div>
+          <div class="ops"><div class="ops-val">0</div><div class="ops-label">Sessions</div></div>
+          <div class="ops"><div class="ops-val">3</div><div class="ops-label">Activities</div></div>
+          <div class="ops"><div class="ops-val">Goa</div><div class="ops-label">Region</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Activity summary -->
+    <div class="sec-div">Activities listed (3)</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div style="flex:1;background:#fff;border:1.5px solid var(--green);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🪂</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">Paragliding</div>
+        <div style="font-size:9px;color:var(--green);font-weight:600;margin-top:2px;">🟢 Ready</div>
+      </div>
+      <div style="flex:1;background:#fff;border:1.5px solid var(--green);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🤿</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">Scuba Diving</div>
+        <div style="font-size:9px;color:var(--green);font-weight:600;margin-top:2px;">🟢 Ready</div>
+      </div>
+      <div style="flex:1;background:#fff;border:1.5px solid var(--amber);border-radius:12px;padding:8px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:2px;">🚵</div>
+        <div style="font-size:10px;font-weight:600;color:var(--text);">MTB Trail</div>
+        <div style="font-size:9px;color:var(--amber);font-weight:600;margin-top:2px;">⚠️ Draft</div>
+      </div>
+    </div>
+    <!-- Summary checklist -->
+    <div class="review-section">
+      <div class="rs-title">Onboarding summary</div>
+      <div class="rs-row"><div class="rs-key">Operator ID</div><div class="rs-val violet">ADV-IN-07231-SK</div></div>
+      <div class="rs-row"><div class="rs-key">Brand name</div><div class="rs-val">SkyRush Adventures Goa</div></div>
+      <div class="rs-row"><div class="rs-key">Operator type</div><div class="rs-val">Adventure Company</div></div>
+      <div class="rs-row"><div class="rs-key">Activities listed</div><div class="rs-val amber">3 (2 ready, 1 draft)</div></div>
+      <div class="rs-row"><div class="rs-key">Operating regions</div><div class="rs-val violet">North &amp; South Goa</div></div>
+      <div class="rs-row"><div class="rs-key">Certifications</div><div class="rs-val violet">PADI, Lifeguard</div></div>
+      <div class="rs-row"><div class="rs-key">Operator docs</div><div class="rs-val amber">10 of 13 uploaded</div></div>
+      <div class="rs-row"><div class="rs-key">Safety details</div><div class="rs-val green">✓ Complete</div></div>
+      <div class="rs-row"><div class="rs-key">Pricing set</div><div class="rs-val green">✓ 2 activities</div></div>
+      <div class="rs-row"><div class="rs-key">Liability insurance</div><div class="rs-val amber">⚠️ Expiring Sep 2025</div></div>
+      <div class="rs-row"><div class="rs-key">Status after submit</div><div class="rs-val green">Pending review</div></div>
+    </div>
+    <!-- Action required -->
+    <div style="background:var(--amber-light);border:1.5px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:600;color:#C47E2A;margin-bottom:8px;">⚠️ Complete before submitting</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+        • Upload <strong style="color:var(--text);">Address Proof</strong> (mandatory)<br>
+        • Upload <strong style="color:var(--text);">Cancelled Cheque</strong> (mandatory)<br>
+        • Upload <strong style="color:var(--text);">Forest Dept. Permit</strong> (mandatory)<br>
+        • Complete <strong style="color:var(--text);">Mountain Bike Trail</strong> draft listing<br>
+        • Renew <strong style="color:var(--text);">Liability Insurance</strong> before Sep 2025 <span style="color:#B0AAC0;">(auto-suspends on expiry)</span>
+      </div>
+    </div>
+    <!-- Bookings read-only -->
+    <div class="sec-div">Booking requests — preview</div>
+    <div class="coming-soon">
+      <div style="font-size:24px;margin-bottom:6px;">🎯</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;">Bookings appear after approval</div>
+      <div style="font-size:10px;color:var(--muted);">Participant booking requests appear in your activity dashboard once your listing goes live. You do not add bookings manually here.</div>
+    </div>
+    <div style="opacity:.5;pointer-events:none;">
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;font-weight:500;color:var(--text);">🪂 Paragliding · Apr 8 · 9:00 AM <span style="background:var(--green-bg);color:var(--green);font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600;">Confirmed</span></div>
+        <div style="font-size:10px;color:var(--muted);">Priya &amp; Rahul · 2 adults · ₹5,000 · + GoPro package</div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;font-weight:500;color:var(--text);">🤿 Scuba Diving · Apr 10 · 7:00 AM <span style="background:#FDF0DC;color:#C47E2A;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:600;">Pending</span></div>
+        <div style="font-size:10px;color:var(--muted);">James family · 4 participants · ₹15,200</div>
+      </div>
+    </div>
+    <!-- Legal agreements — 6 toggles (unique to adventure) -->
+    <div class="sec-div">Legal agreements <span class="req">*</span></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Platform Terms &amp; Conditions</div><div class="ts">Listing guidelines and service agreement</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Adventure Safety Compliance Declaration</div><div class="ts">I confirm all safety information is accurate and maintained</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Participant Liability Waiver Framework</div><div class="ts">I use signed waivers with all participants before each activity</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Cancellation &amp; Weather Policy Agreement</div><div class="ts">I will honour the policies I have set</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Data privacy policy (DPDP 2023)</div><div class="ts">Participant data handled per regulations</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div class="toggle-row"><div class="toggle-info"><div class="tl">Platform liability disclaimer</div><div class="ts">Platform not liable for injuries or incidents during activities</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+    <div style="font-size:10px;color:var(--muted);background:var(--cream2);border-radius:8px;padding:10px;line-height:1.5;margin:6px 0 12px;">StayDirect connects adventurers with activity operators. All adventure activities carry inherent risk. StayDirect is not responsible for injuries, accidents, property loss or incidents during activities. Operators are fully responsible for participant safety, valid licences, and regulatory compliance.</div>
+    <div class="info-alert"><div class="ia-icon">⏱️</div><div class="ia-text">Adventure operator profiles are reviewed within <strong>48–72 hours</strong> due to safety documentation checks. You'll be notified by push, email &amp; SMS once approved.</div></div>
+  </div>
+  <div class="bot-nav" style="flex-direction:column;gap:8px;">
+    <button class="bn-fill" style="width:100%;font-size:13px;padding:13px;">Submit for Review 🚀</button>
+    <button class="bn-ghost" style="width:100%;text-align:center;">Save as Draft</button>
+  </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 10</div><div class="screen-label-title">Review &amp; Submit</div></div>
+</div>
+
+</div><!-- end screens-row -->
+</div><!-- end scroll-outer -->
+
+<!-- Footer step index -->
+<div class="progress-footer">
+  <div class="pf-item"><div class="pf-num">1</div> Operator Type &amp; ID</div>
+  <div class="pf-item"><div class="pf-num">2</div> Profile &amp; Contact</div>
+  <div class="pf-item"><div class="pf-num">3</div> Operating Regions</div>
+  <div class="pf-item"><div class="pf-num">4</div> Activity Manager</div>
+  <div class="pf-item"><div class="pf-num">5</div> Activity Details</div>
+  <div class="pf-item"><div class="pf-num">6</div> Safety &amp; Compliance</div>
+  <div class="pf-item"><div class="pf-num">7</div> Operator Documents</div>
+  <div class="pf-item"><div class="pf-num">8</div> Pricing &amp; Slots</div>
+  <div class="pf-item"><div class="pf-num">9</div> Cancellation Policy</div>
+  <div class="pf-item"><div class="pf-num">10</div> Review &amp; Submit</div>
+</div>
+
+<script>
+function selType(el){
+  const p=el.parentElement;
+  p.querySelectorAll('.type-card').forEach(c=>{c.classList.remove('sel');const r=c.querySelector('.radio');if(r)r.innerHTML='';});
+  el.classList.add('sel');
+  const r=el.querySelector('.radio');if(r)r.innerHTML='<div class="radio-dot"></div>';
+}
+function selAcat(el){
+  el.closest('.acat-grid').querySelectorAll('.acat-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function selDiff(el){
+  el.closest('.diff-wrap').querySelectorAll('.diff-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function selPol(el){
+  el.parentElement.querySelectorAll('.pol-card').forEach(c=>{c.classList.remove('sel');const d=c.querySelector('.pol-dot');if(d)d.innerHTML='';});
+  el.classList.add('sel');
+  const d=el.querySelector('.pol-dot');if(d)d.innerHTML='<div class="radio-dot" style="background:var(--violet-mid);width:7px;height:7px;border-radius:50%;"></div>';
+}
+function toggleChip(el){el.classList.toggle('on');}
+function toggleSwitch(el){el.classList.toggle('on');}
+function addItem(inputId, btn, isInc){
+  const inp=document.getElementById(inputId);
+  const v=inp.value.trim();if(!v)return;
+  const box=btn.closest(isInc?'.inc-box':'.exc-box');
+  const d=document.createElement('div');d.className='ie-item';
+  d.innerHTML=`<span class="ie-text">${isInc?'✅':'❌'} ${v}</span><span class="ie-rm" onclick="this.parentElement.remove()">×</span>`;
+  box.insertBefore(d,box.querySelector('.ie-add'));
+  inp.value='';
+}
+</script>
+</body>
+</html>

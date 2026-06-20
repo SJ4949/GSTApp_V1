@@ -1,0 +1,22 @@
+// Olive-green colour tokens for gear-apparel module
+export const OLIVE        = "#3D5A2A";
+export const OLIVE_MID    = "#5A7A3A";
+export const OLIVE_LIGHT  = "#EDF3E8";
+export const OLIVE_PALE   = "#C8DDB8";
+export const OLIVE_ACCENT = "#7AAD52";
+export const NAVY         = "#1C2B3A";
+export const AMBER        = "#E8A04A";
+export const AMBER_LIGHT  = "#FDF8F1";
+export const CREAM        = "#F6F8F2";
+export const CREAM2       = "#EAEDDE";
+export const BORDER       = "#D8DDCA";
+export const MUTED        = "#6D7560";
+export const TEXT         = "#1C2B3A";
+export const GREEN        = "#1B7A55";
+export const GREEN_BG     = "#EAF6F1";
+export const RED          = "#C0392B";
+export const RED_BG       = "#FDECEA";
+export const BLUE         = "#1565C0";
+export const BLUE_BG      = "#E8F1FB";
+export const SAND         = "#C4A882";
+export const SAND_LIGHT   = "#FAF3EA";

@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayDirect – Travel Agent Listing Flow v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1C2B3A; --amber:#E8A04A; --amber-light:#FDF8F1; --amber-mid:#FDF0DC;
+  --cream:#F9F6F2; --cream2:#F4EFE8; --border:#E8E0D5; --muted:#8B8078; --text:#1C2B3A;
+  --green:#1B7A55; --green-bg:#EAF6F1; --red:#C0392B; --red-bg:#FDECEA;
+  --blue:#1565C0; --blue-bg:#E8F1FB; --teal:#0D7377; --teal-bg:#E0F4F4; --teal-light:#C5ECEC;
+}
+body{font-family:'DM Sans',sans-serif;background:#EDEAE4;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;}
+.app-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:4px;text-align:center;}
+.app-sub{font-size:12px;color:var(--muted);margin-bottom:20px;text-align:center;}
+.hint-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 16px;margin-bottom:20px;font-size:11px;color:var(--muted);}
+.scroll-outer{width:100%;overflow-x:auto;padding-bottom:16px;}
+.screens-row{display:flex;gap:24px;align-items:flex-start;width:max-content;padding:4px 8px;}
+
+/* Phone frame */
+.phone{width:320px;border-radius:40px;border:9px solid #1a1a1a;background:var(--cream);position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 20px 60px rgba(0,0,0,0.28);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:20;display:flex;align-items:center;justify-content:center;gap:7px;}
+.n-dot{width:7px;height:7px;border-radius:50%;background:#2d2d2d;}
+.n-cam{width:11px;height:11px;border-radius:50%;background:#2d2d2d;border:1.5px solid #3a3a3a;}
+.screen-body{overflow-y:auto;max-height:680px;padding-bottom:76px;}
+.screen-body::-webkit-scrollbar{width:3px;}
+.screen-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:36px 20px 8px;font-size:11px;font-weight:600;color:var(--navy);}
+
+/* Headers */
+.s-head{background:var(--teal);padding:8px 20px 22px;}
+.back-btn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.12);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;font-size:14px;color:#fff;line-height:1;}
+.progress-bar{display:flex;gap:4px;margin-bottom:14px;}
+.pb-step{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,0.18);}
+.pb-step.done{background:rgba(255,255,255,0.55);}
+.pb-step.active{background:#4DD9DC;}
+.step-tag{font-size:10px;font-weight:500;color:#4DD9DC;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.s-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:3px;}
+.s-sub{font-size:11px;color:rgba(255,255,255,0.48);}
+.s-body{padding:16px;}
+
+/* Agent ID banner */
+.agent-id-banner{background:var(--navy);margin:0 0 0 0;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+.aid-label{font-size:10px;color:rgba(255,255,255,0.5);}
+.aid-code{font-size:13px;font-weight:600;color:#4DD9DC;letter-spacing:.08em;font-family:monospace;}
+.aid-copy{font-size:10px;color:var(--amber);cursor:pointer;}
+
+/* Fields */
+.f-group{margin-bottom:12px;}
+.f-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.f-label .req{color:var(--amber);}
+.f-label .opt{color:#B8AFA6;font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;}
+.f-input{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text);width:100%;display:flex;align-items:center;justify-content:space-between;min-height:38px;}
+.f-input.ph{color:#B8AFA6;}
+.f-input.multi{min-height:58px;align-items:flex-start;font-size:11px;color:#B8AFA6;}
+.f-row{display:flex;gap:8px;}
+.f-row .f-group{flex:1;}
+.f-chevron{color:#B8AFA6;font-size:12px;}
+.vbadge{font-size:9px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:5px;font-weight:600;}
+.pbadge{font-size:9px;background:var(--amber-mid);color:#C47E2A;padding:2px 7px;border-radius:5px;font-weight:600;}
+.sec-div{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+
+/* Chips */
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--text);cursor:pointer;transition:all .15s;}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+/* Type cards */
+.type-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:13px;margin-bottom:9px;cursor:pointer;}
+.type-card.sel{border-color:var(--teal);background:var(--teal-bg);}
+.type-icon{width:42px;height:42px;border-radius:11px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.type-card.sel .type-icon{background:var(--teal-light);}
+.type-info{flex:1;}
+.type-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.type-desc{font-size:10px;color:var(--muted);}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.type-card.sel .radio{background:var(--teal);border-color:var(--teal);}
+.radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;}
+
+/* Toggles */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--text);}
+.toggle-info .ts{font-size:10px;color:var(--muted);}
+.toggle{width:38px;height:22px;border-radius:11px;background:#D4C9BE;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--teal);}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on .toggle-knob{left:18px;}
+
+/* Doc rows */
+.doc-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.doc-icon{width:36px;height:36px;border-radius:9px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-name{font-size:11px;font-weight:500;color:var(--text);}
+.doc-sub{font-size:10px;color:var(--muted);}
+.dst-uploaded{color:var(--green);font-size:10px;font-weight:600;}
+.dst-req{color:#B8AFA6;font-size:10px;}
+.dst-warn{color:var(--amber);font-size:10px;font-weight:600;}
+
+/* Alerts */
+.info-alert{background:var(--blue-bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.ia-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ia-text{font-size:10px;color:var(--blue);line-height:1.5;}
+.warn-alert{background:var(--amber-light);border-left:3px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:10px;color:#8B6A3A;margin-bottom:10px;line-height:1.5;}
+.warn-alert strong{color:#C47E2A;}
+.ai-alert{background:linear-gradient(135deg,#E0F4F4,#E8F1FB);border:1.5px solid #B5D9DA;border-radius:12px;padding:12px;margin-bottom:12px;}
+.ai-alert-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.ai-badge{background:var(--teal);color:#fff;font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;letter-spacing:.04em;}
+.ai-title{font-size:12px;font-weight:600;color:var(--navy);}
+.ai-desc{font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+.ai-btn{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:11px;font-weight:600;cursor:pointer;width:100%;}
+
+/* Image stuff */
+.img-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
+.img-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
+.img-thumb{border-radius:10px;overflow:hidden;position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.id1{background:#C5DEB8;} .id2{background:#C8D9EA;} .id3{background:#E8D5B7;} .id4{background:#D4C8E0;} .id5{background:#C8D8C8;} .id6{background:#D5C8E0;}
+.img-ext-badge{position:absolute;top:5px;right:5px;background:rgba(28,43,58,0.7);color:#fff;font-size:8px;padding:2px 6px;border-radius:4px;}
+.img-cover-badge{position:absolute;bottom:5px;left:5px;background:var(--teal);color:#fff;font-size:8px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.img-add{aspect-ratio:4/3;border-radius:10px;border:1.5px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#B8AFA6;background:#FAFAF8;cursor:pointer;}
+.upload-zone{border:2px dashed var(--border);border-radius:14px;padding:16px;text-align:center;margin-bottom:10px;background:#FAFAF8;}
+
+/* Policy option cards */
+.opt-card{display:flex;align-items:flex-start;gap:12px;background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:12px 14px;margin-bottom:10px;cursor:pointer;}
+.opt-card.sel{border-color:var(--teal);background:var(--teal-bg);}
+.opt-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.opt-card.sel .opt-dot{background:var(--teal);border-color:var(--teal);}
+.opt-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.opt-desc{font-size:10px;color:var(--muted);line-height:1.5;}
+
+/* Region accordion */
+.region-group{background:#fff;border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;}
+.region-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;cursor:pointer;}
+.region-flag{font-size:16px;margin-right:6px;}
+.region-name{font-size:12px;font-weight:500;color:var(--text);}
+.region-count{font-size:10px;background:var(--teal-bg);color:var(--teal);padding:2px 8px;border-radius:10px;font-weight:600;}
+.region-body{padding:10px 14px 12px;border-top:1px solid var(--border);}
+.region-body .chip-wrap{gap:5px;}
+.region-body .chip{font-size:9px;padding:4px 9px;}
+
+/* Package tier cards */
+.pkg-tier-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;position:relative;}
+.pkg-tier-card.budget{border-top:3px solid #3498DB;}
+.pkg-tier-card.standard{border-top:3px solid var(--teal);}
+.pkg-tier-card.luxury{border-top:3px solid var(--amber);}
+.pkg-tier-card.family{border-top:3px solid var(--green);}
+.pkg-tier-card.honeymoon{border-top:3px solid #E91E8C;}
+.pkg-tier-card.group{border-top:3px solid #9B59B6;}
+.pkg-tier-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.pkg-tier-name{font-size:13px;font-weight:600;color:var(--text);}
+.tier-pill{font-size:9px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.tier-pill.budget{background:#EBF5FB;color:#3498DB;}
+.tier-pill.standard{background:var(--teal-bg);color:var(--teal);}
+.tier-pill.luxury{background:var(--amber-mid);color:#C47E2A;}
+.tier-pill.family{background:var(--green-bg);color:var(--green);}
+.tier-pill.honeymoon{background:#FCE4F3;color:#E91E8C;}
+.tier-pill.group{background:#F3EAF9;color:#9B59B6;}
+.pkg-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.pmg-cell{background:var(--cream);border-radius:8px;padding:7px 10px;}
+.pmg-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.pmg-v{font-size:11px;font-weight:600;color:var(--text);}
+.pmg-v.teal{color:var(--teal);}
+.pmg-v.amber{color:var(--amber);}
+.pkg-action-row{display:flex;gap:8px;margin-top:10px;}
+.pkg-action-btn{flex:1;border:1px solid var(--border);border-radius:8px;padding:6px;font-size:10px;font-weight:500;color:var(--muted);background:#fff;cursor:pointer;text-align:center;}
+.pkg-action-btn.primary{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+/* Itinerary builder */
+.itin-day{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.itin-day-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.day-pill{background:var(--teal-bg);color:var(--teal);font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.day-edit{font-size:10px;color:var(--amber);cursor:pointer;}
+.day-title-text{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.day-acts-text{font-size:10px;color:var(--muted);line-height:1.6;}
+.add-activity-row{display:flex;gap:6px;margin-top:8px;}
+.act-chip{display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:10px;color:var(--muted);cursor:pointer;}
+.act-chip.added{background:var(--teal-bg);border-color:var(--teal);color:var(--teal);}
+
+/* Inc/Exc builder */
+.inc-exc-container{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.inc-box{background:#fff;border-radius:12px;padding:10px;border:1.5px solid var(--border);border-top:3px solid var(--green);}
+.exc-box{background:#fff;border-radius:12px;padding:10px;border:1.5px solid var(--border);border-top:3px solid var(--red);}
+.ie-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.ie-title.green{color:var(--green);}
+.ie-title.red{color:var(--red);}
+.ie-item-row{display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--cream2);}
+.ie-item-row:last-of-type{border-bottom:none;}
+.ie-item-text{font-size:10px;color:var(--text);display:flex;align-items:center;gap:4px;}
+.ie-remove{color:var(--muted);font-size:12px;cursor:pointer;line-height:1;}
+.ie-add-row{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);}
+.ie-add-input{border:none;background:transparent;font-size:10px;color:var(--muted);flex:1;outline:none;font-family:'DM Sans',sans-serif;}
+.ie-add-btn{font-size:14px;color:var(--teal);cursor:pointer;line-height:1;font-weight:600;}
+
+/* Price block */
+.price-block{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;}
+.price-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;}
+.price-edit{font-size:10px;color:var(--teal);font-weight:500;cursor:pointer;}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.pc{background:var(--cream);border-radius:8px;padding:8px 10px;}
+.pcl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.pcv{font-size:12px;font-weight:600;color:var(--text);}
+.pcv.teal{color:var(--teal);}
+
+/* Availability slots */
+.slot-card{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.slot-date{font-size:12px;font-weight:500;color:var(--text);}
+.slot-seats{font-size:10px;color:var(--muted);}
+.slot-pill{font-size:9px;font-weight:600;padding:3px 8px;border-radius:20px;}
+.slot-pill.open{background:var(--green-bg);color:var(--green);}
+.slot-pill.filling{background:var(--amber-mid);color:#C47E2A;}
+
+/* Review summary */
+.review-section{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.rs-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;}
+.rs-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:11px;border-bottom:1px solid var(--cream2);}
+.rs-row:last-child{border-bottom:none;}
+.rs-key{color:var(--muted);}
+.rs-val{color:var(--text);}
+.rs-val.green{color:var(--green);}
+.rs-val.amber{color:var(--amber);}
+.rs-val.teal{color:var(--teal);}
+
+/* Agent preview */
+.agent-preview-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.agent-cover{height:90px;background:linear-gradient(135deg,#C5DEB8,#C8D9EA);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.agent-avatar{width:60px;height:60px;border-radius:50%;background:var(--teal);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;position:absolute;bottom:-24px;left:16px;}
+.agent-info-body{padding:32px 14px 14px;}
+.agent-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.agent-sub{font-size:11px;color:var(--muted);}
+.agent-stats{display:flex;gap:12px;margin-top:10px;}
+.astat{text-align:center;}
+.astat-val{font-size:14px;font-weight:600;color:var(--teal);}
+.astat-label{font-size:9px;color:var(--muted);}
+
+/* Bookings preview */
+.booking-preview-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;opacity:.65;}
+.bpc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.bpc-name{font-size:12px;font-weight:500;color:var(--text);}
+.bpc-status{font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.bpc-status.confirmed{background:var(--green-bg);color:var(--green);}
+.bpc-status.pending{background:var(--amber-mid);color:#C47E2A;}
+.bpc-detail{font-size:10px;color:var(--muted);}
+.coming-soon-overlay{background:rgba(255,255,255,0.85);border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;}
+.cs-icon{font-size:24px;margin-bottom:6px;}
+.cs-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.cs-sub{font-size:10px;color:var(--muted);}
+
+/* Bottom nav */
+.bot-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:10px 16px 16px;z-index:10;}
+.bn-ghost{background:transparent;border:1.5px solid var(--border);border-radius:10px;padding:10px 20px;font-size:12px;font-weight:500;color:#5A5050;cursor:pointer;}
+.bn-fill{background:var(--teal);border:none;border-radius:10px;padding:10px 24px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;}
+
+/* Screen label */
+.screen-label-outer{text-align:center;margin-top:10px;}
+.screen-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.screen-label-title{font-size:12px;font-weight:500;color:var(--navy);margin-top:2px;}
+
+/* Footer step index */
+.progress-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;}
+.pf-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:#fff;}
+.pf-num{width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+
+/* Misc utils */
+.add-btn-dashed{width:100%;border:1.5px dashed var(--border);border-radius:12px;padding:10px;background:transparent;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;}
+.tab-row{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 0;margin-bottom:2px;}
+.tab-row::-webkit-scrollbar{display:none;}
+.tab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+</style>
+</head>
+<body>
+
+<h1 class="app-title">StayDirect – Travel Agent Listing Flow</h1>
+<p class="app-sub">Business Account · Agent Onboarding v2 · 10 Screens · iOS &amp; Android</p>
+<div class="hint-bar"><span>✈️</span> Scroll right to see all 10 screens · All elements are interactive · Open in browser for best experience</div>
+
+<div class="scroll-outer">
+<div class="screens-row">
+
+<!-- ══════════════════════════════════════
+     SCREEN 1 — AGENT TYPE & IDENTITY
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 1 of 10</div>
+    <div class="s-title">What kind of travel professional are you?</div>
+    <div class="s-sub">This shapes your profile, badge &amp; verification requirements</div>
+  </div>
+
+  <!-- Unique Agent ID assigned on registration -->
+  <div class="agent-id-banner">
+    <div>
+      <div class="aid-label">Your Unique Agent ID</div>
+      <div class="aid-code">AGT-IN-20489-RK</div>
+    </div>
+    <div class="aid-copy" onclick="this.textContent='Copied ✓'">Copy ID</div>
+  </div>
+
+  <div class="screen-body">
+    <div class="s-body">
+      <div class="info-alert">
+        <div class="ia-icon">🪪</div>
+        <div class="ia-text">Your Agent ID <strong>AGT-IN-20489-RK</strong> is permanent and unique to you. Even if another agent has the same name, your ID differentiates you. Share it with customers for direct lookups.</div>
+      </div>
+
+      <div class="type-card sel" onclick="selType(this)">
+        <div class="type-icon">🧑‍💼</div>
+        <div class="type-info"><div class="type-name">Individual Consultant</div><div class="type-desc">Solo advisor — freelance or self-employed</div></div>
+        <div class="radio"><div class="radio-dot"></div></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🏢</div>
+        <div class="type-info"><div class="type-name">Registered Travel Agency</div><div class="type-desc">IATA / TAAI / TAFI registered office</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🗺️</div>
+        <div class="type-info"><div class="type-name">Tour Operator</div><div class="type-desc">Group tours, packages, custom itineraries</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🌐</div>
+        <div class="type-info"><div class="type-name">Online Travel Company</div><div class="type-desc">Digital-first, app or website-based</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="type-card" onclick="selType(this)">
+        <div class="type-icon">🤝</div>
+        <div class="type-info"><div class="type-name">DMC / Destination Partner</div><div class="type-desc">Destination management company</div></div>
+        <div class="radio"></div>
+      </div>
+
+      <div class="sec-div">Years of experience <span class="req">*</span></div>
+      <div class="chip-wrap">
+        <div class="chip" onclick="toggleChip(this)">Under 1 year</div>
+        <div class="chip" onclick="toggleChip(this)">1 – 3 years</div>
+        <div class="chip on" onclick="toggleChip(this)">3 – 5 years</div>
+        <div class="chip" onclick="toggleChip(this)">5 – 10 years</div>
+        <div class="chip" onclick="toggleChip(this)">10+ years</div>
+      </div>
+
+      <div class="sec-div">Industry accreditations <span class="opt">(optional · adds trust badges)</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">IATA</div>
+        <div class="chip on" onclick="toggleChip(this)">TAAI</div>
+        <div class="chip" onclick="toggleChip(this)">TAFI</div>
+        <div class="chip" onclick="toggleChip(this)">ASTA</div>
+        <div class="chip" onclick="toggleChip(this)">PATA</div>
+        <div class="chip" onclick="toggleChip(this)">ADTOI</div>
+        <div class="chip" onclick="toggleChip(this)">Ministry of Tourism</div>
+        <div class="chip" onclick="toggleChip(this)">IATO</div>
+        <div class="chip" onclick="toggleChip(this)">HAI</div>
+        <div class="chip" onclick="toggleChip(this)">SKAL</div>
+      </div>
+      <div class="f-group" style="margin-top:10px;">
+        <div class="f-label">Accreditation / Membership number <span class="opt">(optional)</span></div>
+        <div class="f-input ph">e.g. IATA 12-34567</div>
+      </div>
+    </div>
+    <div class="bot-nav">
+      <button class="bn-fill" style="width:100%;">Continue</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 1</div><div class="screen-label-title">Agent Type &amp; Unique ID</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2 — PROFILE & CONTACT
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 2 of 10</div>
+    <div class="s-title">Profile &amp; contact details</div>
+    <div class="s-sub">Shown publicly on your listing page</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Profile photo -->
+      <div class="sec-div">Profile photo / company logo</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#C5DEB8,#C8D9EA);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid var(--border);flex-shrink:0;">🧑‍💼</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;">Professional photo or logo</div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Square · min 400×400px · shown to customers</div>
+          <button style="background:var(--teal);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:500;cursor:pointer;">Upload Photo</button>
+        </div>
+      </div>
+
+      <!-- Full name AND agency name separately -->
+      <div class="sec-div">Name details</div>
+      <div class="info-alert" style="margin-bottom:10px;">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Your <strong>full name</strong> is used for identity verification. Your <strong>agency / business name</strong> is what customers see on your listing. These can be different.</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Your full legal name <span class="req">*</span></div>
+        <div class="f-input">Rohan Suresh Kapoor</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Agency / business name <span class="req">*</span></div>
+        <div class="f-input">RK Travels &amp; Tours</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Display name on listing <span class="req">*</span></div>
+        <div style="display:flex;gap:8px;">
+          <div class="chip on" onclick="toggleChip(this)" style="border-radius:8px;">Use agency name</div>
+          <div class="chip" onclick="toggleChip(this)" style="border-radius:8px;">Use full name</div>
+          <div class="chip" onclick="toggleChip(this)" style="border-radius:8px;">Custom</div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Tagline <span class="req">*</span></div>
+        <div class="f-input ph">"Crafting unforgettable journeys since 2015"</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">About / bio <span class="req">*</span> <span class="opt">min 80 words</span></div>
+        <div class="f-input multi">Tell customers what makes you unique — specialisations, story, approach…</div>
+      </div>
+
+      <!-- Contact -->
+      <div class="sec-div">Contact details</div>
+      <div class="f-row">
+        <div class="f-group" style="flex:0 0 78px;">
+          <div class="f-label">Code</div>
+          <div class="f-input">🇮🇳 +91</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Mobile number <span class="req">*</span></div>
+          <div class="f-input">98765 43210 <span class="vbadge">✓ OTP</span></div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">WhatsApp <span class="opt">(if different)</span></div>
+        <div class="f-input ph">Same as mobile or enter different number…</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Business email <span class="req">*</span></div>
+        <div class="f-input">rohan@rktravels.in <span class="vbadge">✓ Verified</span></div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">24-hr emergency number <span class="req">*</span></div>
+        <div class="f-input ph">For active travellers mid-trip…</div>
+      </div>
+
+      <!-- Office address -->
+      <div class="sec-div">Office address</div>
+      <div class="f-group">
+        <div class="f-label">Street address <span class="req">*</span></div>
+        <div class="f-input">12 Connaught Place, New Delhi – 110001</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">City <span class="req">*</span></div>
+          <div class="f-input">New Delhi</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Country <span class="req">*</span></div>
+          <div class="f-input">India <span class="f-chevron">›</span></div>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Home-based / no physical office</div><div class="ts">Office address will not be shown publicly</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+      <!-- Online presence -->
+      <div class="sec-div">Online presence <span class="opt">(optional)</span></div>
+      <div class="f-group"><div class="f-label">Website</div><div class="f-input ph">https://www.rktravels.in</div></div>
+      <div class="f-group"><div class="f-label">Instagram</div><div class="f-input"><span style="color:var(--muted);">@</span>rktravels_india</div></div>
+      <div class="f-group"><div class="f-label">Facebook</div><div class="f-input ph">Facebook page URL…</div></div>
+      <div class="f-group"><div class="f-label">YouTube</div><div class="f-input ph">Channel URL for travel videos…</div></div>
+      <div class="f-group"><div class="f-label">LinkedIn</div><div class="f-input ph">Professional profile link…</div></div>
+
+      <!-- Support hours -->
+      <div class="sec-div">Customer support availability</div>
+      <div class="f-row">
+        <div class="f-group"><div class="f-label">Open from</div><div class="f-input">9:00 AM <span class="f-chevron">›</span></div></div>
+        <div class="f-group"><div class="f-label">Close at</div><div class="f-input">8:00 PM <span class="f-chevron">›</span></div></div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Timezone <span class="req">*</span></div>
+        <div class="f-input">IST (UTC +5:30) <span class="f-chevron">›</span></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Weekend availability</div><div class="ts">Sat &amp; Sun support</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">24×7 emergency line active</div><div class="ts">Visible to booked travellers only</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 2</div><div class="screen-label-title">Profile &amp; Contact</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3 — SERVICES & REGIONS
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 3 of 10</div>
+    <div class="s-title">Services, regions &amp; languages</div>
+    <div class="s-sub">Customers search by destination &amp; service — be specific</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="sec-div">Services offered <span class="req">*</span> <span class="opt">Select all that apply</span></div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">✈️ Flights</div>
+        <div class="chip on" onclick="toggleChip(this)">🏨 Hotels</div>
+        <div class="chip on" onclick="toggleChip(this)">🗺️ Tour Packages</div>
+        <div class="chip" onclick="toggleChip(this)">🪪 Visa Assistance</div>
+        <div class="chip on" onclick="toggleChip(this)">🚗 Transfers &amp; Cabs</div>
+        <div class="chip" onclick="toggleChip(this)">🛡️ Travel Insurance</div>
+        <div class="chip" onclick="toggleChip(this)">🚢 Cruises</div>
+        <div class="chip" onclick="toggleChip(this)">🏔️ Adventure Tours</div>
+        <div class="chip on" onclick="toggleChip(this)">💑 Honeymoon</div>
+        <div class="chip" onclick="toggleChip(this)">👨‍👩‍👧 Family Holidays</div>
+        <div class="chip" onclick="toggleChip(this)">💼 Corporate Travel</div>
+        <div class="chip" onclick="toggleChip(this)">🎒 Backpacker Tours</div>
+        <div class="chip" onclick="toggleChip(this)">🧓 Senior Travel</div>
+        <div class="chip" onclick="toggleChip(this)">🌙 Pilgrimage / Umrah</div>
+        <div class="chip" onclick="toggleChip(this)">🎓 Student Groups</div>
+        <div class="chip" onclick="toggleChip(this)">🏗️ MICE Events</div>
+      </div>
+
+      <div class="sec-div" style="margin-top:14px;">Operating regions <span class="req">*</span> — tap to expand &amp; select sub-regions</div>
+      <div class="info-alert" style="margin-bottom:10px;">
+        <div class="ia-icon">🌍</div>
+        <div class="ia-text">Select the specific regions and states within each country where you operate. Customers filter by local region — the more specific, the better your match rate.</div>
+      </div>
+
+      <!-- India accordion -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🇮🇳</span><span class="region-name">India</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span class="region-count">6 regions selected</span><span style="color:var(--muted);font-size:12px;" class="rchev">▲</span></div>
+        </div>
+        <div class="region-body" id="rb-india">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;">North India</div>
+          <div class="chip-wrap" style="margin-bottom:8px;">
+            <div class="chip on" onclick="toggleChip(this)">Delhi NCR</div>
+            <div class="chip on" onclick="toggleChip(this)">Rajasthan</div>
+            <div class="chip on" onclick="toggleChip(this)">Himachal Pradesh</div>
+            <div class="chip on" onclick="toggleChip(this)">Uttarakhand</div>
+            <div class="chip" onclick="toggleChip(this)">Jammu &amp; Kashmir</div>
+            <div class="chip" onclick="toggleChip(this)">Ladakh</div>
+            <div class="chip" onclick="toggleChip(this)">Punjab</div>
+            <div class="chip" onclick="toggleChip(this)">Uttar Pradesh</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;">South India</div>
+          <div class="chip-wrap" style="margin-bottom:8px;">
+            <div class="chip on" onclick="toggleChip(this)">Kerala</div>
+            <div class="chip" onclick="toggleChip(this)">Tamil Nadu</div>
+            <div class="chip" onclick="toggleChip(this)">Karnataka</div>
+            <div class="chip" onclick="toggleChip(this)">Andhra Pradesh</div>
+            <div class="chip" onclick="toggleChip(this)">Telangana</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;">West India</div>
+          <div class="chip-wrap" style="margin-bottom:8px;">
+            <div class="chip on" onclick="toggleChip(this)">Goa</div>
+            <div class="chip" onclick="toggleChip(this)">Maharashtra</div>
+            <div class="chip" onclick="toggleChip(this)">Gujarat</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;">East &amp; North-East India</div>
+          <div class="chip-wrap">
+            <div class="chip" onclick="toggleChip(this)">West Bengal</div>
+            <div class="chip" onclick="toggleChip(this)">Sikkim</div>
+            <div class="chip" onclick="toggleChip(this)">Meghalaya</div>
+            <div class="chip" onclick="toggleChip(this)">Arunachal Pradesh</div>
+            <div class="chip" onclick="toggleChip(this)">Assam</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- South East Asia -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🌏</span><span class="region-name">South East Asia</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span class="region-count">3 selected</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Middle East -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🇦🇪</span><span class="region-name">Middle East</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;color:#B8AFA6;">Tap to expand</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Europe -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🇪🇺</span><span class="region-name">Europe</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;color:#B8AFA6;">Tap to expand</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Americas -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🌎</span><span class="region-name">Americas</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;color:#B8AFA6;">Tap to expand</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Africa -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🌍</span><span class="region-name">Africa</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;color:#B8AFA6;">Tap to expand</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Australia / Pacific -->
+      <div class="region-group">
+        <div class="region-header" onclick="toggleRegion(this)">
+          <div style="display:flex;align-items:center;"><span class="region-flag">🇦🇺</span><span class="region-name">Australia &amp; Pacific</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;color:#B8AFA6;">Tap to expand</span><span style="color:var(--muted);font-size:12px;" class="rchev">▼</span></div>
+        </div>
+      </div>
+
+      <!-- Languages — full scrollable list, not chips in visible set -->
+      <div class="sec-div" style="margin-top:14px;">Languages spoken <span class="req">*</span></div>
+      <div class="info-alert" style="margin-bottom:10px;">
+        <div class="ia-icon">🗣️</div>
+        <div class="ia-text">Customers can filter agents by language. Select every language you or your team communicate in fluently.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+        <div class="f-input" style="font-size:11px;cursor:pointer;">🔍 Search language…</div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <div class="chip on" style="font-size:9px;padding:4px 9px;">A–Z</div>
+          <div class="chip" style="font-size:9px;padding:4px 9px;">By region</div>
+        </div>
+      </div>
+      <div class="chip-wrap">
+        <div class="chip on" onclick="toggleChip(this)">🇮🇳 Hindi</div>
+        <div class="chip on" onclick="toggleChip(this)">🇬🇧 English</div>
+        <div class="chip on" onclick="toggleChip(this)">🇮🇳 Tamil</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Telugu</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Marathi</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Bengali</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Kannada</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Malayalam</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇳 Gujarati</div>
+        <div class="chip" onclick="toggleChip(this)">🇸🇦 Arabic</div>
+        <div class="chip" onclick="toggleChip(this)">🇫🇷 French</div>
+        <div class="chip" onclick="toggleChip(this)">🇩🇪 German</div>
+        <div class="chip" onclick="toggleChip(this)">🇪🇸 Spanish</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇩 Bahasa Indonesia</div>
+        <div class="chip" onclick="toggleChip(this)">🇯🇵 Japanese</div>
+        <div class="chip" onclick="toggleChip(this)">🇨🇳 Mandarin</div>
+        <div class="chip" onclick="toggleChip(this)">🇷🇺 Russian</div>
+        <div class="chip" onclick="toggleChip(this)">🇮🇹 Italian</div>
+        <div class="chip" onclick="toggleChip(this)">🇧🇷 Portuguese</div>
+        <div class="chip" onclick="toggleChip(this)">🇰🇷 Korean</div>
+        <div class="chip" onclick="toggleChip(this)">🇹🇷 Turkish</div>
+        <div class="chip" onclick="toggleChip(this)">🇵🇱 Polish</div>
+      </div>
+      <div class="f-input ph" style="font-size:11px;margin-top:8px;cursor:pointer;">+ Add another language not listed…</div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 3</div><div class="screen-label-title">Services, Regions &amp; Languages</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4 — PACKAGE CREATION (Tier select)
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+      <div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 4 of 10</div>
+    <div class="s-title">Create your packages</div>
+    <div class="s-sub">Add 1 or more packages. Same destination, different tiers = separate packages.</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="info-alert">
+        <div class="ia-icon">📦</div>
+        <div class="ia-text">You can list the <strong>same destination</strong> as multiple packages — Budget, Luxury, Family, Honeymoon, Group — each with its own pricing, hotels, amenities and inclusions. Add as many as you need.</div>
+      </div>
+
+      <!-- Existing packages listed -->
+      <div class="sec-div">Your packages (1 added)</div>
+      <div class="pkg-tier-card honeymoon">
+        <div class="pkg-tier-top">
+          <div class="pkg-tier-name">🌺 Enchanting Bali – Honeymoon</div>
+          <span class="tier-pill honeymoon">Honeymoon</span>
+        </div>
+        <div class="pkg-mini-grid">
+          <div class="pmg-cell"><div class="pmg-l">Destination</div><div class="pmg-v">Bali, Indonesia</div></div>
+          <div class="pmg-cell"><div class="pmg-l">Duration</div><div class="pmg-v">6N / 7D</div></div>
+          <div class="pmg-cell"><div class="pmg-l">From price</div><div class="pmg-v teal">₹42,500/pp</div></div>
+          <div class="pmg-cell"><div class="pmg-l">Status</div><div class="pmg-v" style="color:var(--amber);">Draft</div></div>
+        </div>
+        <div class="pkg-action-row">
+          <div class="pkg-action-btn">✏️ Edit</div>
+          <div class="pkg-action-btn">📋 Clone</div>
+          <div class="pkg-action-btn primary">+ Add Tier</div>
+        </div>
+      </div>
+
+      <!-- Add new package — choose tier first -->
+      <div class="sec-div">Add a new package — choose tier</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div class="type-card" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid #3498DB;">
+          <div style="font-size:20px;margin-bottom:6px;">🎒</div>
+          <div class="type-name" style="font-size:12px;">Budget</div>
+          <div class="type-desc">Economy hotels, shared transfers, no-frills</div>
+        </div>
+        <div class="type-card sel" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid var(--teal);">
+          <div style="font-size:20px;margin-bottom:6px;">⭐</div>
+          <div class="type-name" style="font-size:12px;">Standard</div>
+          <div class="type-desc">3–4★ hotels, private transfers, most inclusions</div>
+        </div>
+        <div class="type-card" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid var(--amber);">
+          <div style="font-size:20px;margin-bottom:6px;">💎</div>
+          <div class="type-name" style="font-size:12px;">Luxury</div>
+          <div class="type-desc">5★ resort, butler service, private guide</div>
+        </div>
+        <div class="type-card" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid var(--green);">
+          <div style="font-size:20px;margin-bottom:6px;">👨‍👩‍👧</div>
+          <div class="type-name" style="font-size:12px;">Family</div>
+          <div class="type-desc">Family rooms, kids' activities, child rates</div>
+        </div>
+        <div class="type-card" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid #E91E8C;">
+          <div style="font-size:20px;margin-bottom:6px;">💑</div>
+          <div class="type-name" style="font-size:12px;">Honeymoon</div>
+          <div class="type-desc">Romantic dinners, couple spa, sea-view villa</div>
+        </div>
+        <div class="type-card" onclick="selType(this)" style="flex-direction:column;align-items:flex-start;padding:12px;margin-bottom:0;border-top:3px solid #9B59B6;">
+          <div style="font-size:20px;margin-bottom:6px;">👥</div>
+          <div class="type-name" style="font-size:12px;">Group Tour</div>
+          <div class="type-desc">Fixed departures, group discounts, coach travel</div>
+        </div>
+      </div>
+      <button class="bn-fill" style="width:100%;margin-bottom:10px;" onclick="">Continue with Standard Tier →</button>
+
+      <div class="info-alert">
+        <div class="ia-icon">💡</div>
+        <div class="ia-text">Already added a package for Bali? Use <strong>"Clone"</strong> to copy it and just change the tier — hotel, price and amenities. Saves time for the same destination.</div>
+      </div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Add Package Details →</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 4</div><div class="screen-label-title">Package Tiers &amp; Manager</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 5 — PACKAGE DETAILS + ITINERARY + AI
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 5 of 10</div>
+    <div class="s-title">Package details &amp; itinerary</div>
+    <div class="s-sub">Bali – Standard · 6N/7D</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Package basics -->
+      <div class="f-group">
+        <div class="f-label">Package title <span class="req">*</span></div>
+        <div class="f-input">Bali Bliss – 6N/7D Standard Package</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">Destination <span class="req">*</span></div>
+          <div class="f-input">Bali, Indonesia <span class="f-chevron">›</span></div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Duration <span class="req">*</span></div>
+          <div class="f-input">6N / 7D <span class="f-chevron">›</span></div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Package description <span class="req">*</span></div>
+        <div class="f-input multi">Describe this specific tier — what makes the Standard version different from Budget/Luxury…</div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <div class="f-label">Departure city <span class="req">*</span></div>
+          <div class="f-input">Delhi (DEL) <span class="f-chevron">›</span></div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Min pax</div>
+          <div class="f-input">2 <span class="f-chevron">›</span></div>
+        </div>
+      </div>
+
+      <!-- AI Itinerary builder -->
+      <div class="sec-div">Day-wise itinerary <span class="req">*</span></div>
+      <div class="ai-alert">
+        <div class="ai-alert-top">
+          <span class="ai-badge">✨ AI ASSIST</span>
+          <span class="ai-title">Premium Feature</span>
+        </div>
+        <div class="ai-desc">On your Premium plan, AI can auto-generate a day-wise itinerary based on destination, duration, and tier. Review and edit before publishing — takes 10 seconds instead of 30 minutes.</div>
+        <button class="ai-btn" onclick="this.textContent='✨ Generating itinerary…'">Generate Itinerary with AI for Bali 6N/7D Standard</button>
+      </div>
+
+      <div class="itin-day">
+        <div class="itin-day-head">
+          <span class="day-pill">📅 Day 1</span>
+          <span class="day-edit" onclick="this.textContent = this.textContent==='Edit ✏️'?'Done ✓':'Edit ✏️'">Edit ✏️</span>
+        </div>
+        <div class="day-title-text">Arrival in Bali + Check-in</div>
+        <div class="day-acts-text">✈️ Arrive Ngurah Rai Airport · 🚗 Private transfer to hotel · 🏨 Check-in &amp; freshen up · 🌅 Sunset at Tanah Lot · 🍽️ Welcome dinner at Jimbaran seafood</div>
+        <div class="add-activity-row">
+          <div class="act-chip added">✈️ Flights</div>
+          <div class="act-chip added">🚗 Transfer</div>
+          <div class="act-chip" onclick="toggleChip(this)">🍽️ Dinner</div>
+          <div class="act-chip" onclick="toggleChip(this)">+ Activity</div>
+        </div>
+      </div>
+      <div class="itin-day">
+        <div class="itin-day-head">
+          <span class="day-pill">📅 Day 2</span>
+          <span class="day-edit">Edit ✏️</span>
+        </div>
+        <div class="day-title-text">Ubud Temples &amp; Rice Terraces</div>
+        <div class="day-acts-text">🛕 Tirta Empul Temple · 🌾 Tegallalang Rice Terraces · 🎭 Kecak Fire Dance · 🛍️ Ubud Art Market</div>
+      </div>
+      <div class="itin-day">
+        <div class="itin-day-head">
+          <span class="day-pill">📅 Day 3 – 5</span>
+          <span class="day-edit">Edit ✏️</span>
+        </div>
+        <div class="day-title-text">Seminyak Beach + Leisure</div>
+        <div class="day-acts-text">🏖️ Beach time · 🤿 Snorkelling at Blue Lagoon · 💆 Spa afternoon · 🛍️ Seminyak shopping</div>
+      </div>
+      <button class="add-btn-dashed">+ Add day / edit full itinerary</button>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 5</div><div class="screen-label-title">Package Details &amp; AI Itinerary</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 6 — INCLUSIONS, EXCLUSIONS & PHOTOS
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 6 of 10</div>
+    <div class="s-title">What's included &amp; package photos</div>
+    <div class="s-sub">Bali – Standard · Be specific so customers know exactly what they get</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="sec-div">Quick-add inclusions <span class="req">*</span> <span class="opt">tap to toggle, or type custom below</span></div>
+      <div class="chip-wrap" style="margin-bottom:10px;">
+        <div class="chip on" onclick="toggleChip(this)">✈️ Return Flights</div>
+        <div class="chip on" onclick="toggleChip(this)">🏨 Hotel (4★)</div>
+        <div class="chip on" onclick="toggleChip(this)">🚗 Pvt Transfers</div>
+        <div class="chip on" onclick="toggleChip(this)">🍳 Daily Breakfast</div>
+        <div class="chip" onclick="toggleChip(this)">🍽️ Lunch &amp; Dinner</div>
+        <div class="chip on" onclick="toggleChip(this)">🎟️ Entry Tickets</div>
+        <div class="chip" onclick="toggleChip(this)">🗺️ English Guide</div>
+        <div class="chip" onclick="toggleChip(this)">💆 Couple Spa</div>
+        <div class="chip" onclick="toggleChip(this)">🛡️ Insurance</div>
+        <div class="chip" onclick="toggleChip(this)">🍾 Welcome drink</div>
+        <div class="chip" onclick="toggleChip(this)">🧳 Porterage</div>
+        <div class="chip" onclick="toggleChip(this)">🚤 Boat trips</div>
+      </div>
+
+      <!-- Interactive Inc/Exc builder -->
+      <div class="sec-div">Inclusions &amp; exclusions builder</div>
+      <div class="inc-exc-container">
+        <div class="inc-box">
+          <div class="ie-title green">✅ Included</div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">✈️ Return flights</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🏨 Hotel 4★</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🚗 Transfers</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🍳 Breakfast</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🎟️ Entry tickets</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-add-row">
+            <input class="ie-add-input" placeholder="Add item…" id="inc-input">
+            <span class="ie-add-btn" onclick="addIncItem()">+</span>
+          </div>
+        </div>
+        <div class="exc-box">
+          <div class="ie-title red">❌ Excluded</div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🪪 Visa fee</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🛡️ Insurance</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">💸 Personal exp</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-item-row">
+            <span class="ie-item-text">🍽️ Lunch/Dinner</span>
+            <span class="ie-remove" onclick="this.parentElement.remove()">×</span>
+          </div>
+          <div class="ie-add-row">
+            <input class="ie-add-input" placeholder="Add item…" id="exc-input">
+            <span class="ie-add-btn" onclick="addExcItem()">+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accommodation details -->
+      <div class="sec-div">Accommodation for this package</div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text);">🏨 Alaya Resort Ubud</div>
+          <span style="color:#F4B942;font-size:12px;">★★★★</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="pmg-cell"><div class="pmg-l">Room type</div><div class="pmg-v" style="font-size:11px;">Superior Garden</div></div>
+          <div class="pmg-cell"><div class="pmg-l">Meal plan</div><div class="pmg-v" style="font-size:11px;">Breakfast incl.</div></div>
+        </div>
+      </div>
+      <button class="add-btn-dashed">+ Add accommodation / night</button>
+
+      <!-- Photos for THIS package -->
+      <div class="sec-div">Photos for this package <span class="req">*</span> <span class="opt">min 3</span></div>
+      <div class="warn-alert"><strong>Note:</strong> Photos added here are specific to this Bali Standard package. Each package has its own photo gallery. Tap any photo to set as cover for this package.</div>
+      <div class="upload-zone">
+        <div style="font-size:26px;margin-bottom:6px;">📸</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text);">Add photos for Bali Standard</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Destination, hotel, activities · JPG/PNG · max 10MB</div>
+        <button class="uz-btn">Choose Photos</button>
+      </div>
+      <div class="img-grid-3">
+        <div class="img-thumb id2">🏝️<div class="img-cover-badge">COVER</div></div>
+        <div class="img-thumb id1">🏨<div class="img-ext-badge">Hotel</div></div>
+        <div class="img-thumb id3">🛕<div class="img-ext-badge">Sights</div></div>
+        <div class="img-add"><div style="font-size:18px;">+</div><div>Add</div></div>
+      </div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 6</div><div class="screen-label-title">Inclusions, Exclusions &amp; Photos</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 7 — PRICING & AVAILABILITY
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 7 of 10</div>
+    <div class="s-title">Pricing &amp; departure dates</div>
+    <div class="s-sub">Bali – Standard · Set rates and travel date batches</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Pricing -->
+      <div class="price-block">
+        <div class="price-title">Package rates (per person) <span class="price-edit">Edit ✏️</span></div>
+        <div class="price-grid">
+          <div class="pc"><div class="pcl">Adult rate</div><div class="pcv teal">₹38,500</div></div>
+          <div class="pc"><div class="pcl">Child (5–12 yrs)</div><div class="pcv">₹24,000</div></div>
+          <div class="pc"><div class="pcl">Single occupancy</div><div class="pcv">₹48,000</div></div>
+          <div class="pc"><div class="pcl">Infant (under 5)</div><div class="pcv">₹0</div></div>
+        </div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">GST applicable?</div>
+        <div class="chip-wrap">
+          <div class="chip on" onclick="toggleChip(this)">Included in price</div>
+          <div class="chip" onclick="toggleChip(this)">Added at checkout</div>
+          <div class="chip" onclick="toggleChip(this)">Not applicable</div>
+        </div>
+      </div>
+      <div class="f-group" style="margin-top:8px;">
+        <div class="f-label">Early bird discount <span class="opt">(optional)</span></div>
+        <div class="f-row">
+          <div class="f-input" style="flex:1;">10% off if booked 30+ days early</div>
+          <div class="f-input ph" style="flex:0 0 80px;cursor:pointer;">Set ✏️</div>
+        </div>
+      </div>
+
+      <!-- Payment note — not set by agent -->
+      <div class="info-alert">
+        <div class="ia-icon">💳</div>
+        <div class="ia-text"><strong>Payment method is customer's choice</strong> — customers decide whether to pay advance via the platform or arrange directly with you. You set the advance percentage required to confirm a booking.</div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Advance % required to confirm booking <span class="req">*</span></div>
+        <div class="chip-wrap">
+          <div class="chip" onclick="toggleChip(this)">25%</div>
+          <div class="chip on" onclick="toggleChip(this)">50%</div>
+          <div class="chip" onclick="toggleChip(this)">100%</div>
+          <div class="chip" onclick="toggleChip(this)">Custom %</div>
+        </div>
+      </div>
+
+      <!-- Departure dates -->
+      <div class="sec-div">Departure dates &amp; seat inventory</div>
+      <div class="slot-card">
+        <div>
+          <div class="slot-date">Dec 20 – Dec 27, 2025</div>
+          <div class="slot-seats">14 / 20 seats · 6 remaining</div>
+        </div>
+        <span class="slot-pill filling">Filling Fast</span>
+      </div>
+      <div class="slot-card">
+        <div>
+          <div class="slot-date">Jan 10 – Jan 17, 2026</div>
+          <div class="slot-seats">4 / 20 seats · 16 remaining</div>
+        </div>
+        <span class="slot-pill open">Open</span>
+      </div>
+      <div class="slot-card">
+        <div>
+          <div class="slot-date">Feb 14 – Feb 21, 2026</div>
+          <div class="slot-seats">Valentine special · 20 seats max</div>
+        </div>
+        <span class="slot-pill open">Open</span>
+      </div>
+      <button class="add-btn-dashed">+ Add departure date batch</button>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Auto-close when full</div><div class="ts">Stop bookings at seat limit automatically</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Waitlist when full</div><div class="ts">Customers can join waitlist</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Accept custom date requests</div><div class="ts">Customers can request flexible departure</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 7</div><div class="screen-label-title">Pricing &amp; Availability</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 8 — POLICIES & TRUST
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 8 of 10</div>
+    <div class="s-title">Policies &amp; trust settings</div>
+    <div class="s-sub">Cancellation rules and customer safety</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <div class="sec-div">Cancellation policy <span class="req">*</span></div>
+      <div class="info-alert"><div class="ia-icon">📋</div><div class="ia-text">This policy is shown to customers before they confirm a booking. Clear, fair policies increase conversion.</div></div>
+      <div class="opt-card sel" onclick="selOpt(this)">
+        <div class="opt-dot"><div class="radio-dot" style="background:var(--teal);width:7px;height:7px;border-radius:50%;"></div></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <div class="opt-name">Flexible</div>
+            <span style="background:var(--green-bg);color:var(--green);font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Most bookings</span>
+          </div>
+          <div class="opt-desc">Full refund 7+ days before departure · 50% refund 2–6 days · No refund within 48 hrs</div>
+        </div>
+      </div>
+      <div class="opt-card" onclick="selOpt(this)">
+        <div class="opt-dot"></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <div class="opt-name">Moderate</div>
+            <span style="background:var(--amber-mid);color:#C47E2A;font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;">Balanced</span>
+          </div>
+          <div class="opt-desc">Full refund 15+ days · 50% refund 8–14 days · No refund within 7 days</div>
+        </div>
+      </div>
+      <div class="opt-card" onclick="selOpt(this)">
+        <div class="opt-dot"></div>
+        <div>
+          <div class="opt-name">Strict / Non-refundable</div>
+          <div class="opt-desc">Zero refund. Date changes allowed once with 30 days' notice.</div>
+        </div>
+      </div>
+      <div class="opt-card" onclick="selOpt(this)">
+        <div class="opt-dot"></div>
+        <div>
+          <div class="opt-name">Custom policy</div>
+          <div class="opt-desc">Define your own refund %, windows and conditions.</div>
+        </div>
+      </div>
+
+      <div class="sec-div">Rescheduling</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Allow date changes</div><div class="ts">Customer can move to another departure batch</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Min days before departure to reschedule</div>
+        <div class="f-input">7 days <span class="f-chevron">›</span></div>
+      </div>
+      <div class="f-group">
+        <div class="f-label">Reschedule fee <span class="opt">(₹0 = free)</span></div>
+        <div class="f-input ph">₹0</div>
+      </div>
+
+      <div class="sec-div">Safety &amp; trust</div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">24×7 emergency line active</div><div class="ts">Visible to booked travellers only</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Travel insurance offered</div><div class="ts">Show insurance upsell at checkout</div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Verified ID badge shown</div><div class="ts">Display your verification status publicly</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+
+      <div class="sec-div">Guest-facing policy preview</div>
+      <div style="background:var(--amber-light);border-radius:12px;padding:12px;border:1px solid var(--border);">
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px;">Customers will see:</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.8;">✅ Cancel 7+ days before — Full refund<br>⚠️ Cancel 2–6 days before — 50% refund<br>❌ Cancel within 48 hrs — No refund<br>📅 Reschedule — Free, up to 7 days before</div>
+      </div>
+
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 8</div><div class="screen-label-title">Policies &amp; Trust</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 9 — VERIFICATION DOCUMENTS
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div><div class="pb-step"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 9 of 10</div>
+    <div class="s-title">Identity &amp; verification</div>
+    <div class="s-sub">Unlocks Verified Agent badge and higher search ranking</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+      <div class="info-alert"><div class="ia-icon">🔒</div><div class="ia-text">All documents are encrypted and reviewed only by our trust &amp; safety team. Verified agents rank higher in search and display a trust badge.</div></div>
+
+      <div class="sec-div">Identity verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">🪪</div>
+        <div class="doc-info"><div class="doc-name">Government Photo ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Aadhaar / Passport / Driving Licence</div></div>
+        <div class="dst-uploaded">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🤳</div>
+        <div class="doc-info"><div class="doc-name">Selfie with ID <span style="color:var(--red);">*</span></div><div class="doc-sub">Live selfie holding your ID — fraud prevention</div></div>
+        <div class="dst-uploaded">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🏠</div>
+        <div class="doc-info"><div class="doc-name">Address Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">Utility bill / rent agreement / bank statement</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <div class="sec-div">Financial verification <span style="color:var(--red);font-size:9px;font-weight:600;">MANDATORY</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">💳</div>
+        <div class="doc-info"><div class="doc-name">PAN Card <span style="color:var(--red);">*</span></div><div class="doc-sub">Financial verification &amp; tax compliance</div></div>
+        <div class="dst-uploaded">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🏦</div>
+        <div class="doc-info"><div class="doc-name">Cancelled Cheque / Bank Proof <span style="color:var(--red);">*</span></div><div class="doc-sub">Payout verification</div></div>
+        <div class="dst-warn">⚠️ Pending</div>
+      </div>
+
+      <div class="sec-div">Business verification <span style="color:var(--muted);font-size:9px;">for agencies &amp; companies</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info"><div class="doc-name">GST Certificate</div><div class="doc-sub">If GST registered (mandatory for companies)</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🏢</div>
+        <div class="doc-info"><div class="doc-name">Business Registration Certificate</div><div class="doc-sub">Required if registered as a company</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <div class="sec-div">Travel credentials <span style="color:var(--muted);font-size:9px;">optional — boosts credibility</span></div>
+      <div class="doc-row">
+        <div class="doc-icon">✈️</div>
+        <div class="doc-info"><div class="doc-name">Travel License / Accreditation</div><div class="doc-sub">IATA certificate, TAAI card, Ministry of Tourism</div></div>
+        <div class="dst-uploaded">✓ Done</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-icon">🏆</div>
+        <div class="doc-info"><div class="doc-name">Awards / Recognition</div><div class="doc-sub">Industry awards shown on your profile</div></div>
+        <div class="dst-req">Upload</div>
+      </div>
+
+      <!-- Upload progress bar -->
+      <div class="sec-div">Verification progress</div>
+      <div style="background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
+          <span style="color:var(--text);font-weight:500;">5 of 6 mandatory docs uploaded</span>
+          <span style="color:var(--amber);font-weight:600;">83%</span>
+        </div>
+        <div style="background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+          <div style="background:var(--teal);height:100%;width:83%;border-radius:4px;"></div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;">Still needed: <strong style="color:var(--text);">Address Proof</strong> &amp; <strong style="color:var(--text);">Cancelled Cheque</strong></div>
+      </div>
+    </div>
+    <div class="bot-nav">
+      <button class="bn-ghost">Back</button>
+      <button class="bn-fill">Save &amp; Next</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 9</div><div class="screen-label-title">Verification Documents</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 10 — REVIEW & SUBMIT
+══════════════════════════════════════ -->
+<div>
+<div class="phone">
+  <div class="phone-notch"><div class="n-dot"></div><div class="n-cam"></div><div class="n-dot"></div></div>
+  <div class="sbar"><span>9:41</span><span>▲▲▲ 🔋</span></div>
+  <div class="s-head">
+    <div class="back-btn">←</div>
+    <div class="progress-bar">
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div>
+      <div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step done"></div><div class="pb-step active"></div>
+    </div>
+    <div class="step-tag">Agent Listing · Step 10 of 10</div>
+    <div class="s-title">Review &amp; go live</div>
+    <div class="s-sub">Preview your public profile before submitting for review</div>
+  </div>
+  <div class="screen-body">
+    <div class="s-body">
+
+      <!-- Agent profile preview card -->
+      <div class="agent-preview-card">
+        <div class="agent-cover">
+          🌍
+          <div style="position:absolute;top:8px;right:8px;background:var(--teal);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;">✓ VERIFIED READY</div>
+        </div>
+        <div class="agent-avatar">🧑‍💼</div>
+        <div class="agent-info-body">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="agent-name">RK Travels &amp; Tours</div>
+            <span style="font-size:9px;font-weight:600;background:var(--teal-bg);color:var(--teal);padding:2px 8px;border-radius:10px;">AGT-IN-20489-RK</span>
+          </div>
+          <div class="agent-sub">Individual Consultant · 3–5 yrs · New Delhi · IATA · TAAI</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+            <span style="background:var(--teal-bg);color:var(--teal);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">✈️ Flights</span>
+            <span style="background:var(--teal-bg);color:var(--teal);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">💑 Honeymoon</span>
+            <span style="background:var(--teal-bg);color:var(--teal);font-size:9px;padding:3px 8px;border-radius:5px;font-weight:600;">🗺️ Packages</span>
+          </div>
+          <div class="agent-stats">
+            <div class="astat"><div class="astat-val">—</div><div class="astat-label">Rating</div></div>
+            <div class="astat"><div class="astat-val">0</div><div class="astat-label">Bookings</div></div>
+            <div class="astat"><div class="astat-val">1</div><div class="astat-label">Package</div></div>
+            <div class="astat"><div class="astat-val">IATA</div><div class="astat-label">Accredited</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary checklist -->
+      <div class="review-section">
+        <div class="rs-title">Listing summary</div>
+        <div class="rs-row"><div class="rs-key">Agent ID</div><div class="rs-val teal">AGT-IN-20489-RK</div></div>
+        <div class="rs-row"><div class="rs-key">Display name</div><div class="rs-val">RK Travels &amp; Tours</div></div>
+        <div class="rs-row"><div class="rs-key">Legal name</div><div class="rs-val">Rohan Suresh Kapoor</div></div>
+        <div class="rs-row"><div class="rs-key">Agent type</div><div class="rs-val">Individual Consultant</div></div>
+        <div class="rs-row"><div class="rs-key">Services</div><div class="rs-val teal">6 selected</div></div>
+        <div class="rs-row"><div class="rs-key">Regions covered</div><div class="rs-val teal">India (9) + SE Asia</div></div>
+        <div class="rs-row"><div class="rs-key">Languages</div><div class="rs-val">Hindi, English, Tamil</div></div>
+        <div class="rs-row"><div class="rs-key">Packages</div><div class="rs-val amber">1 (Bali Standard)</div></div>
+        <div class="rs-row"><div class="rs-key">Portfolio photos</div><div class="rs-val amber">3 / 8 recommended</div></div>
+        <div class="rs-row"><div class="rs-key">Verification docs</div><div class="rs-val amber">5 of 6 uploaded</div></div>
+        <div class="rs-row"><div class="rs-key">Status after submit</div><div class="rs-val green">Pending review</div></div>
+      </div>
+
+      <!-- Bookings section — read-only, no add -->
+      <div class="sec-div">Booking requests — preview</div>
+      <div class="coming-soon-overlay">
+        <div class="cs-icon">📋</div>
+        <div class="cs-title">Bookings appear after approval</div>
+        <div class="cs-sub">Once your listing goes live, incoming booking requests from customers will appear in your booking dashboard. You cannot add bookings manually — all requests come from customers.</div>
+      </div>
+      <div style="opacity:0.5;pointer-events:none;">
+        <div class="booking-preview-card">
+          <div class="bpc-top">
+            <div class="bpc-name">Sharma Family · Bali Standard · Jan 10</div>
+            <span class="bpc-status confirmed">Confirmed</span>
+          </div>
+          <div class="bpc-detail">4 adults · 1 child · ₹1,77,000 total</div>
+        </div>
+        <div class="booking-preview-card">
+          <div class="bpc-top">
+            <div class="bpc-name">Priya &amp; Rahul · Bali Honeymoon · Feb 14</div>
+            <span class="bpc-status pending">Pending</span>
+          </div>
+          <div class="bpc-detail">2 adults · ₹85,000 total</div>
+        </div>
+      </div>
+
+      <!-- Action required -->
+      <div style="background:var(--amber-light);border:1.5px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:600;color:#C47E2A;margin-bottom:8px;">⚠️ Complete before submitting</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+          • Upload <strong style="color:var(--text);">Address Proof</strong> (mandatory)<br>
+          • Upload <strong style="color:var(--text);">Cancelled Cheque</strong> (mandatory)<br>
+          • Add 5 more portfolio photos <span style="color:#B8AFA6;">(recommended)</span><br>
+          • Consider adding Bali <strong style="color:var(--text);">Budget &amp; Luxury</strong> tier packages
+        </div>
+      </div>
+
+      <!-- Legal agreements -->
+      <div class="sec-div">Legal agreements <span class="req">*</span></div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Platform Terms &amp; Conditions</div><div class="ts">Listing guidelines &amp; service agreement</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Cancellation policy agreement</div><div class="ts">I will honour the policy I have set</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Data privacy policy (DPDP 2023)</div><div class="ts">Customer data handled per regulations</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info"><div class="tl">Liability disclaimer</div><div class="ts">Platform not liable for direct transactions</div></div>
+        <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);background:var(--cream2);border-radius:8px;padding:10px;line-height:1.5;margin-top:4px;margin-bottom:12px;">This platform connects customers with travel agents. All travel bookings and payments are arranged between agent and customer. StayDirect is not responsible for itinerary fulfilment or financial transactions unless platform payment is enabled.</div>
+
+      <div class="info-alert">
+        <div class="ia-icon">⏱️</div>
+        <div class="ia-text">Agent profiles are reviewed within <strong>24–48 hours</strong>. You'll be notified by push, email &amp; SMS. You can edit your profile and add more packages while under review.</div>
+      </div>
+
+    </div>
+    <div class="bot-nav" style="flex-direction:column;gap:8px;">
+      <button class="bn-fill" style="width:100%;font-size:13px;padding:13px;">Submit for Review 🚀</button>
+      <button class="bn-ghost" style="width:100%;text-align:center;">Save as Draft</button>
+    </div>
+  </div>
+</div>
+<div class="screen-label-outer"><div class="screen-label">Step 10</div><div class="screen-label-title">Review &amp; Submit</div></div>
+</div>
+
+</div><!-- end screens-row -->
+</div><!-- end scroll-outer -->
+
+<div class="progress-footer">
+  <div class="pf-item"><div class="pf-num">1</div> Agent Type &amp; ID</div>
+  <div class="pf-item"><div class="pf-num">2</div> Profile &amp; Contact</div>
+  <div class="pf-item"><div class="pf-num">3</div> Services &amp; Regions</div>
+  <div class="pf-item"><div class="pf-num">4</div> Package Tiers</div>
+  <div class="pf-item"><div class="pf-num">5</div> Itinerary + AI</div>
+  <div class="pf-item"><div class="pf-num">6</div> Inc / Exc &amp; Photos</div>
+  <div class="pf-item"><div class="pf-num">7</div> Pricing &amp; Dates</div>
+  <div class="pf-item"><div class="pf-num">8</div> Policies</div>
+  <div class="pf-item"><div class="pf-num">9</div> Verification Docs</div>
+  <div class="pf-item"><div class="pf-num">10</div> Review &amp; Submit</div>
+</div>
+
+<script>
+function selType(el){
+  const parent=el.closest('.s-body')||el.parentElement;
+  parent.querySelectorAll('.type-card').forEach(c=>{
+    c.classList.remove('sel');
+    const r=c.querySelector('.radio');
+    if(r)r.innerHTML='';
+  });
+  el.classList.add('sel');
+  const r=el.querySelector('.radio');
+  if(r)r.innerHTML='<div class="radio-dot"></div>';
+}
+function toggleChip(el){el.classList.toggle('on');}
+function toggleSwitch(el){el.classList.toggle('on');}
+function selOpt(el){
+  const parent=el.parentElement;
+  parent.querySelectorAll('.opt-card').forEach(c=>{
+    c.classList.remove('sel');
+    const d=c.querySelector('.opt-dot');
+    if(d)d.innerHTML='';
+  });
+  el.classList.add('sel');
+  const d=el.querySelector('.opt-dot');
+  if(d)d.innerHTML='<div class="radio-dot" style="background:var(--teal);width:7px;height:7px;border-radius:50%;"></div>';
+}
+function toggleRegion(el){
+  const body=el.nextElementSibling;
+  const chev=el.querySelector('.rchev');
+  if(body && body.classList.contains('region-body')){
+    const vis=body.style.display==='none'||!body.style.display;
+    body.style.display=vis?'block':'none';
+    if(chev)chev.textContent=vis?'▲':'▼';
+  }
+}
+function addIncItem(){
+  const input=document.getElementById('inc-input');
+  const val=input.value.trim();
+  if(!val)return;
+  const box=input.closest('.inc-box');
+  const row=document.createElement('div');
+  row.className='ie-item-row';
+  row.innerHTML=`<span class="ie-item-text">✅ ${val}</span><span class="ie-remove" onclick="this.parentElement.remove()">×</span>`;
+  box.insertBefore(row,box.querySelector('.ie-add-row'));
+  input.value='';
+}
+function addExcItem(){
+  const input=document.getElementById('exc-input');
+  const val=input.value.trim();
+  if(!val)return;
+  const box=input.closest('.exc-box');
+  const row=document.createElement('div');
+  row.className='ie-item-row';
+  row.innerHTML=`<span class="ie-item-text">❌ ${val}</span><span class="ie-remove" onclick="this.parentElement.remove()">×</span>`;
+  box.insertBefore(row,box.querySelector('.ie-add-row'));
+  input.value='';
+}
+// Close all region bodies except India by default
+document.querySelectorAll('.region-body').forEach((b,i)=>{
+  if(i>0) b.style.display='none';
+});
+</script>
+</body>
+</html>

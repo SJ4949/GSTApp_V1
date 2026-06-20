@@ -1,0 +1,145 @@
+// Step 6: Purchase Sources & Links
+import React, { useState } from "react";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useGAForm } from "../form/GearAppFormik";
+import { AMBER, BLUE, BLUE_BG, BORDER, CREAM, CREAM2, MUTED, NAVY, OLIVE, OLIVE_LIGHT, OLIVE_MID, TEXT } from "../constants/colors";
+import type { PurchaseSource } from "../types";
+
+const PLATFORMS = [
+  { id: "amazon",   label: "Amazon",     bg: "#FF9900", icon: "A" },
+  { id: "flipkart", label: "Flipkart",   bg: "#2874F0", icon: "F" },
+  { id: "myntra",   label: "Myntra",     bg: "#FF3F6C", icon: "M" },
+  { id: "whatsapp", label: "WhatsApp",   bg: "#25D366", icon: "💬" },
+  { id: "website",  label: "Own Website",bg: OLIVE,     icon: "🌐" },
+  { id: "other",    label: "Other URL",  bg: NAVY,      icon: "+" },
+];
+
+const PLATFORM_NAMES: Record<string, string> = { amazon: "Amazon India", flipkart: "Flipkart", myntra: "Myntra", whatsapp: "WhatsApp Order", website: "Own Website", other: "Other" };
+
+function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
+  return (
+    <TouchableOpacity onPress={onToggle} style={{ width: 38, height: 22, borderRadius: 11, backgroundColor: value ? OLIVE_MID : "#BEC8AE", position: "relative" }}>
+      <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: "#fff", position: "absolute", top: 2, left: value ? 18 : 2 }} />
+    </TouchableOpacity>
+  );
+}
+
+export default function StepPurchaseSources() {
+  const { values, setField } = useGAForm();
+  const pd = values.productDetails;
+  const sources: PurchaseSource[] = pd.purchaseSources ?? [];
+  const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
+  const [displayLabel, setDisplayLabel] = useState("");
+  const [price, setPrice] = useState("");
+  const [isPrimary, setIsPrimary] = useState(false);
+
+  function addSource() {
+    if (!selectedPlatform || !url) return;
+    const newSrc: PurchaseSource = {
+      id: Date.now().toString(),
+      platform: selectedPlatform as any,
+      url, displayLabel: displayLabel || `Buy on ${PLATFORM_NAMES[selectedPlatform] ?? ""}`,
+      price, isPrimary,
+    };
+    setField("productDetails", { ...pd, purchaseSources: [...sources, newSrc] });
+    setUrl(""); setDisplayLabel(""); setPrice(""); setIsPrimary(false); setSelectedPlatform(null);
+  }
+
+  function removeSource(id: string) {
+    setField("productDetails", { ...pd, purchaseSources: sources.filter((s) => s.id !== id) });
+  }
+
+  const PLATFORM_COLOR: Record<string, string> = { amazon: "#FF9900", flipkart: "#2874F0", myntra: "#FF3F6C", whatsapp: "#25D366", website: OLIVE, other: NAVY };
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: CREAM }} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <View style={{ backgroundColor: BLUE_BG, borderRadius: 10, padding: 10, flexDirection: "row", gap: 8, marginBottom: 14 }}>
+        <Text style={{ fontSize: 14 }}>🔗</Text>
+        <Text style={{ fontSize: 10, color: BLUE, flex: 1, lineHeight: 16 }}>Buyers on StayDirect are shown this product and <Text style={{ fontWeight: "700" }}>redirected to your chosen platform</Text> to complete the purchase. Add all places where this product is available.</Text>
+      </View>
+
+      {sources.length > 0 && (
+        <>
+          <Text style={secDiv}>Purchase sources ({sources.length} added)</Text>
+          {sources.map((src) => (
+            <View key={src.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: src.isPrimary ? OLIVE_LIGHT : "#fff", borderWidth: 1.5, borderColor: src.isPrimary ? OLIVE_MID : BORDER, borderRadius: 12, padding: 12, marginBottom: 8 }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: PLATFORM_COLOR[src.platform] ?? NAVY, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>{PLATFORMS.find((p) => p.id === src.platform)?.icon ?? "🌐"}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "600", color: TEXT }}>{src.displayLabel}</Text>
+                  {src.isPrimary && <View style={{ backgroundColor: OLIVE_MID, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ fontSize: 9, fontWeight: "600", color: "#fff" }}>Primary</Text></View>}
+                </View>
+                <Text style={{ fontSize: 10, color: MUTED }} numberOfLines={1}>{src.url}</Text>
+              </View>
+              <TouchableOpacity onPress={() => removeSource(src.id)}>
+                <Text style={{ fontSize: 18, color: MUTED }}>×</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </>
+      )}
+
+      <Text style={secDiv}>Add another purchase source</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+        {PLATFORMS.map((p) => {
+          const sel = selectedPlatform === p.id;
+          return (
+            <TouchableOpacity key={p.id} onPress={() => setSelectedPlatform(p.id)}
+              style={{ width: "30%", backgroundColor: sel ? OLIVE_LIGHT : "#fff", borderWidth: 1.5, borderColor: sel ? OLIVE_MID : BORDER, borderRadius: 12, padding: 10, alignItems: "center" }}>
+              <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: p.bg, alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
+                <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>{p.icon}</Text>
+              </View>
+              <Text style={{ fontSize: 9, fontWeight: "500", color: TEXT }}>{p.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <View style={{ marginBottom: 10 }}>
+        <Text style={lbl}>Purchase / product URL *</Text>
+        <TextInput value={url} onChangeText={setUrl} style={inp} placeholder="Paste direct product link…" placeholderTextColor={MUTED} />
+      </View>
+      <View style={{ marginBottom: 10 }}>
+        <Text style={lbl}>Display label (optional)</Text>
+        <TextInput value={displayLabel} onChangeText={setDisplayLabel} style={inp} placeholder='e.g. "Buy on Amazon", "Shop at Flipkart"…' placeholderTextColor={MUTED} />
+      </View>
+      <View style={{ marginBottom: 10 }}>
+        <Text style={lbl}>Price on this platform (optional)</Text>
+        <TextInput value={price} onChangeText={setPrice} style={inp} placeholder='₹4,999 or "Check link for price"…' placeholderTextColor={MUTED} />
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, padding: 11, marginBottom: 12 }}>
+        <View>
+          <Text style={{ fontSize: 12, fontWeight: "500", color: TEXT }}>Set as primary purchase link</Text>
+          <Text style={{ fontSize: 10, color: MUTED }}>Shown as the main "Buy Now" button on listing</Text>
+        </View>
+        <Toggle value={isPrimary} onToggle={() => setIsPrimary(!isPrimary)} />
+      </View>
+      <TouchableOpacity onPress={addSource} style={{ backgroundColor: OLIVE_MID, borderRadius: 10, padding: 11, alignItems: "center", marginBottom: 14 }}>
+        <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>+ Add This Source</Text>
+      </TouchableOpacity>
+
+      {/* Buyer preview */}
+      {sources.length > 0 && (
+        <>
+          <Text style={secDiv}>Buyer experience preview</Text>
+          <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 12, padding: 12, marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, fontWeight: "600", color: TEXT, marginBottom: 8 }}>🎒 {pd.name || "Your Product"} — Where to buy</Text>
+            {sources.slice(0, 3).map((src) => (
+              <View key={src.id} style={{ backgroundColor: PLATFORM_COLOR[src.platform] ?? OLIVE_MID, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#fff" }}>{src.displayLabel}</Text>
+                <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.8)" }}>{src.price || "Check price"} →</Text>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const secDiv = { fontSize: 10, fontWeight: "600" as const, letterSpacing: 0.7, textTransform: "uppercase" as const, color: MUTED, marginBottom: 8, marginTop: 4, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: BORDER };
+const lbl = { fontSize: 10, fontWeight: "600" as const, letterSpacing: 0.7, textTransform: "uppercase" as const, color: MUTED, marginBottom: 4 };
+const inp = { backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 12, color: TEXT, minHeight: 38 };
