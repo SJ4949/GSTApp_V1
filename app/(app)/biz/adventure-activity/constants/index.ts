@@ -1,10 +1,10 @@
 // ── Adventure Activity Onboarding — Constants ────────────────────────────
 
 export const OPERATOR_TYPES = [
-  { label: "Individual Instructor / Guide", emoji: "🧑‍🏫", desc: "Certified instructor running activities solo" },
-  { label: "Adventure Company / Startup", emoji: "🏢", desc: "Registered business with multiple activities & staff" },
-  { label: "Hotel / Resort Partner", emoji: "🏨", desc: "Activities offered as part of a hospitality property" },
-  { label: "Camp / Eco-tourism Operator", emoji: "🏕️", desc: "Outdoor camp providing immersive adventure activities" },
+  { label: "Individual Instructor / Guide", emoji: "instructor", desc: "Certified instructor running activities solo" },
+  { label: "Adventure Company / Startup", emoji: "company", desc: "Registered business with multiple activities & staff" },
+  { label: "Hotel / Resort Partner", emoji: "hotel", desc: "Activities offered as part of a hospitality property" },
+  { label: "Camp / Eco-tourism Operator", emoji: "camp", desc: "Outdoor camp providing immersive adventure activities" },
 ];
 
 export const YEARS_OF_OPERATION = ["Just started", "1 – 3 years", "3 – 7 years", "7+ years"];
@@ -35,22 +35,22 @@ export const CERTIFICATIONS = [
 ];
 
 export const ACTIVITY_CATEGORIES = [
-  { key: "paragliding", emoji: "🪂", label: "Paragliding / Parasailing" },
-  { key: "scuba", emoji: "🤿", label: "Scuba / Snorkeling" },
-  { key: "surfing", emoji: "🏄", label: "Surfing / Watersports" },
-  { key: "climbing", emoji: "🧗", label: "Rock Climbing" },
+  { key: "paragliding", emoji: "adventure_activity", label: "Paragliding / Parasailing" },
+  { key: "scuba", emoji: "water", label: "Scuba / Snorkeling" },
+  { key: "surfing", emoji: "water", label: "Surfing / Watersports" },
+  { key: "climbing", emoji: "trek_guide", label: "Rock Climbing" },
   { key: "biking", emoji: "🚵", label: "Mountain / Road Biking" },
-  { key: "rafting", emoji: "🌊", label: "River Rafting" },
-  { key: "bungee", emoji: "🪢", label: "Bungee / Zipline" },
-  { key: "kayaking", emoji: "🎣", label: "Kayaking / Fishing" },
-  { key: "camping", emoji: "🏕️", label: "Camping / Hiking" },
+  { key: "rafting", emoji: "water", label: "River Rafting" },
+  { key: "bungee", emoji: "bolt", label: "Bungee / Zipline" },
+  { key: "kayaking", emoji: "water", label: "Kayaking / Fishing" },
+  { key: "camping", emoji: "camp", label: "Camping / Hiking" },
 ];
 
 export const DIFFICULTY_LEVELS = [
-  { key: "Easy" as const, emoji: "🟢", color: "#1B7A55", bg: "#EAF6F1", borderColor: "#1B7A55" },
-  { key: "Moderate" as const, emoji: "🟠", color: "#D4580A", bg: "#FEF0E7", borderColor: "#D4580A" },
-  { key: "Difficult" as const, emoji: "🔴", color: "#C0392B", bg: "#FDECEA", borderColor: "#C0392B" },
-  { key: "Extreme" as const, emoji: "🟣", color: "#5B2D9E", bg: "#EEE8FA", borderColor: "#5B2D9E" },
+  { key: "Easy" as const, emoji: "ecoLabel", color: "#1B7A55", bg: "#EAF6F1", borderColor: "#1B7A55" },
+  { key: "Moderate" as const, emoji: "warning", color: "#D4580A", bg: "#FEF0E7", borderColor: "#D4580A" },
+  { key: "Difficult" as const, emoji: "warning", color: "#C0392B", bg: "#FDECEA", borderColor: "#C0392B" },
+  { key: "Extreme" as const, emoji: "warning", color: "#5B2D9E", bg: "#EEE8FA", borderColor: "#5B2D9E" },
 ];
 
 export const MEDICAL_EXCLUSIONS = [
@@ -91,21 +91,21 @@ export const SAFETY_FEATURES = [
 ];
 
 export const OPERATOR_DOCS = [
-  { key: "govtId", label: "Government Photo ID", section: "Identity verification", icon: "🪪", mandatory: true, sub: "Aadhaar / Passport / Driving Licence" },
+  { key: "govtId", label: "Government Photo ID", section: "Identity verification", icon: "idcard", mandatory: true, sub: "Aadhaar / Passport / Driving Licence" },
   { key: "selfieWithId", label: "Selfie with Government ID", section: "Identity verification", icon: "🤳", mandatory: true, sub: "Live selfie holding open ID — fraud prevention" },
-  { key: "addressProof", label: "Address Proof", section: "Identity verification", icon: "🏠", mandatory: true, sub: "Utility bill / bank statement (within 3 months)" },
-  { key: "activityCert", label: "Activity-Specific Certification", section: "Professional certifications", icon: "🪂", mandatory: true, sub: "PADI, BVI, IMF, ACMG, state authority cert per activity" },
-  { key: "firstAidCert", label: "First Aid / Wilderness First Responder", section: "Professional certifications", icon: "🩺", mandatory: true, sub: "Valid certification with expiry tracked" },
-  { key: "liabilityInsurance", label: "Public Liability Insurance", section: "Professional certifications", icon: "🛡️", mandatory: true, sub: "Covers participant accidents during activity" },
-  { key: "instructorLicence", label: "Instructor Licence / Permit", section: "Professional certifications", icon: "🏅", mandatory: false, sub: "Issued by state sports / tourism authority" },
-  { key: "adventurePermit", label: "Adventure Tourism Permit", section: "Regulatory permits", icon: "🏛️", mandatory: true, sub: "State / district authority permit to operate" },
-  { key: "waterPermit", label: "Water Sports / Coastal Permit", section: "Regulatory permits", icon: "🌊", mandatory: false, sub: "Coast Guard / State Maritime Board authorisation" },
-  { key: "forestPermit", label: "Forest Dept. / National Park Permit", section: "Regulatory permits", icon: "🌲", mandatory: false, sub: "Required for activities in forest / reserve land" },
+  { key: "addressProof", label: "Address Proof", section: "Identity verification", icon: "balcony", mandatory: true, sub: "Utility bill / bank statement (within 3 months)" },
+  { key: "activityCert", label: "Activity-Specific Certification", section: "Professional certifications", icon: "adventure_activity", mandatory: true, sub: "PADI, BVI, IMF, ACMG, state authority cert per activity" },
+  { key: "firstAidCert", label: "First Aid / Wilderness First Responder", section: "Professional certifications", icon: "firstaid", mandatory: true, sub: "Valid certification with expiry tracked" },
+  { key: "liabilityInsurance", label: "Public Liability Insurance", section: "Professional certifications", icon: "insurance", mandatory: true, sub: "Covers participant accidents during activity" },
+  { key: "instructorLicence", label: "Instructor Licence / Permit", section: "Professional certifications", icon: "certificate", mandatory: false, sub: "Issued by state sports / tourism authority" },
+  { key: "adventurePermit", label: "Adventure Tourism Permit", section: "Regulatory permits", icon: "certificate", mandatory: true, sub: "State / district authority permit to operate" },
+  { key: "waterPermit", label: "Water Sports / Coastal Permit", section: "Regulatory permits", icon: "water", mandatory: false, sub: "Coast Guard / State Maritime Board authorisation" },
+  { key: "forestPermit", label: "Forest Dept. / National Park Permit", section: "Regulatory permits", icon: "tree", mandatory: false, sub: "Required for activities in forest / reserve land" },
   { key: "dgcaPermit", label: "DGCA / Aviation Permit", section: "Regulatory permits", icon: "✈️", mandatory: false, sub: "DGCA authorisation for paragliding, hot air balloon, etc." },
-  { key: "panCard", label: "PAN Card", section: "Financial & business documents", icon: "💳", mandatory: true, sub: "Tax compliance and payout" },
-  { key: "cancelledCheque", label: "Cancelled Cheque / Bank Proof", section: "Financial & business documents", icon: "🏦", mandatory: true, sub: "For payout to bank account" },
+  { key: "panCard", label: "PAN Card", section: "Financial & business documents", icon: "card", mandatory: true, sub: "Tax compliance and payout" },
+  { key: "cancelledCheque", label: "Cancelled Cheque / Bank Proof", section: "Financial & business documents", icon: "bank", mandatory: true, sub: "For payout to bank account" },
   { key: "businessReg", label: "Business Registration", section: "Financial & business documents", icon: "🏢", mandatory: false, sub: "GST registration / company incorporation" },
-  { key: "equipmentLog", label: "Equipment Inspection / Maintenance Log", section: "Equipment records", icon: "🔧", mandatory: false, sub: "Shows regular equipment checks and maintenance dates" },
+  { key: "equipmentLog", label: "Equipment Inspection / Maintenance Log", section: "Equipment records", icon: "tools", mandatory: false, sub: "Shows regular equipment checks and maintenance dates" },
 ];
 
 export const CANCELLATION_POLICIES_ADV = [

@@ -6,10 +6,10 @@ import PersonalHomeScreen from "../personal/screens/PersonalHomeScreen";
 
 export default function HomeTab() {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#1C2B3A" }} edges={["top"]}>
-      <StatusBar style="light" backgroundColor="#1C2B3A" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#16241E" }} edges={["top"]}>
+      <StatusBar style="light" backgroundColor="#16241E" />
       <PersonalHomeScreen
-        onNavigate={(screen: string) => {
+        onNavigate={(screen: string, params?: any) => {
           const routes: Record<string, string> = {
             mango: "/(app)/personal/mango-chat",
             notifications: "/(app)/personal/notifications",
@@ -32,8 +32,10 @@ export default function HomeTab() {
             chats: "/(app)/(personal-tabs)/chats",
             profile: "/(app)/(personal-tabs)/profile",
           };
-          if (routes[screen]) router.push(routes[screen] as any);
-          else if (tabs[screen]) router.navigate(tabs[screen] as any);
+          if (routes[screen]) {
+            if (params) router.push({ pathname: routes[screen] as any, params });
+            else router.push(routes[screen] as any);
+          } else if (tabs[screen]) router.navigate(tabs[screen] as any);
         }}
       />
     </SafeAreaView>

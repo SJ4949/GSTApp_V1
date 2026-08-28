@@ -5,10 +5,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { useLoginMutation } from "@/store/authApiSlice";
 import { getDeviceId } from "@/lib/deviceId";
-import {
-  defaultCredentials,
-  isDefaultCredential,
-} from "@/lib/defaultCredentials";
+import { defaultCredentials } from "@/lib/defaultCredentials";
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
@@ -25,14 +22,6 @@ export default function PersonalForm({
 
   const handleLogin = async (values: any) => {
     try {
-      if (isDefaultCredential("personal", values.email, values.password)) {
-        onSuccess({
-          user: defaultCredentials.personal.user,
-          token: defaultCredentials.personal.token,
-        });
-        return;
-      }
-
       const deviceId = await getDeviceId();
       const result = await login({
         email: values.email,
@@ -40,7 +29,6 @@ export default function PersonalForm({
         deviceId,
         type: "personal",
       }).unwrap();
-
       onSuccess(result?.data);
     } catch (err) {
       console.error("Personal login failed:", err);

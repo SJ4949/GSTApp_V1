@@ -1,0 +1,20 @@
+[
+  {
+    "id": "uuid-rev-001",
+    "listingId": "uuid-lst-trek-01",
+    "bookingId": "uuid-bkg-001",
+    "userId": "uuid-1a2b-3c4d",
+    "rating": 5.0,
+    "title": "Absolutely breathtaking!",
+    "content": "Spiti Valley trek was the trip of a lifetime. Rajiv and team were incredibly professional, well-equipped, and knew every trail.",
+    "reply": "Thank you Aarav! Spiti has a way of staying with you. Hope to see you on Hampta Pass next season!",
+    "repliedAt": "2026-06-19T11:00:00Z",
+    "createdAt": "2026-03-22T10:00:00Z",
+    "updatedAt": "2026-06-19T11:00:00Z",
+    "author": {
+      "id": "uuid-1a2b-3c4d",
+      "name": "Aarav Sharma",
+      "avatarUrl": ""
+    }
+  }
+]

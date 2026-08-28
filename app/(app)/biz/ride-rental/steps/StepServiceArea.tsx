@@ -8,16 +8,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  BORDER,
-  BURNT_LIGHT,
-  BURNT_MID,
-  BURNT_PALE,
-  CREAM,
-  MUTED,
-  TEXT,
-} from "../constants/colors";
 import { useRRForm } from "../form/RideRentalFormik";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const STATE_DISTRICTS: Record<string, string[]> = {
   "Andhra Pradesh": [
@@ -104,6 +96,7 @@ const STATE_DISTRICTS: Record<string, string[]> = {
 const STATES = Object.keys(STATE_DISTRICTS);
 
 function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
+  const C = useStepColors();
   return (
     <TouchableOpacity
       onPress={onToggle}
@@ -111,7 +104,7 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
         width: 38,
         height: 22,
         borderRadius: 11,
-        backgroundColor: value ? BURNT_MID : "#C8C0B4",
+        backgroundColor: value ? C.forestMid : C.border,
         position: "relative",
       }}
     >
@@ -120,7 +113,7 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
           width: 18,
           height: 18,
           borderRadius: 9,
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           position: "absolute",
           top: 2,
           left: value ? 18 : 2,
@@ -131,6 +124,7 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
 }
 
 export default function StepServiceArea() {
+  const C = useStepColors();
   const { values, setField } = useRRForm();
   const [newHub, setNewHub] = useState("");
   const [showStateModal, setShowStateModal] = useState(false);
@@ -179,7 +173,7 @@ export default function StepServiceArea() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: CREAM }}
+      style={{ flex: 1, backgroundColor: C.cream }}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
@@ -197,7 +191,7 @@ export default function StepServiceArea() {
         }}
       >
         <Text style={{ fontSize: 22, marginBottom: 4 }}>📍</Text>
-        <Text style={{ fontSize: 11, fontWeight: "500", color: "#8B3A0F" }}>
+        <Text style={{ fontSize: 11, fontWeight: "500", color: C.amber }}>
           {values.districts.length > 0
             ? values.districts.join(", ")
             : "Select service regions below"}
@@ -207,14 +201,14 @@ export default function StepServiceArea() {
         </Text>
       </View>
 
-      <Text style={secDiv}>Primary operating state / region *</Text>
+      <Text style={secDiv(C)}>Primary operating state / region *</Text>
       <View style={{ marginBottom: 12 }}>
-        <Text style={lbl}>State *</Text>
+        <Text style={lbl(C)}>State *</Text>
 
         <TouchableOpacity
           onPress={() => setShowStateModal(true)}
           style={[
-            inp,
+            inp(C),
             {
               flexDirection: "row",
               justifyContent: "space-between",
@@ -222,11 +216,11 @@ export default function StepServiceArea() {
             },
           ]}
         >
-          <Text style={{ fontSize: 12, color: values.state ? TEXT : MUTED }}>
+          <Text style={{ fontSize: 12, color: values.state ? C.text : C.muted }}>
             {values.state || "Select state"}
           </Text>
 
-          <Text style={{ color: MUTED, fontSize: 16 }}>⌄</Text>
+          <Text style={{ color: C.muted, fontSize: 16 }}>⌄</Text>
         </TouchableOpacity>
 
         <Modal visible={showStateModal} transparent animationType="slide">
@@ -239,7 +233,7 @@ export default function StepServiceArea() {
           >
             <View
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderTopLeftRadius: 18,
                 borderTopRightRadius: 18,
                 padding: 16,
@@ -251,7 +245,7 @@ export default function StepServiceArea() {
                   fontSize: 14,
                   fontWeight: "600",
                   marginBottom: 14,
-                  color: TEXT,
+                  color: C.text,
                 }}
               >
                 Select State
@@ -270,13 +264,13 @@ export default function StepServiceArea() {
                     style={{
                       paddingVertical: 14,
                       borderBottomWidth: 1,
-                      borderBottomColor: BORDER,
+                      borderBottomColor: C.border,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 14,
-                        color: values.state === item ? BURNT_MID : TEXT,
+                        color: values.state === item ? C.forestMid : C.text,
                         fontWeight: values.state === item ? "600" : "400",
                       }}
                     >
@@ -296,7 +290,7 @@ export default function StepServiceArea() {
               >
                 <Text
                   style={{
-                    color: "#C0392B",
+                    color: C.red,
                     fontWeight: "600",
                   }}
                 >
@@ -308,7 +302,7 @@ export default function StepServiceArea() {
         </Modal>
       </View>
 
-      <Text style={secDiv}>Districts / areas covered *</Text>
+      <Text style={secDiv(C)}>Districts / areas covered *</Text>
       <View
         style={{
           flexDirection: "row",
@@ -328,11 +322,11 @@ export default function StepServiceArea() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                borderColor: on ? BURNT_MID : BORDER,
-                backgroundColor: on ? BURNT_MID : "#fff",
+                borderColor: on ? C.forestMid : C.border,
+                backgroundColor: on ? C.forestMid : C.surface,
               }}
             >
-              <Text style={{ fontSize: 10, color: on ? "#fff" : TEXT }}>
+              <Text style={{ fontSize: 10, color: on ? "#fff" : C.text }}>
                 {d}
               </Text>
             </TouchableOpacity>
@@ -340,7 +334,7 @@ export default function StepServiceArea() {
         })}
       </View>
 
-      <Text style={secDiv}>Delivery & return options</Text>
+      <Text style={secDiv(C)}>Delivery & return options</Text>
       {TOGGLES.map((row) => (
         <View
           key={row.field}
@@ -348,20 +342,20 @@ export default function StepServiceArea() {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
-            borderColor: BORDER,
+            borderColor: C.border,
             borderRadius: 10,
             padding: 11,
             marginBottom: 8,
           }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, fontWeight: "500", color: TEXT }}>
+            <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>
               {row.title}
             </Text>
             {row.sub ? (
-              <Text style={{ fontSize: 10, color: MUTED }}>{row.sub}</Text>
+              <Text style={{ fontSize: 10, color: C.muted }}>{row.sub}</Text>
             ) : null}
           </View>
           <Toggle
@@ -373,31 +367,31 @@ export default function StepServiceArea() {
 
       {values.doorstepDelivery && (
         <View style={{ marginBottom: 12 }}>
-          <Text style={lbl}>Delivery charge (if applicable)</Text>
+          <Text style={lbl(C)}>Delivery charge (if applicable)</Text>
           <TextInput
             value={values.deliveryCharge}
             onChangeText={(v) => setField("deliveryCharge", v)}
-            style={inp}
+            style={inp(C)}
             placeholder="e.g. ₹150 – ₹300 depending on distance"
-            placeholderTextColor={MUTED}
+            placeholderTextColor={C.muted}
           />
         </View>
       )}
 
       {values.gpsZoneEnforcement && (
         <View style={{ marginBottom: 12 }}>
-          <Text style={lbl}>Zone-exit penalty (optional)</Text>
+          <Text style={lbl(C)}>Zone-exit penalty (optional)</Text>
           <TextInput
             value={values.zoneExitPenalty}
             onChangeText={(v) => setField("zoneExitPenalty", v)}
-            style={inp}
+            style={inp(C)}
             placeholder="e.g. ₹1,000 per zone breach…"
-            placeholderTextColor={MUTED}
+            placeholderTextColor={C.muted}
           />
         </View>
       )}
 
-      <Text style={secDiv}>Pickup hubs / garage locations</Text>
+      <Text style={secDiv(C)}>Pickup hubs / garage locations</Text>
       {values.pickupHubs.map((hub, i) => (
         <View
           key={i}
@@ -405,9 +399,9 @@ export default function StepServiceArea() {
             flexDirection: "row",
             alignItems: "center",
             gap: 10,
-            backgroundColor: i === 0 ? BURNT_LIGHT : "#fff",
+            backgroundColor: i === 0 ? C.forestLight : C.surface,
             borderWidth: 1.5,
-            borderColor: i === 0 ? BURNT_PALE : BORDER,
+            borderColor: i === 0 ? C.forestPale : C.border,
             borderRadius: 10,
             padding: 11,
             marginBottom: 8,
@@ -419,17 +413,17 @@ export default function StepServiceArea() {
               style={{
                 fontSize: 11,
                 fontWeight: "500",
-                color: i === 0 ? BURNT_MID : TEXT,
+                color: i === 0 ? C.forestMid : C.text,
               }}
             >
               Hub {i + 1} – {hub}
             </Text>
-            <Text style={{ fontSize: 10, color: MUTED }}>
+            <Text style={{ fontSize: 10, color: C.muted }}>
               {i === 0 ? "Main pickup point" : "Additional hub"}
             </Text>
           </View>
           {i === 0 && (
-            <Text style={{ fontSize: 10, color: BURNT_MID, fontWeight: "600" }}>
+            <Text style={{ fontSize: 10, color: C.forestMid, fontWeight: "600" }}>
               Primary
             </Text>
           )}
@@ -442,7 +436,7 @@ export default function StepServiceArea() {
                 )
               }
             >
-              <Text style={{ fontSize: 10, color: "#C0392B" }}>Remove</Text>
+              <Text style={{ fontSize: 10, color: C.red }}>Remove</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -451,14 +445,14 @@ export default function StepServiceArea() {
         <TextInput
           value={newHub}
           onChangeText={setNewHub}
-          style={[inp, { flex: 1 }]}
+          style={[inp(C), { flex: 1 }]}
           placeholder="Hub address or landmark…"
-          placeholderTextColor={MUTED}
+          placeholderTextColor={C.muted}
         />
         <TouchableOpacity
           onPress={addHub}
           style={{
-            backgroundColor: BURNT_MID,
+            backgroundColor: C.forestMid,
             borderRadius: 10,
             paddingHorizontal: 14,
             alignItems: "center",
@@ -474,34 +468,34 @@ export default function StepServiceArea() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
-  color: MUTED,
+  color: C.muted,
   marginBottom: 8,
   marginTop: 4,
   paddingBottom: 4,
   borderBottomWidth: 1,
-  borderBottomColor: BORDER,
-};
-const lbl = {
+  borderBottomColor: C.border,
+});
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
-  color: MUTED,
+  color: C.muted,
   marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff",
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface,
   borderWidth: 1.5,
-  borderColor: BORDER,
+  borderColor: C.border,
   borderRadius: 10,
   paddingHorizontal: 12,
   paddingVertical: 9,
   fontSize: 12,
-  color: TEXT,
+  color: C.text,
   minHeight: 38,
-};
+});

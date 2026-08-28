@@ -8,22 +8,10 @@ import {
 import { CANCELLATION_POLICIES } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
 import type { CancellationPolicyKey } from "../types";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  royalPale: "#C5D3F5",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  amber: "#E8A04A",
-  amberMid: "#FDF0DC",
-  cream2: "#EEEAE0",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -55,13 +43,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -79,7 +68,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C4B8", true: C.royalMid }}
+        trackColor={{ false: C.border, true: C.royalMid }}
         thumbColor="#fff"
       />
     </View>
@@ -87,6 +76,7 @@ function ToggleRow({
 }
 
 export default function StepPoliciesSafety() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTaxiDriverForm();
 
   const selectedPolicy = CANCELLATION_POLICIES.find(
@@ -117,7 +107,7 @@ export default function StepPoliciesSafety() {
                 flexDirection: "row",
                 alignItems: "flex-start",
                 gap: 12,
-                backgroundColor: selected ? C.royalLight : "#fff",
+                backgroundColor: selected ? C.royalLight : C.surface,
                 borderWidth: 1.5,
                 borderColor: selected ? C.royalMid : C.border,
                 borderRadius: 14,
@@ -143,7 +133,7 @@ export default function StepPoliciesSafety() {
                       width: 7,
                       height: 7,
                       borderRadius: 4,
-                      backgroundColor: "#fff",
+                      backgroundColor: C.onAccent,
                     }}
                   />
                 )}
@@ -181,7 +171,7 @@ export default function StepPoliciesSafety() {
                           fontSize: 9,
                           fontWeight: "700",
                           color:
-                            policy.badgeColor === "green" ? C.green : "#C47E2A",
+                            policy.badgeColor === "green" ? C.green : C.amber,
                         }}
                       >
                         {policy.badge}

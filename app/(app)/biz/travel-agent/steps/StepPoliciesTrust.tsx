@@ -3,32 +3,28 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import { CANCELLATION_POLICIES } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
 import type { CancellationPolicyKey } from "../types";
-
-const C = {
-  teal: "#0D7377", tealBg: "#E0F4F4", tealAccent: "#4DD9DC",
-  border: "#E8E0D5", muted: "#8B8078", text: "#1C2B3A",
-  blue: "#1565C0", blueBg: "#E8F1FB",
-  amber: "#E8A04A", amberLight: "#FDF8F1", amberMid: "#FDF0DC",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginTop: 16, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border }}>{label}</Text>;
 }
 
 function ToggleRow({ label, sub, value, onChange }: { label: string; sub: string; value: boolean; onChange: (v: boolean) => void }) {
+  const C = useStepColors();
   return (
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
       <View style={{ flex: 1, marginRight: 10 }}>
         <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{label}</Text>
         <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{sub}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ false: "#D4C9BE", true: C.teal }} thumbColor="#fff" />
+      <Switch value={value} onValueChange={onChange} trackColor={{ false: C.border, true: C.teal }} thumbColor="#fff" />
     </View>
   );
 }
 
 export default function StepPoliciesTrust() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTravelAgentForm();
 
   const selectedPolicy = CANCELLATION_POLICIES.find((p) => p.key === values.cancellationPolicy);
@@ -46,9 +42,9 @@ export default function StepPoliciesTrust() {
       {CANCELLATION_POLICIES.map((policy) => {
         const sel = values.cancellationPolicy === policy.key;
         return (
-          <TouchableOpacity key={policy.key} onPress={() => setFieldValue("cancellationPolicy", policy.key as CancellationPolicyKey)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: sel ? C.tealBg : "#fff", borderRadius: 14, borderWidth: 1.5, borderColor: sel ? C.teal : C.border, padding: 14, marginBottom: 10 }}>
+          <TouchableOpacity key={policy.key} onPress={() => setFieldValue("cancellationPolicy", policy.key as CancellationPolicyKey)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: sel ? C.tealBg : C.surface, borderRadius: 14, borderWidth: 1.5, borderColor: sel ? C.teal : C.border, padding: 14, marginBottom: 10 }}>
             <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: sel ? C.teal : C.border, alignItems: "center", justifyContent: "center", marginTop: 2, backgroundColor: sel ? C.teal : "transparent" }}>
-              {sel && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#fff" }} />}
+              {sel && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.onAccent }} />}
             </View>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 3 }}>
@@ -70,11 +66,11 @@ export default function StepPoliciesTrust() {
       <ToggleRow label="Allow date changes" sub="Customer can move to another departure batch" value={values.allowDateChanges} onChange={(v) => setFieldValue("allowDateChanges", v)} />
       <View style={{ marginBottom: 12 }}>
         <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>Min days before departure to reschedule</Text>
-        <TextInput style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text }} value={values.minDaysToReschedule} onChangeText={(v) => setFieldValue("minDaysToReschedule", v)} placeholder="e.g. 7 days" placeholderTextColor="#B8AFA6" />
+        <TextInput style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text }} value={values.minDaysToReschedule} onChangeText={(v) => setFieldValue("minDaysToReschedule", v)} placeholder="e.g. 7 days" placeholderTextColor={C.faint} />
       </View>
       <View style={{ marginBottom: 12 }}>
-        <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>Reschedule fee <Text style={{ color: "#B8AFA6", fontSize: 9, fontWeight: "400", textTransform: "none", letterSpacing: 0 }}>₹0 = free</Text></Text>
-        <TextInput style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text }} value={values.rescheduleFee} onChangeText={(v) => setFieldValue("rescheduleFee", v)} placeholder="₹0" placeholderTextColor="#B8AFA6" />
+        <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>Reschedule fee <Text style={{ color: C.faint, fontSize: 9, fontWeight: "400", textTransform: "none", letterSpacing: 0 }}>₹0 = free</Text></Text>
+        <TextInput style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text }} value={values.rescheduleFee} onChangeText={(v) => setFieldValue("rescheduleFee", v)} placeholder="₹0" placeholderTextColor={C.faint} />
       </View>
 
       {/* Safety & trust */}

@@ -1,42 +1,125 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { useGetMyBookingsQuery } from "@/store/apiSlice";
+import { useFieldColors } from "./tokens";
 
-const STEPS = [
-  {
-    label: "Booking Confirmed",
-    sub: "Payment received · Jun 10, 10:15 AM",
-    done: true,
-  },
-  {
-    label: "Host Acknowledged",
-    sub: "Rajesh from Snow Peak Lodge · Jun 10, 11:02 AM",
-    done: true,
-  },
-  {
-    label: "Check-in Ready",
-    sub: "Jun 14 from 12:00 PM · Room 204 assigned",
-    done: true,
-  },
-  {
-    label: "During Stay",
-    sub: "Jun 14–20 · 6 nights",
-    done: false,
-    active: true,
-  },
-  { label: "Check-out & Review", sub: "Jun 20 by 11:00 AM", done: false },
-];
+type Step = { label: string; sub: string; done: boolean; active?: boolean };
 
 export default function BookingStatusScreen() {
+  const C = useFieldColors();
+  const { listingId, bookingId, listingName, checkIn, checkOut } = useLocalSearchParams<{
+    listingId?: string;
+    bookingId?: string;
+    listingName?: string;
+    checkIn?: string;
+    checkOut?: string;
+  }>();
+
+  // The timeline used to be five hardcoded rows ("Room 204 assigned", fixed
+  // June dates) shown for every booking. It now reads the booking record so
+  // each step reflects the real status and dates.
+  const { data: bookingsData } = useGetMyBookingsQuery();
+  const booking: any = React.useMemo(() => {
+    const list = bookingsData?.data?.items ?? bookingsData?.data ?? [];
+    return Array.isArray(list) ? list.find((b: any) => b.id === bookingId) ?? null : null;
+  }, [bookingsData, bookingId]);
+
+  const fmtDay = (v?: string) =>
+    v ? new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+  const fmtDayTime = (v?: string) =>
+    v
+      ? new Date(v).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : "";
+
+  const realCheckIn = booking?.checkIn ?? booking?.startDate ?? checkIn;
+  const realCheckOut = booking?.checkOut ?? booking?.endDate ?? checkOut;
+  const status: string = booking?.status ?? "";
+  const cancelled = status === "cancelled";
+  const completed = status === "completed";
+  const confirmed = status === "confirmed" || completed;
+
+  const stayName = booking?.listing?.title ?? listingName ?? "Your booking";
+  const stayDates = [fmtDay(realCheckIn), fmtDay(realCheckOut)].filter(Boolean).join(" – ");
+
+  const now = Date.now();
+  const inMs = realCheckIn ? new Date(realCheckIn).getTime() : NaN;
+  const outMs = realCheckOut ? new Date(realCheckOut).getTime() : NaN;
+  const started = Number.isFinite(inMs) && now >= inMs;
+  const ended = Number.isFinite(outMs) && now >= outMs;
+
+  const nights =
+    Number.isFinite(inMs) && Number.isFinite(outMs) && outMs > inMs
+      ? Math.round((outMs - inMs) / 86400000)
+      : 0;
+
+  // Only the step the booking has actually reached is marked active, and a
+  // cancelled booking stops the timeline where it stopped in reality.
+  const STEPS: Step[] = cancelled
+    ? [
+        {
+          label: "Booking requested",
+          sub: fmtDayTime(booking?.createdAt) || "Request sent",
+          done: true,
+        },
+        { label: "Cancelled", sub: "This booking was cancelled", done: true },
+      ]
+    : [
+        {
+          label: "Booking requested",
+          sub: fmtDayTime(booking?.createdAt) || "Request sent",
+          done: true,
+        },
+        {
+          label: confirmed ? "Confirmed by host" : "Awaiting host confirmation",
+          sub: confirmed
+            ? "The host has confirmed your booking"
+            : "The host has not confirmed this booking yet",
+          done: confirmed,
+          active: !confirmed,
+        },
+        {
+          label: "Check-in",
+          sub: realCheckIn ? fmtDay(realCheckIn) : "Dates not set",
+          done: started,
+          active: confirmed && !started,
+        },
+        {
+          label: "During stay",
+          sub: nights ? `${stayDates} · ${nights} night${nights === 1 ? "" : "s"}` : stayDates,
+          done: ended,
+          active: started && !ended,
+        },
+        {
+          label: "Check-out & review",
+          sub: realCheckOut ? fmtDay(realCheckOut) : "—",
+          done: completed || ended,
+        },
+      ];
+
+  const statusTone: { title: string; icon: IconName; color: string; bg: string; border: string } =
+    cancelled
+      ? { title: "Booking cancelled", icon: "prohibit", color: C.red, bg: C.redBg, border: "#F5C6C0" }
+      : completed
+        ? { title: "Stay completed", icon: "check", color: C.green, bg: C.greenBg, border: "#B8E0CF" }
+        : confirmed
+          ? { title: "Booking confirmed", icon: "done", color: C.green, bg: C.greenBg, border: "#B8E0CF" }
+          : { title: "Awaiting confirmation", icon: "clock", color: C.amberDark, bg: C.amberLight, border: "#FFE082" };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.green} />
+      <StatusBar style="dark" backgroundColor={statusTone.color} />
       <View
         style={{
-          backgroundColor: P.green,
+          backgroundColor: statusTone.color,
           paddingHorizontal: 16,
           paddingVertical: 12,
           flexDirection: "row",
@@ -45,55 +128,57 @@ export default function BookingStatusScreen() {
         }}
       >
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+          <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>
         <View>
           <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
             Booking Status
           </Text>
-          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.65)" }}>
-            Snow Peak Lodge · Jun 14–20
+          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.65)" }} numberOfLines={1}>
+            {[stayName, stayDates].filter(Boolean).join(" · ")}
           </Text>
         </View>
       </View>
 
       <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
+        style={{ flex: 1, backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Confirmation card */}
+        {/* Status card — the headline used to read "Booking Confirmed!" even
+            for a pending or cancelled booking. */}
         <View
           style={{
             margin: 14,
-            backgroundColor: P.greenBg,
+            backgroundColor: statusTone.bg,
             borderWidth: 1.5,
-            borderColor: "#B8E0CF",
+            borderColor: statusTone.border,
             borderRadius: 14,
             padding: 14,
             alignItems: "center",
           }}
         >
-          <Text style={{ fontSize: 40, marginBottom: 6 }}>🎉</Text>
+          <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "rgba(255,255,255,0.55)", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+            <Icon name={statusTone.icon} size={26} color={statusTone.color} weight="fill" />
+          </View>
           <Text
             style={{
               fontSize: 16,
               fontWeight: "800",
-              color: P.green,
+              color: statusTone.color,
               marginBottom: 3,
             }}
           >
-            Booking Confirmed!
+            {statusTone.title}
           </Text>
           <Text
             style={{
               fontSize: 11,
-              color: P.text,
+              color: C.text,
               textAlign: "center",
               lineHeight: 18,
             }}
           >
-            Snow Peak Lodge · Deluxe Room · Jun 14–20{"\n"}6 nights · Breakfast
-            + Dinner · Airport transfer
+            {[stayName, stayDates].filter(Boolean).join(" · ")}
           </Text>
           <View
             style={{
@@ -104,18 +189,18 @@ export default function BookingStatusScreen() {
               marginTop: 10,
             }}
           >
-            <Text style={{ fontSize: 9, color: P.muted, textAlign: "center" }}>
+            <Text style={{ fontSize: 9, color: C.muted, textAlign: "center" }}>
               Booking ID
             </Text>
             <Text
               style={{
                 fontSize: 16,
                 fontWeight: "900",
-                color: P.navy,
+                color: C.navy,
                 letterSpacing: 2,
               }}
             >
-              GSD-MNL-7842
+              {bookingId || "—"}
             </Text>
           </View>
         </View>
@@ -126,7 +211,7 @@ export default function BookingStatusScreen() {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: P.navy,
+              color: C.navy,
               marginBottom: 10,
             }}
           >
@@ -149,30 +234,30 @@ export default function BookingStatusScreen() {
                     height: 20,
                     borderRadius: 10,
                     backgroundColor: step.done
-                      ? P.green
-                      : (step as any).active
-                        ? P.coral
-                        : P.cream2,
+                      ? C.green
+                      : step.active
+                        ? C.coral
+                        : C.cream2,
                     borderWidth: 2,
                     borderColor: step.done
-                      ? P.green
-                      : (step as any).active
-                        ? P.coral
-                        : P.border,
+                      ? C.green
+                      : step.active
+                        ? C.coral
+                        : C.border,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
                   {step.done && (
-                    <Text style={{ fontSize: 10, color: "#fff" }}>✓</Text>
+                    <Icon name="check" size={10} color="#FFFFFF" weight="bold" />
                   )}
-                  {(step as any).active && (
+                  {step.active && (
                     <View
                       style={{
                         width: 8,
                         height: 8,
                         borderRadius: 4,
-                        backgroundColor: P.coral,
+                        backgroundColor: C.coral,
                       }}
                     />
                   )}
@@ -182,7 +267,7 @@ export default function BookingStatusScreen() {
                     style={{
                       width: 2,
                       flex: 1,
-                      backgroundColor: step.done ? P.green : P.cream2,
+                      backgroundColor: step.done ? C.green : C.cream2,
                       minHeight: 20,
                     }}
                   />
@@ -195,15 +280,15 @@ export default function BookingStatusScreen() {
                     fontSize: 11,
                     fontWeight: "600",
                     color: step.done
-                      ? P.text
-                      : (step as any).active
-                        ? P.coral
-                        : P.muted,
+                      ? C.text
+                      : step.active
+                        ? C.coral
+                        : C.muted,
                   }}
                 >
                   {step.label}
                 </Text>
-                <Text style={{ fontSize: 10, color: P.muted, marginTop: 2 }}>
+                <Text style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>
                   {step.sub}
                 </Text>
               </View>
@@ -218,7 +303,7 @@ export default function BookingStatusScreen() {
             marginBottom: 12,
             backgroundColor: "#fff",
             borderWidth: 1.5,
-            borderColor: P.border,
+            borderColor: C.border,
             borderRadius: 14,
             padding: 12,
           }}
@@ -227,7 +312,7 @@ export default function BookingStatusScreen() {
             style={{
               fontSize: 11,
               fontWeight: "700",
-              color: P.navy,
+              color: C.navy,
               marginBottom: 8,
             }}
           >
@@ -239,67 +324,90 @@ export default function BookingStatusScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: P.amberMid,
+                backgroundColor: C.amberMid,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 20 }}>🏡</Text>
+              <Icon name="hotel" size={19} color={C.amberDark} weight="fill" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: P.text }}>
-                Rajesh · Snow Peak Lodge
+              <Text style={{ fontSize: 12, fontWeight: "600", color: C.text }}>
+                {stayName}
               </Text>
-              <Text style={{ fontSize: 10, color: P.muted }}>
-                Old Manali · ★ 4.8
+              <Text style={{ fontSize: 10, color: C.muted }}>
+                Your host for this stay
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() => router.push("/(app)/personal/booking-chat")}
+              onPress={() =>
+                router.push({
+                  pathname: "/(app)/personal/booking-chat" as any,
+                  params: {
+                    bookingId: bookingId ?? "",
+                    listingId: listingId ?? "",
+                    listingName: listingName ?? "",
+                  },
+                })
+              }
               style={{
-                backgroundColor: P.amberMid,
+                backgroundColor: C.amberMid,
                 borderRadius: 8,
                 paddingHorizontal: 10,
                 paddingVertical: 6,
               }}
             >
               <Text
-                style={{ fontSize: 10, fontWeight: "600", color: P.amberDark }}
+                style={{ fontSize: 10, fontWeight: "600", color: C.amberDark }}
               >
-                💬 Chat
+                Chat
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Actions */}
+        {/* Actions — both used to show on every booking, so a cancelled stay
+            still offered "Cancel Booking" and an upcoming one asked for a
+            review. Each now appears only when it applies. */}
         <View style={{ marginHorizontal: 14, marginBottom: 20, gap: 8 }}>
-          <TouchableOpacity
-            onPress={() => router.push("/(app)/personal/post-trip-review")}
-            style={{
-              backgroundColor: P.coral,
-              borderRadius: 12,
-              padding: 12,
-              alignItems: "center",
-            }}
-          >
-            <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
-              ⭐ Leave a Review
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => router.push("/(app)/personal/booking-cancellation")}
-            style={{
-              backgroundColor: P.redBg,
-              borderRadius: 12,
-              padding: 12,
-              alignItems: "center",
-            }}
-          >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: P.red }}>
-              Cancel Booking
-            </Text>
-          </TouchableOpacity>
+          {ended && !cancelled && (
+            <TouchableOpacity
+              onPress={() => router.push({
+                pathname: "/(app)/personal/post-trip-review" as any,
+                params: { listingId, bookingId, listingName, checkIn, checkOut },
+              })}
+              style={{
+                backgroundColor: C.coral,
+                borderRadius: 12,
+                padding: 12,
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
+                Leave a review
+              </Text>
+            </TouchableOpacity>
+          )}
+          {!cancelled && !completed && !ended && (
+            <TouchableOpacity
+              onPress={() =>
+                router.push({
+                  pathname: "/(app)/personal/booking-cancellation" as any,
+                  params: { bookingId: bookingId ?? "", listingName: listingName ?? "" },
+                })
+              }
+              style={{
+                backgroundColor: C.redBg,
+                borderRadius: 12,
+                padding: 12,
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "600", color: C.red }}>
+                Cancel Booking
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

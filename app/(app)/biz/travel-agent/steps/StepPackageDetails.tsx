@@ -2,15 +2,7 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import { PACKAGE_TIERS } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
 import type { ItineraryDay, PackageTier } from "../types";
-
-const C = {
-  teal: "#0D7377",
-  tealBg: "#E0F4F4",
-  border: "#E8E0D5",
-  muted: "#8B8078",
-  text: "#1C2B3A",
-  amber: "#E8A04A",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function FieldInput({
   label,
@@ -27,6 +19,7 @@ function FieldInput({
   multiline?: boolean;
   required?: boolean;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>
@@ -34,7 +27,7 @@ function FieldInput({
       </Text>
       <TextInput
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -48,7 +41,7 @@ function FieldInput({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#B8AFA6"
+        placeholderTextColor={C.faint}
         multiline={multiline}
       />
     </View>
@@ -56,6 +49,7 @@ function FieldInput({
 }
 
 export default function StepPackageDetails() {
+  const C = useStepColors();
   const { currentPackage, setPackageField } = useTravelAgentForm();
 
   if (!currentPackage) {
@@ -111,7 +105,7 @@ export default function StepPackageDetails() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: selected ? C.teal : "#fff",
+                backgroundColor: selected ? C.teal : C.surface,
                 borderColor: selected ? C.teal : C.border,
               }}
             >
@@ -186,7 +180,7 @@ export default function StepPackageDetails() {
       </Text>
 
       {pkg.itinerary.map((day) => (
-        <View key={day.id} style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 12, marginBottom: 8 }}>
+        <View key={day.id} style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 12, marginBottom: 8 }}>
           <View style={{ backgroundColor: C.tealBg, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start", marginBottom: 8 }}>
             <Text style={{ fontSize: 10, fontWeight: "600", color: C.teal }}>{day.dayLabel}</Text>
           </View>
@@ -195,14 +189,14 @@ export default function StepPackageDetails() {
             value={day.title}
             onChangeText={(v) => updateDay(day.id, "title", v)}
             placeholder="Day title"
-            placeholderTextColor="#B8AFA6"
+            placeholderTextColor={C.faint}
           />
           <TextInput
             style={{ fontSize: 10, color: C.muted, lineHeight: 18 }}
             value={day.activities}
             onChangeText={(v) => updateDay(day.id, "activities", v)}
             placeholder="Activities, sights, meals"
-            placeholderTextColor="#B8AFA6"
+            placeholderTextColor={C.faint}
             multiline
           />
         </View>

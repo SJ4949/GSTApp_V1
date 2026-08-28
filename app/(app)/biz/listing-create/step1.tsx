@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
@@ -9,7 +10,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const AMENITIES = [
   "📶 WiFi",
@@ -23,6 +24,7 @@ const AMENITIES = [
 ];
 
 export default function ListingCreateStep1() {
+  const C = useStepColors();
   const router = useRouter();
   const { category } = useLocalSearchParams<{ category?: string }>();
   const catLabel =
@@ -59,7 +61,7 @@ export default function ListingCreateStep1() {
       >
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: 18,
@@ -125,24 +127,24 @@ export default function ListingCreateStep1() {
 
         <View style={{ paddingHorizontal: 16, paddingBottom: 24 }}>
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Property Name <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <TextInput
               value={name}
               onChangeText={setName}
-              style={inp}
+              style={inp(C)}
               placeholder="e.g. The Ridge Boutique Stay"
               placeholderTextColor={C.muted}
             />
           </View>
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Property Type <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <TouchableOpacity
               style={[
-                inp,
+                inp(C),
                 {
                   justifyContent: "space-between",
                   flexDirection: "row",
@@ -151,15 +153,15 @@ export default function ListingCreateStep1() {
               ]}
             >
               <Text style={{ fontSize: 12, color: C.text }}>{type}</Text>
-              <Text style={{ fontSize: 12, color: "#B8AFA6" }}>›</Text>
+              <Text style={{ fontSize: 12, color: C.faint }}>›</Text>
             </TouchableOpacity>
           </View>
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Description <Text style={{ color: C.amber }}>*</Text>{" "}
               <Text
                 style={{
-                  color: "#B8AFA6",
+                  color: C.faint,
                   fontWeight: "400",
                   textTransform: "none",
                 }}
@@ -170,7 +172,7 @@ export default function ListingCreateStep1() {
             <TextInput
               value={desc}
               onChangeText={setDesc}
-              style={[inp, { minHeight: 80, textAlignVertical: "top" }]}
+              style={[inp(C), { minHeight: 80, textAlignVertical: "top" }]}
               multiline
               placeholder="Describe your property…"
               placeholderTextColor={C.muted}
@@ -178,22 +180,22 @@ export default function ListingCreateStep1() {
           </View>
           <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>Total Rooms</Text>
+              <Text style={lbl(C)}>Total Rooms</Text>
               <TextInput
                 value={rooms}
                 onChangeText={setRooms}
-                style={inp}
+                style={inp(C)}
                 placeholder="0"
                 keyboardType="number-pad"
                 placeholderTextColor={C.muted}
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>Max Guests/Room</Text>
+              <Text style={lbl(C)}>Max Guests/Room</Text>
               <TextInput
                 value={maxGuests}
                 onChangeText={setMaxGuests}
-                style={inp}
+                style={inp(C)}
                 placeholder="0"
                 keyboardType="number-pad"
                 placeholderTextColor={C.muted}
@@ -203,7 +205,7 @@ export default function ListingCreateStep1() {
 
           {/* Amenities */}
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>Amenities</Text>
+            <Text style={lbl(C)}>Amenities</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               {AMENITIES.map((a) => {
                 const on = amenities.includes(a);
@@ -217,7 +219,7 @@ export default function ListingCreateStep1() {
                       borderRadius: 20,
                       borderWidth: 1,
                       borderColor: on ? C.navy : C.border,
-                      backgroundColor: on ? C.navy : "#fff",
+                      backgroundColor: on ? C.navy : C.surface,
                     }}
                   >
                     <Text style={{ fontSize: 10, color: on ? "#fff" : C.text }}>
@@ -231,13 +233,13 @@ export default function ListingCreateStep1() {
 
           {/* Check-in/out */}
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>Check-in / Check-out</Text>
+            <Text style={lbl(C)}>Check-in / Check-out</Text>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             >
               <TouchableOpacity
                 style={[
-                  inp,
+                  inp(C),
                   {
                     flex: 1,
                     flexDirection: "row",
@@ -247,12 +249,12 @@ export default function ListingCreateStep1() {
                 ]}
               >
                 <Text style={{ fontSize: 12, color: C.text }}>{checkin}</Text>
-                <Text style={{ fontSize: 12, color: "#B8AFA6" }}>›</Text>
+                <Text style={{ fontSize: 12, color: C.faint }}>›</Text>
               </TouchableOpacity>
-              <Text style={{ fontSize: 12, color: C.muted }}>→</Text>
+              <Icon name="forward" size={13} color={C.muted} weight="bold" />
               <TouchableOpacity
                 style={[
-                  inp,
+                  inp(C),
                   {
                     flex: 1,
                     flexDirection: "row",
@@ -262,7 +264,7 @@ export default function ListingCreateStep1() {
                 ]}
               >
                 <Text style={{ fontSize: 12, color: C.text }}>{checkout}</Text>
-                <Text style={{ fontSize: 12, color: "#B8AFA6" }}>›</Text>
+                <Text style={{ fontSize: 12, color: C.faint }}>›</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -303,7 +305,7 @@ export default function ListingCreateStep1() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Save Draft
               </Text>
@@ -331,16 +333,16 @@ export default function ListingCreateStep1() {
   );
 }
 
-const lbl = {
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
   color: C.muted,
   marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff",
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface,
   borderWidth: 1.5,
   borderColor: C.border,
   borderRadius: 10,
@@ -349,4 +351,4 @@ const inp = {
   fontSize: 12,
   color: C.text,
   minHeight: 36,
-};
+});

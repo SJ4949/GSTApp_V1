@@ -9,23 +9,10 @@ import {
 } from "react-native";
 import { COUNTRY_CODES, LANGUAGES, TREKKING_REGIONS } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  forestPale: "#C8E6D0",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -55,6 +42,7 @@ function FieldLabel({
   required?: boolean;
   note?: string;
 }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -67,9 +55,9 @@ function FieldLabel({
       }}
     >
       {label}{" "}
-      {required && <Text style={{ color: "#E8A04A" }}>*</Text>}
+      {required && <Text style={{ color: C.amber }}>*</Text>}
       {note && (
-        <Text style={{ fontSize: 9, color: "#B0A898", fontWeight: "400" }}>
+        <Text style={{ fontSize: 9, color: C.faint, fontWeight: "400" }}>
           {note}
         </Text>
       )}
@@ -92,18 +80,19 @@ function StyledInput({
   numberOfLines?: number;
   keyboardType?: "default" | "email-address" | "phone-pad";
 }) {
+  const C = useStepColors();
   return (
     <TextInput
       value={value}
       onChangeText={onChange}
       placeholder={placeholder}
-      placeholderTextColor="#B0A898"
+      placeholderTextColor={C.faint}
       multiline={multiline}
       numberOfLines={numberOfLines}
       textAlignVertical={multiline ? "top" : "center"}
       keyboardType={keyboardType}
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -127,6 +116,7 @@ function ChipGroup({
   selected: string[];
   onToggle: (val: string) => void;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
       {options.map(({ flag, label }) => {
@@ -140,7 +130,7 @@ function ChipGroup({
               paddingVertical: 6,
               borderRadius: 20,
               borderWidth: 1,
-              backgroundColor: active ? C.forest : "#fff",
+              backgroundColor: active ? C.forest : C.surface,
               borderColor: active ? C.forest : C.border,
             }}
           >
@@ -161,6 +151,7 @@ function ChipGroup({
 }
 
 export default function StepProfileContact() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
   const [whatsappSame, setWhatsappSame] = React.useState(false);
   const [waCodeOpen, setWaCodeOpen] = React.useState(false);
@@ -276,7 +267,7 @@ export default function StepProfileContact() {
         placeholder="As per government ID"
       />
       {touched.legalName && errors.legalName ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.legalName}
         </Text>
       ) : null}
@@ -288,7 +279,7 @@ export default function StepProfileContact() {
         placeholder="Public name shown to trekkers"
       />
       {touched.guideName && errors.guideName ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.guideName}
         </Text>
       ) : null}
@@ -300,7 +291,7 @@ export default function StepProfileContact() {
         placeholder='"Guiding the Himalayas for 8 years"'
       />
       {touched.tagline && errors.tagline ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.tagline}
         </Text>
       ) : null}
@@ -314,7 +305,7 @@ export default function StepProfileContact() {
         numberOfLines={5}
       />
       {touched.bio && errors.bio ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.bio}
         </Text>
       ) : null}
@@ -327,7 +318,7 @@ export default function StepProfileContact() {
           <FieldLabel label="Code" />
           <TouchableOpacity
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -351,10 +342,10 @@ export default function StepProfileContact() {
             value={values.phone}
             onChangeText={(v) => setFieldValue("phone", v)}
             placeholder="10-digit mobile number"
-            placeholderTextColor="#B0A898"
+            placeholderTextColor={C.faint}
             keyboardType="phone-pad"
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -368,7 +359,7 @@ export default function StepProfileContact() {
         </View>
       </View>
       {touched.phone && errors.phone ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.phone}
         </Text>
       ) : null}
@@ -381,7 +372,7 @@ export default function StepProfileContact() {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -397,7 +388,7 @@ export default function StepProfileContact() {
         <Switch
           value={whatsappSame}
           onValueChange={toggleWhatsapp}
-          trackColor={{ false: "#C4BDD8", true: C.forestMid }}
+          trackColor={{ false: C.border, true: C.forestMid }}
           thumbColor="#fff"
         />
       </View>
@@ -408,7 +399,7 @@ export default function StepProfileContact() {
             <TouchableOpacity
               onPress={() => setWaCodeOpen(!waCodeOpen)}
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 1.5,
                 borderColor: C.border,
                 borderRadius: 10,
@@ -428,7 +419,7 @@ export default function StepProfileContact() {
                   top: 46,
                   left: 0,
                   width: 190,
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: C.border,
                   borderRadius: 10,
@@ -452,12 +443,12 @@ export default function StepProfileContact() {
               </View>
             )}
           </View>
-          <View style={{ flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
+          <View style={{ flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
             <TextInput
               value={values.whatsapp}
               onChangeText={(v) => setFieldValue("whatsapp", v)}
               placeholder="WhatsApp number"
-              placeholderTextColor="#B0A898"
+              placeholderTextColor={C.faint}
               keyboardType="phone-pad"
               style={{ flex: 1, fontSize: 12, color: C.text, paddingVertical: 10 }}
             />
@@ -474,7 +465,7 @@ export default function StepProfileContact() {
         keyboardType="email-address"
       />
       {touched.email && errors.email ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.email}
         </Text>
       ) : null}
@@ -487,7 +478,7 @@ export default function StepProfileContact() {
         keyboardType="phone-pad"
       />
       {touched.emergencyContact && errors.emergencyContact ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.emergencyContact}
         </Text>
       ) : null}
@@ -501,7 +492,7 @@ export default function StepProfileContact() {
         placeholder="e.g. Manali, Himachal Pradesh"
       />
       {touched.baseCity && errors.baseCity ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.baseCity}
         </Text>
       ) : null}
@@ -513,7 +504,7 @@ export default function StepProfileContact() {
         onToggle={(v) => toggleList("regions", v)}
       />
       {touched.regions && errors.regions ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>
           {String(errors.regions)}
         </Text>
       ) : null}
@@ -549,7 +540,7 @@ export default function StepProfileContact() {
         onToggle={(v) => toggleList("languages", v)}
       />
       {touched.languages && errors.languages ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>
           {String(errors.languages)}
         </Text>
       ) : null}

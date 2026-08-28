@@ -1,0 +1,11 @@
+[
+  {
+    "id": "uuid-rt-001",
+    "userId": "uuid-1a2b-3c4d",
+    "tokenHash": "$2a$10$...(bcrypt hash of the raw token)...",
+    "deviceId": "expo-device-token-abc123",
+    "expiresAt": "2026-07-20T10:00:00Z",
+    "revokedAt": null,
+    "createdAt": "2026-06-20T10:00:00Z"
+  }
+]

@@ -1,16 +1,15 @@
+import { Field, NoteCard, SaveBar, SectionLabel } from "@/components/ui/FormKit";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
 const ALL_REGIONS = [
   "Shimla",
@@ -37,17 +36,18 @@ const ALL_REGIONS = [
 
 export default function AreasOperationScreen() {
   const router = useRouter();
-  const [selected, setSelected] = useState<string[]>([
-    "Shimla",
-    "Manali",
-    "Spiti Valley",
-    "Kufri",
-    "Kasauli",
-    "Dharamshala",
-    "Dalhousie",
-    "Chail",
-  ]);
+  const { t } = useTheme();
+  const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const { data: profileData } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
+
+  // Hydrate saved regions from settings.operatingAreas.
+  useEffect(() => {
+    const areas = profileData?.data?.settings?.operatingAreas;
+    if (Array.isArray(areas)) setSelected(areas);
+  }, [profileData]);
+
   const MAX = 20;
   const filtered = ALL_REGIONS.filter(
     (r) =>
@@ -65,224 +65,132 @@ export default function AreasOperationScreen() {
     setSelected((p) => [...p, r]);
     setSearch("");
   }
-  function handleSave() {
-    Alert.alert("Saved", "Areas of operation updated.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+  async function handleSave() {
+    try {
+      await updateProfile({ settings: { operatingAreas: selected } }).unwrap();
+      Alert.alert("Saved", "Areas of operation updated.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (err: any) {
+      Alert.alert("Save failed", err?.data?.message ?? "Please try again.");
+    }
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View
-          style={{
-            backgroundColor: C.navy,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 18,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-            </TouchableOpacity>
-            <View>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-                Areas of Operation
-              </Text>
-              <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-                {selected.length} of {MAX} regions selected
-              </Text>
-            </View>
-          </View>
-        </View>
+        <ScreenHeader
+          title="Areas of Operation"
+          subtitle="Where travellers can find your listings"
+          onBack={() => router.back()}
+        />
 
-        <View
-          style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 14 }}
-        >
-          <View
-            style={{
-              backgroundColor: C.blueBg,
-              borderRadius: 10,
-              padding: 10,
-              flexDirection: "row",
-              gap: 8,
-              marginBottom: 12,
-            }}
-          >
-            <Text style={{ fontSize: 13 }}>📍</Text>
-            <Text
-              style={{ fontSize: 10, color: C.blue, lineHeight: 15, flex: 1 }}
-            >
-              Your listings are discoverable only in selected regions. Max {MAX}{" "}
-              regions.
-            </Text>
-          </View>
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24, paddingTop: 14 }}>
+          <Reveal>
+            <NoteCard tone="accent" icon="mappin">
+              Your listings are discoverable only in selected regions. Max {MAX} regions.
+            </NoteCard>
 
-          <Text style={lblStyle}>Search City or District</Text>
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            style={[inpStyle, { marginBottom: 10 }]}
-            placeholder="🔍  e.g. Manali, Leh, Kufri…"
-            placeholderTextColor={C.muted}
-          />
+            <Field
+              label="Search City or District"
+              value={search}
+              onChangeText={setSearch}
+              placeholder="e.g. Manali, Leh, Kufri…"
+            />
+          </Reveal>
 
           {search.length > 0 && filtered.length > 0 && (
-            <View
-              style={{
-                backgroundColor: "#fff",
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 10,
-                marginBottom: 10,
-                overflow: "hidden",
-              }}
-            >
-              {filtered.slice(0, 6).map((r) => (
+            <GlassCard padded={false} style={{ marginBottom: 10, overflow: "hidden" }}>
+              {filtered.slice(0, 6).map((r, i) => (
                 <TouchableOpacity
                   key={r}
                   onPress={() => addRegion(r)}
                   style={{
-                    padding: 10,
-                    borderBottomWidth: 1,
-                    borderBottomColor: C.border,
+                    padding: 11,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 7,
+                    borderBottomWidth: i < Math.min(filtered.length, 6) - 1 ? 1 : 0,
+                    borderBottomColor: t.lineSoft,
                   }}
                 >
-                  <Text style={{ fontSize: 12, color: C.text }}>+ {r}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-
-          <View
-            style={{
-              height: 140,
-              backgroundColor: "#E8F4E8",
-              borderWidth: 1.5,
-              borderColor: "#B8D4C0",
-              borderRadius: 12,
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              marginBottom: 12,
-            }}
-          >
-            <Text style={{ fontSize: 28 }}>📍🗺️📍</Text>
-            <Text style={{ fontSize: 11, color: "#4A7A5A", fontWeight: "500" }}>
-              Tap map or search to add regions
-            </Text>
-            <Text style={{ fontSize: 9, color: "#6A9A7A" }}>
-              Powered by Google Maps SDK
-            </Text>
-          </View>
-
-          <Text style={[lblStyle, { marginBottom: 8 }]}>
-            Selected Regions ({selected.length}/{MAX})
-          </Text>
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: 6,
-              marginBottom: 10,
-            }}
-          >
-            {selected.map((r) => (
-              <View
-                key={r}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 6,
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
-                  borderRadius: 20,
-                  backgroundColor: C.navy,
-                }}
-              >
-                <Text
-                  style={{ fontSize: 10, color: "#fff", fontWeight: "500" }}
-                >
-                  {r}
-                </Text>
-                <TouchableOpacity onPress={() => removeRegion(r)}>
-                  <Text
-                    style={{ fontSize: 12, color: "rgba(255,255,255,0.5)" }}
-                  >
-                    ×
+                  <Icon name="add" size={13} color={t.accent} />
+                  <Text style={{ fontSize: 12, fontFamily: font.bodyMedium, color: t.text }}>
+                    {r}
                   </Text>
                 </TouchableOpacity>
-              </View>
-            ))}
-          </View>
+              ))}
+            </GlassCard>
+          )}
 
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity onPress={() => router.back()} style={ghostBtn}>
-              <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+          {/* Map placeholder */}
+          <Reveal delay={motion.stagger}>
+            <GlassCard
+              padded={false}
+              style={{
+                height: 140,
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                marginBottom: 12,
+              }}
+            >
+              <View
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: radius.pill,
+                  backgroundColor: t.accentDim,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                Cancel
+                <Icon name="mappin" size={22} color={t.accent} />
+              </View>
+              <Text style={{ fontSize: 11, fontFamily: font.bodySemi, color: t.text }}>
+                Tap map or search to add regions
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleSave} style={amberBtn}>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>
-                Save Regions
+              <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: t.faint }}>
+                Powered by Google Maps SDK
               </Text>
-            </TouchableOpacity>
-          </View>
+            </GlassCard>
+
+            <SectionLabel>
+              Selected Regions ({selected.length}/{MAX})
+            </SectionLabel>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+              {selected.map((r) => (
+                <View
+                  key={r}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 6,
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: radius.pill,
+                    backgroundColor: t.accent,
+                  }}
+                >
+                  <Text style={{ fontSize: 10.5, fontFamily: font.bodyBold, color: t.onAccent }}>
+                    {r}
+                  </Text>
+                  <TouchableOpacity onPress={() => removeRegion(r)} hitSlop={6}>
+                    <Icon name="close" size={11} color={t.onAccent} weight="bold" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+
+            <SaveBar onCancel={() => router.back()} onSave={handleSave} saveLabel="Save Regions" />
+          </Reveal>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const lblStyle = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 4,
-};
-const inpStyle = {
-  backgroundColor: "#fff",
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  paddingHorizontal: 12,
-  paddingVertical: 9,
-  fontSize: 12,
-  color: C.text,
-  minHeight: 36,
-};
-const ghostBtn = {
-  flex: 1,
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  padding: 12,
-  alignItems: "center" as const,
-};
-const amberBtn = {
-  flex: 1,
-  backgroundColor: C.amber,
-  borderRadius: 10,
-  padding: 12,
-  alignItems: "center" as const,
-};

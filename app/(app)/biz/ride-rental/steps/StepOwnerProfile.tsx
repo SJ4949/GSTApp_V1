@@ -1,3 +1,4 @@
+import CachedImage from "@/components/CachedImage";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import React, { useRef, useState } from "react";
@@ -11,19 +12,11 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import {
-  AMBER,
-  BORDER,
-  BURNT_MID,
-  CREAM,
-  GREEN,
-  GREEN_BG,
-  MUTED,
-  TEXT,
-} from "../constants/colors";
 import { useRRForm } from "../form/RideRentalFormik";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
+  const C = useStepColors();
   return (
     <TouchableOpacity
       onPress={onToggle}
@@ -31,7 +24,7 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
         width: 38,
         height: 22,
         borderRadius: 11,
-        backgroundColor: value ? BURNT_MID : "#C8C0B4",
+        backgroundColor: value ? C.forestMid : C.border,
         position: "relative",
       }}
     >
@@ -40,7 +33,7 @@ function Toggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
           width: 18,
           height: 18,
           borderRadius: 9,
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           position: "absolute",
           top: 2,
           left: value ? 18 : 2,
@@ -59,14 +52,15 @@ function Field({
   placeholder,
   multiline,
 }: any) {
+  const C = useStepColors();
   return (
     <View style={{ marginBottom: 11 }}>
-      <Text style={lbl}>
-        {label} {req && <Text style={{ color: AMBER }}>*</Text>}
+      <Text style={lbl(C)}>
+        {label} {req && <Text style={{ color: C.amber }}>*</Text>}
         {opt && (
           <Text
             style={{
-              color: "#B0AA9E",
+              color: C.muted,
               fontWeight: "400",
               textTransform: "none",
               fontSize: 9,
@@ -81,15 +75,16 @@ function Field({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={MUTED}
+        placeholderTextColor={C.muted}
         multiline={multiline}
-        style={[inp, multiline && { minHeight: 70, textAlignVertical: "top" }]}
+        style={[inp(C), multiline && { minHeight: 70, textAlignVertical: "top" }]}
       />
     </View>
   );
 }
 
 export default function StepOwnerProfile() {
+  const C = useStepColors();
   const COUNTRY_CODES = [
     { flag: "🇮🇳", code: "+91", country: "India" },
     { flag: "🇺🇸", code: "+1", country: "USA" },
@@ -170,13 +165,13 @@ export default function StepOwnerProfile() {
   }
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: CREAM }}
+      style={{ flex: 1, backgroundColor: C.cream }}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
     >
       {/* Profile photo */}
-      <Text style={secDiv}>Profile photo / company logo</Text>
+      <Text style={secDiv(C)}>Profile photo / company logo</Text>
       <View
         style={{
           flexDirection: "row",
@@ -190,17 +185,17 @@ export default function StepOwnerProfile() {
             width: 68,
             height: 68,
             borderRadius: 34,
-            backgroundColor: "#E8D5C0",
+            backgroundColor: C.amberLight,
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 2,
-            borderColor: BORDER,
+            borderColor: C.border,
             overflow: "hidden",
           }}
         >
           {values.profilePhoto ? (
-            <Image
-              source={{ uri: values.profilePhoto }}
+            <CachedImage
+              uri={values.profilePhoto}
               style={{
                 width: "100%",
                 height: "100%",
@@ -215,19 +210,19 @@ export default function StepOwnerProfile() {
             style={{
               fontSize: 12,
               fontWeight: "500",
-              color: TEXT,
+              color: C.text,
               marginBottom: 3,
             }}
           >
             Company logo or owner photo
           </Text>
-          <Text style={{ fontSize: 10, color: MUTED, marginBottom: 8 }}>
+          <Text style={{ fontSize: 10, color: C.muted, marginBottom: 8 }}>
             Square · min 400×400px
           </Text>
           <TouchableOpacity
             onPress={handlePickImage}
             style={{
-              backgroundColor: BURNT_MID,
+              backgroundColor: C.forestMid,
               borderRadius: 8,
               paddingHorizontal: 14,
               paddingVertical: 7,
@@ -243,7 +238,7 @@ export default function StepOwnerProfile() {
       {/* Info */}
       <View
         style={{
-          backgroundColor: "#E8F1FB",
+          backgroundColor: C.blueBg,
           borderRadius: 10,
           padding: 10,
           flexDirection: "row",
@@ -253,7 +248,7 @@ export default function StepOwnerProfile() {
       >
         <Text style={{ fontSize: 13 }}>💡</Text>
         <Text
-          style={{ fontSize: 10, color: "#1565C0", flex: 1, lineHeight: 16 }}
+          style={{ fontSize: 10, color: C.blue, flex: 1, lineHeight: 16 }}
         >
           Your <Text style={{ fontWeight: "700" }}>full legal name</Text> is for
           verification. Your{" "}
@@ -262,7 +257,7 @@ export default function StepOwnerProfile() {
         </Text>
       </View>
 
-      <Text style={secDiv}>Name details</Text>
+      <Text style={secDiv(C)}>Name details</Text>
       <Field
         label="Full legal name"
         req
@@ -294,13 +289,13 @@ export default function StepOwnerProfile() {
         multiline
       />
 
-      <Text style={secDiv}>Contact details</Text>
+      <Text style={secDiv(C)}>Contact details</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
         <View style={{ flex: 1 }}>
-          <Text style={lbl}>Mobile number *</Text>
+          <Text style={lbl(C)}>Mobile number *</Text>
           <View
             style={[
-              inp,
+              inp(C),
               {
                 flexDirection: "row",
                 alignItems: "center",
@@ -325,14 +320,14 @@ export default function StepOwnerProfile() {
                 gap: 4,
                 paddingRight: 10,
                 borderRightWidth: 1,
-                borderRightColor: BORDER,
+                borderRightColor: C.border,
               }}
             >
               <Text style={{ fontSize: 14 }}>{selectedCountry.flag}</Text>
-              <Text style={{ fontSize: 12, color: TEXT, fontWeight: "500" }}>
+              <Text style={{ fontSize: 12, color: C.text, fontWeight: "500" }}>
                 {selectedCountry.code}
               </Text>
-              <Text style={{ fontSize: 9, color: MUTED }}>▼</Text>
+              <Text style={{ fontSize: 9, color: C.muted }}>▼</Text>
             </TouchableOpacity>
 
             {/* Phone input */}
@@ -340,16 +335,16 @@ export default function StepOwnerProfile() {
               value={values.mobile}
               onChangeText={(v) => setField("mobile", v)}
               placeholder="98202 34567"
-              placeholderTextColor={MUTED}
-              style={{ paddingStart: 10, flex: 1, fontSize: 12, color: TEXT }}
+              placeholderTextColor={C.muted}
+              style={{ paddingStart: 10, flex: 1, fontSize: 12, color: C.text }}
               keyboardType="phone-pad"
             />
 
             <Text
               style={{
                 fontSize: 9,
-                backgroundColor: GREEN_BG,
-                color: GREEN,
+                backgroundColor: C.greenBg,
+                color: C.green,
                 paddingHorizontal: 6,
                 paddingVertical: 2,
                 borderRadius: 5,
@@ -377,10 +372,10 @@ export default function StepOwnerProfile() {
                         top: dropdownPos.y,
                         left: dropdownPos.x,
                         width: 200,
-                        backgroundColor: "#fff",
+                        backgroundColor: C.surface,
                         borderRadius: 10,
                         borderWidth: 1.5,
-                        borderColor: BORDER,
+                        borderColor: C.border,
                         overflow: "hidden",
                         shadowColor: "#000",
                         shadowOffset: { width: 0, height: 6 },
@@ -403,7 +398,7 @@ export default function StepOwnerProfile() {
                             paddingHorizontal: 12,
                             paddingVertical: 9,
                             borderTopWidth: i === 0 ? 0 : 1,
-                            borderTopColor: BORDER,
+                            borderTopColor: C.border,
                             backgroundColor:
                               selectedCountry.country === c.country
                                 ? "#F9F5F0"
@@ -414,14 +409,14 @@ export default function StepOwnerProfile() {
                           <Text
                             style={{
                               fontSize: 12,
-                              color: TEXT,
+                              color: C.text,
                               fontWeight: "500",
                               flex: 1,
                             }}
                           >
                             {c.country}
                           </Text>
-                          <Text style={{ fontSize: 12, color: MUTED }}>
+                          <Text style={{ fontSize: 12, color: C.muted }}>
                             {c.code}
                           </Text>
                         </TouchableOpacity>
@@ -440,9 +435,9 @@ export default function StepOwnerProfile() {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
-          borderColor: BORDER,
+          borderColor: C.border,
           borderRadius: 10,
           paddingHorizontal: 12,
           paddingVertical: 10,
@@ -450,8 +445,8 @@ export default function StepOwnerProfile() {
         }}
       >
         <View style={{ flex: 1, marginRight: 10 }}>
-          <Text style={{ fontSize: 12, fontWeight: "500", color: TEXT }}>WhatsApp same as mobile</Text>
-          <Text style={{ fontSize: 10, color: MUTED, marginTop: 1 }}>Uses the mobile number entered above</Text>
+          <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>WhatsApp same as mobile</Text>
+          <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>Uses the mobile number entered above</Text>
         </View>
         <Toggle value={whatsappSame} onToggle={() => toggleWhatsapp(!whatsappSame)} />
       </View>
@@ -460,23 +455,23 @@ export default function StepOwnerProfile() {
           <View style={{ width: 84 }}>
             <TouchableOpacity
               onPress={() => setWaCodeOpen(!waCodeOpen)}
-              style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 10, height: 38, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 4 }}
+              style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 10, height: 38, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 4 }}
             >
               <Text style={{ fontSize: 14 }}>{waCode.flag}</Text>
-              <Text style={{ fontSize: 12, color: TEXT, fontWeight: "500" }}>{waCode.code}</Text>
-              <Text style={{ fontSize: 9, color: MUTED }}>▼</Text>
+              <Text style={{ fontSize: 12, color: C.text, fontWeight: "500" }}>{waCode.code}</Text>
+              <Text style={{ fontSize: 9, color: C.muted }}>▼</Text>
             </TouchableOpacity>
             {waCodeOpen && (
-              <View style={{ position: "absolute", top: 44, left: 0, width: 190, backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, overflow: "hidden", zIndex: 200, elevation: 20 }}>
+              <View style={{ position: "absolute", top: 44, left: 0, width: 190, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, overflow: "hidden", zIndex: 200, elevation: 20 }}>
                 {COUNTRY_CODES.map((c, i) => (
                   <TouchableOpacity
                     key={c.country}
                     onPress={() => { setWaCode(c); setWaCodeOpen(false); }}
-                    style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: BORDER, backgroundColor: waCode.country === c.country ? "#F9F5F0" : "#fff" }}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.border, backgroundColor: waCode.country === c.country ? "#F9F5F0" : C.surface }}
                   >
                     <Text style={{ fontSize: 16 }}>{c.flag}</Text>
-                    <Text style={{ fontSize: 12, color: TEXT, flex: 1 }}>{c.country}</Text>
-                    <Text style={{ fontSize: 12, color: MUTED }}>{c.code}</Text>
+                    <Text style={{ fontSize: 12, color: C.text, flex: 1 }}>{c.country}</Text>
+                    <Text style={{ fontSize: 12, color: C.muted }}>{c.code}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -486,8 +481,8 @@ export default function StepOwnerProfile() {
             value={values.whatsapp}
             onChangeText={(v) => setField("whatsapp", v)}
             placeholder="WhatsApp number"
-            placeholderTextColor={MUTED}
-            style={{ flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 12, fontSize: 12, color: TEXT, height: 38 }}
+            placeholderTextColor={C.muted}
+            style={{ flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, fontSize: 12, color: C.text, height: 38 }}
             keyboardType="phone-pad"
           />
         </View>
@@ -508,7 +503,7 @@ export default function StepOwnerProfile() {
         placeholder="For breakdowns & emergencies during rental…"
       />
 
-      <Text style={secDiv}>Business address & pickup hub</Text>
+      <Text style={secDiv(C)}>Business address & pickup hub</Text>
       <Field
         label="Office / garage address"
         req
@@ -518,32 +513,32 @@ export default function StepOwnerProfile() {
       />
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
         <View style={{ flex: 1 }}>
-          <Text style={lbl}>City *</Text>
+          <Text style={lbl(C)}>City *</Text>
           <TextInput
             value={values.city}
             onChangeText={(v) => setField("city", v)}
-            style={inp}
+            style={inp(C)}
             placeholder="Goa"
-            placeholderTextColor={MUTED}
+            placeholderTextColor={C.muted}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={lbl}>PIN code *</Text>
+          <Text style={lbl(C)}>PIN code *</Text>
           <TextInput
             value={values.pin}
             onChangeText={(v) => setField("pin", v)}
-            style={inp}
+            style={inp(C)}
             placeholder="403516"
-            placeholderTextColor={MUTED}
+            placeholderTextColor={C.muted}
             keyboardType="number-pad"
           />
         </View>
       </View>
       <View style={{ marginBottom: 14 }}>
-        <Text style={lbl}>GPS location of pickup point *</Text>
+        <Text style={lbl(C)}>GPS location of pickup point *</Text>
         <TouchableOpacity
           style={[
-            inp,
+            inp(C),
             {
               flexDirection: "row",
               alignItems: "center",
@@ -551,7 +546,7 @@ export default function StepOwnerProfile() {
             },
           ]}
         >
-          <Text style={{ fontSize: 11, color: BURNT_MID }}>
+          <Text style={{ fontSize: 11, color: C.forestMid }}>
             📍{" "}
             {values.gpsLat
               ? `${values.gpsLat}° N, ${values.gpsLng}° E · Pinned`
@@ -560,7 +555,7 @@ export default function StepOwnerProfile() {
         </TouchableOpacity>
       </View>
 
-      <Text style={secDiv}>Online presence (optional)</Text>
+      <Text style={secDiv(C)}>Online presence (optional)</Text>
       <Field
         label="Website"
         value={values.website}
@@ -580,30 +575,30 @@ export default function StepOwnerProfile() {
         placeholder="Page URL…"
       />
 
-      <Text style={secDiv}>Operating hours *</Text>
+      <Text style={secDiv(C)}>Operating hours *</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
         <View style={{ flex: 1 }}>
-          <Text style={lbl}>Opens at</Text>
+          <Text style={lbl(C)}>Opens at</Text>
           <TouchableOpacity
             style={[
-              inp,
+              inp(C),
               { justifyContent: "space-between", flexDirection: "row" },
             ]}
           >
-            <Text style={{ fontSize: 12, color: TEXT }}>{values.opensAt}</Text>
-            <Text style={{ color: MUTED }}>›</Text>
+            <Text style={{ fontSize: 12, color: C.text }}>{values.opensAt}</Text>
+            <Text style={{ color: C.muted }}>›</Text>
           </TouchableOpacity>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={lbl}>Closes at</Text>
+          <Text style={lbl(C)}>Closes at</Text>
           <TouchableOpacity
             style={[
-              inp,
+              inp(C),
               { justifyContent: "space-between", flexDirection: "row" },
             ]}
           >
-            <Text style={{ fontSize: 12, color: TEXT }}>{values.closesAt}</Text>
-            <Text style={{ color: MUTED }}>›</Text>
+            <Text style={{ fontSize: 12, color: C.text }}>{values.closesAt}</Text>
+            <Text style={{ color: C.muted }}>›</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -630,19 +625,19 @@ export default function StepOwnerProfile() {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
-            borderColor: BORDER,
+            borderColor: C.border,
             borderRadius: 10,
             padding: 11,
             marginBottom: 8,
           }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, fontWeight: "500", color: TEXT }}>
+            <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>
               {row.title}
             </Text>
-            <Text style={{ fontSize: 10, color: MUTED }}>{row.sub}</Text>
+            <Text style={{ fontSize: 10, color: C.muted }}>{row.sub}</Text>
           </View>
           <Toggle
             value={(values as any)[row.field]}
@@ -663,7 +658,7 @@ export default function StepOwnerProfile() {
           <View
             style={{
               width: "100%",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderRadius: 18,
               overflow: "hidden",
             }}
@@ -672,14 +667,14 @@ export default function StepOwnerProfile() {
               style={{
                 padding: 14,
                 borderBottomWidth: 1,
-                borderBottomColor: BORDER,
+                borderBottomColor: C.border,
               }}
             >
               <Text
                 style={{
                   fontSize: 15,
                   fontWeight: "600",
-                  color: TEXT,
+                  color: C.text,
                 }}
               >
                 Crop Profile Photo
@@ -694,14 +689,14 @@ export default function StepOwnerProfile() {
                   padding: 20,
                 }}
               >
-                <Image
-                  source={{ uri: tempImage }}
+                <CachedImage
+                  uri={tempImage}
                   style={{
                     width: 260,
                     height: 260,
                     borderRadius: 12,
                   }}
-                  resizeMode="cover"
+                  contentFit="cover"
                 />
 
                 {/* Fake crop guide */}
@@ -712,7 +707,7 @@ export default function StepOwnerProfile() {
                     width: 220,
                     height: 220,
                     borderWidth: 2,
-                    borderColor: "#fff",
+                    borderColor: C.surface,
                   }}
                 />
               </View>
@@ -733,20 +728,20 @@ export default function StepOwnerProfile() {
                 style={{
                   flex: 1,
                   borderWidth: 1.5,
-                  borderColor: BORDER,
+                  borderColor: C.border,
                   borderRadius: 10,
                   paddingVertical: 12,
                   alignItems: "center",
                 }}
               >
-                <Text style={{ color: TEXT, fontWeight: "600" }}>Cancel</Text>
+                <Text style={{ color: C.text, fontWeight: "600" }}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={handleCropImage}
                 style={{
                   flex: 1,
-                  backgroundColor: BURNT_MID,
+                  backgroundColor: C.forestMid,
                   borderRadius: 10,
                   paddingVertical: 12,
                   alignItems: "center",
@@ -764,34 +759,34 @@ export default function StepOwnerProfile() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
-  color: MUTED,
+  color: C.muted,
   marginBottom: 8,
   marginTop: 4,
   paddingBottom: 4,
   borderBottomWidth: 1,
-  borderBottomColor: BORDER,
-};
-const lbl = {
+  borderBottomColor: C.border,
+});
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
-  color: MUTED,
+  color: C.muted,
   marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff",
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface,
   borderWidth: 1.5,
-  borderColor: BORDER,
+  borderColor: C.border,
   borderRadius: 10,
   paddingHorizontal: 12,
   paddingVertical: 9,
   fontSize: 12,
-  color: TEXT,
+  color: C.text,
   minHeight: 38,
-};
+});

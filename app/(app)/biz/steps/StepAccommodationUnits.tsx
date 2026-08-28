@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ScrollView,
@@ -8,8 +9,9 @@ import {
 } from "react-native";
 import { useListingForm } from "../form/ListingFormik";
 import type { AccommodationUnit } from "../types";
+import { useStepColors } from "@/theme/stepColors";
 
-const TEAL = "#0A6B6E";
+const TEAL = "#0E8FA4";
 const TEAL_LIGHT = "#E6F4F4";
 const TEAL_MID = "#B2D8D8";
 
@@ -44,6 +46,7 @@ const DEFAULT_DORM: AccommodationUnit = {
 };
 
 export default function StepAccommodationUnits() {
+  const C = useStepColors();
   const { values, setFieldValue } = useListingForm();
   const [selectedType, setSelectedType] = useState<"dormitory" | "private">("dormitory");
   const units = values.accommodationUnits ?? [];
@@ -97,18 +100,18 @@ export default function StepAccommodationUnits() {
           className="flex-1 rounded-[12px] items-center justify-center py-[16px]"
           style={{
             borderWidth: 1.5,
-            borderColor: selectedType === "dormitory" ? TEAL : "#cbd5e1",
-            backgroundColor: selectedType === "dormitory" ? TEAL_LIGHT : "#fff",
+            borderColor: selectedType === "dormitory" ? TEAL : C.border,
+            backgroundColor: selectedType === "dormitory" ? TEAL_LIGHT : C.surface,
           }}
         >
           <Text style={{ fontSize: 24, marginBottom: 6 }}>🛏️</Text>
           <Text
             className="text-[12px] font-bold"
-            style={{ color: selectedType === "dormitory" ? TEAL : "#334155" }}
+            style={{ color: selectedType === "dormitory" ? TEAL : C.text }}
           >
             Dormitory
           </Text>
-          <Text className="text-[10px] text-slate-400 mt-[2px] text-center">
+          <Text className="text-[10px] text-day-faint dark:text-night-faint mt-[2px] text-center">
             Per bed / night{"\n"}Triggers Step 5A
           </Text>
         </TouchableOpacity>
@@ -118,18 +121,18 @@ export default function StepAccommodationUnits() {
           className="flex-1 rounded-[12px] items-center justify-center py-[16px]"
           style={{
             borderWidth: 1.5,
-            borderColor: selectedType === "private" ? TEAL : "#cbd5e1",
-            backgroundColor: selectedType === "private" ? TEAL_LIGHT : "#fff",
+            borderColor: selectedType === "private" ? TEAL : C.border,
+            backgroundColor: selectedType === "private" ? TEAL_LIGHT : C.surface,
           }}
         >
           <Text style={{ fontSize: 24, marginBottom: 6 }}>🚪</Text>
           <Text
             className="text-[12px] font-bold"
-            style={{ color: selectedType === "private" ? TEAL : "#334155" }}
+            style={{ color: selectedType === "private" ? TEAL : C.text }}
           >
             Private Room
           </Text>
-          <Text className="text-[10px] text-slate-400 mt-[2px] text-center">
+          <Text className="text-[10px] text-day-faint dark:text-night-faint mt-[2px] text-center">
             Per room / night{"\n"}Skips 5A
           </Text>
         </TouchableOpacity>
@@ -175,6 +178,7 @@ function UnitCard({
   onRemove: () => void;
   onEditBeds: () => void;
 }) {
+  const C = useStepColors();
   const isDorm = unit.unitType === "dormitory";
 
   const genderBadge =
@@ -187,7 +191,7 @@ function UnitCard({
   return (
     <View
       className="rounded-[14px] overflow-hidden mb-[12px]"
-      style={{ borderWidth: 1, borderColor: "#e2e8f0" }}
+      style={{ borderWidth: 1, borderColor: C.border }}
     >
       {/* Header */}
       <View
@@ -195,8 +199,8 @@ function UnitCard({
         style={{ backgroundColor: isDorm ? TEAL_MID : "#D8E8D0" }}
       >
         <View>
-          <Text className="text-slate-800 font-bold text-[14px]">{unit.unitName || (isDorm ? "Dormitory" : "Private Room")}</Text>
-          <Text className="text-slate-500 text-[11px] mt-[2px]">
+          <Text className="text-day-text dark:text-night-text font-bold text-[14px]">{unit.unitName || (isDorm ? "Dormitory" : "Private Room")}</Text>
+          <Text className="text-day-muted dark:text-night-muted text-[11px] mt-[2px]">
             {isDorm
               ? `${unit.dormCount} dorm${unit.dormCount !== 1 ? "s" : ""} × ${unit.bedCount} beds = ${unit.dormCount * unit.bedCount} beds`
               : "Private room"}
@@ -214,29 +218,29 @@ function UnitCard({
             </View>
           )}
           {!isDorm && (
-            <View className="bg-blue-100 rounded-full px-[8px] py-[3px]">
-              <Text className="text-blue-700 text-[10px] font-bold">🚪 Private</Text>
+            <View className="bg-day-accent-dim dark:bg-night-accent-dim rounded-full px-[8px] py-[3px]">
+              <Text className="text-day-accent dark:text-night-accent text-[10px] font-bold">🚪 Private</Text>
             </View>
           )}
           {unit.step5ADone && (
-            <View className="bg-green-100 rounded-full px-[8px] py-[3px]">
-              <Text className="text-green-700 text-[10px] font-bold">✓ 5A Done</Text>
+            <View className="bg-day-ok-dim dark:bg-night-ok-dim rounded-full px-[8px] py-[3px]">
+              <Text className="text-day-ok dark:text-night-ok text-[10px] font-bold">✓ 5A Done</Text>
             </View>
           )}
         </View>
       </View>
 
       {/* Stats */}
-      <View className="px-[14px] py-[10px] bg-white">
+      <View className="px-[14px] py-[10px] bg-day-surface dark:bg-night-surface">
         <View className="flex-row gap-[8px] mb-[10px]">
           {[
             { label: "Price", value: unit.pricePerBed ? `₹${unit.pricePerBed}/${isDorm ? "bed" : "rm"}` : "—" },
             { label: "Bed type", value: unit.bedType || "—" },
             { label: "Bathroom", value: unit.bathroomType === "ensuite" ? "Ensuite" : unit.bathroomType === "shared" ? "Shared" : "Pod" },
           ].map((stat) => (
-            <View key={stat.label} className="flex-1 items-center bg-slate-50 rounded-[8px] py-[8px]">
-              <Text className="text-slate-400 text-[10px] font-bold uppercase tracking-wide">{stat.label}</Text>
-              <Text className="text-slate-700 text-[12px] font-semibold mt-[2px]">{stat.value}</Text>
+            <View key={stat.label} className="flex-1 items-center bg-day-ground dark:bg-night-ground rounded-[8px] py-[8px]">
+              <Text className="text-day-faint dark:text-night-faint text-[10px] font-bold uppercase tracking-wide">{stat.label}</Text>
+              <Text className="text-day-text dark:text-night-text text-[12px] font-semibold mt-[2px]">{stat.value}</Text>
             </View>
           ))}
         </View>
@@ -252,14 +256,14 @@ function UnitCard({
         {/* Actions */}
         <View className="flex-row gap-[8px]">
           <TouchableOpacity
-            className="flex-1 border border-slate-200 rounded-[8px] py-[8px] items-center"
+            className="flex-1 border border-day-line dark:border-night-line rounded-[8px] py-[8px] items-center"
           >
-            <Text className="text-slate-600 text-[12px] font-semibold">✏️ Edit</Text>
+            <Text className="text-day-muted dark:text-night-muted text-[12px] font-semibold">✏️ Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-1 border border-slate-200 rounded-[8px] py-[8px] items-center"
+            className="flex-1 border border-day-line dark:border-night-line rounded-[8px] py-[8px] items-center"
           >
-            <Text className="text-slate-600 text-[12px] font-semibold">📋 Clone</Text>
+            <Text className="text-day-muted dark:text-night-muted text-[12px] font-semibold">📋 Clone</Text>
           </TouchableOpacity>
           {isDorm && (
             <TouchableOpacity
@@ -272,9 +276,9 @@ function UnitCard({
           )}
           <TouchableOpacity
             onPress={onRemove}
-            className="border border-red-200 rounded-[8px] px-[12px] py-[8px] items-center"
+            className="border border-day-bad dark:border-night-bad rounded-[8px] px-[12px] py-[8px] items-center"
           >
-            <Text className="text-red-400 text-[12px] font-semibold">✕</Text>
+            <Icon name="close" size={13} color={C.muted} weight="bold" />
           </TouchableOpacity>
         </View>
       </View>
@@ -284,8 +288,8 @@ function UnitCard({
 
 function AmenityBadge({ label }: { label: string }) {
   return (
-    <View className="bg-slate-100 rounded-full px-[8px] py-[3px]">
-      <Text className="text-slate-600 text-[10px]">{label}</Text>
+    <View className="bg-day-glass dark:bg-night-glass rounded-full px-[8px] py-[3px]">
+      <Text className="text-day-muted dark:text-night-muted text-[10px]">{label}</Text>
     </View>
   );
 }
@@ -293,8 +297,8 @@ function AmenityBadge({ label }: { label: string }) {
 function SectionLabel({ label, required }: { label: string; required?: boolean }) {
   return (
     <View className="flex-row items-center gap-[4px] mb-[10px]">
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">{label}</Text>
-      {required && <Text className="text-red-500 text-[11px] font-bold">*</Text>}
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">{label}</Text>
+      {required && <Text className="text-day-bad dark:text-night-bad text-[11px] font-bold">*</Text>}
     </View>
   );
 }

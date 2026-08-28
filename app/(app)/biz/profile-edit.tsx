@@ -1,365 +1,305 @@
+import CachedImage from "@/components/CachedImage";
+import { Chip, Field, NoteCard, SaveBar, SectionLabel } from "@/components/ui/FormKit";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useImageUpload } from "@/hooks/useImageUpload";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { selectCurrentUser } from "@/store/authSlice";
+import { useAppSelector } from "@/store/hooks";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
-const CATEGORY_TAGS = [
-  { id: "hotel", label: "🏨 Hotel" },
-  { id: "trek", label: "🏕️ Trek Guide" },
-  { id: "cab", label: "🚕 Cab / Taxi" },
-  { id: "adventure", label: "🪂 Adventure" },
-  { id: "travel", label: "✈️ Travel Agent" },
+const CATEGORY_TAGS: { id: string; label: string; icon: IconName }[] = [
+  { id: "hotel", label: "Hotel", icon: "hotel" },
+  { id: "trek", label: "Trek Guide", icon: "trek_guide" },
+  { id: "cab", label: "Cab / Taxi", icon: "taxi_driver" },
+  { id: "adventure", label: "Adventure", icon: "adventure_activity" },
+  { id: "travel", label: "Travel Agent", icon: "travel_agent" },
 ];
 
 export default function ProfileEditScreen() {
   const router = useRouter();
-  const [businessName, setBusinessName] = useState("Himalayan Ventures");
+  const { t } = useTheme();
+  const user = useAppSelector(selectCurrentUser);
+  const { data: profileData, refetch } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
+  const { pickAndUpload, uploading } = useImageUpload();
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(user?.coverUrl ?? null);
+  const [businessName, setBusinessName] = useState(user?.businessName ?? "My Business");
   const [tagline, setTagline] = useState("");
-  const [bio, setBio] = useState(
-    "Award-winning trek guide & adventure operator based in Shimla since 2018. We specialize in high-altitude treks and Spiti valley expeditions.",
-  );
+  const [bio, setBio] = useState("");
   const [gst, setGst] = useState("");
-  const [selectedTags, setSelectedTags] = useState<string[]>([
-    "hotel",
-    "trek",
-    "cab",
-  ]);
+  const [selectedTags, setSelectedTags] = useState<string[]>(["hotel", "trek", "cab"]);
+
+  // Hydrate the settings-backed fields once the profile loads.
+  useEffect(() => {
+    const bp = profileData?.data?.settings?.businessProfile;
+    if (!bp) return;
+    if (bp.tagline != null) setTagline(bp.tagline);
+    if (bp.bio != null) setBio(bp.bio);
+    if (bp.gst != null) setGst(bp.gst);
+    if (Array.isArray(bp.categories)) setSelectedTags(bp.categories);
+  }, [profileData]);
 
   function toggleTag(id: string) {
     setSelectedTags((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
   }
 
-  function handleSave() {
-    Alert.alert("Saved", "Business profile updated successfully.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+  /**
+   * Persist the new image. Goes through the RTK mutation rather than a raw
+   * fetch so the Profile tab's cached user updates too — the old raw call
+   * saved the image but left the rest of the app showing the previous one,
+   * and its `catch {}` hid every failure.
+   */
+  async function saveImage(field: "avatarUrl" | "coverUrl", url: string) {
+    try {
+      await updateProfile({ [field]: url }).unwrap();
+      refetch();
+    } catch (err: any) {
+      Alert.alert(
+        "Could not save image",
+        err?.data?.error ?? err?.data?.message ?? "The image uploaded but could not be saved to your profile.",
+      );
+    }
   }
 
+  async function handlePickAvatar() {
+    const url = await pickAndUpload();
+    if (!url) return; // cancelled, or the hook already explained the failure
+    setAvatarUrl(url);
+    await saveImage("avatarUrl", url);
+  }
+
+  async function handlePickCover() {
+    const url = await pickAndUpload();
+    if (!url) return;
+    setCoverUrl(url);
+    await saveImage("coverUrl", url);
+  }
+
+  async function handleSave() {
+    try {
+      await updateProfile({
+        businessName,
+        settings: {
+          businessProfile: { tagline, bio, gst, categories: selectedTags },
+        },
+      }).unwrap();
+      Alert.alert("Saved", "Business profile updated successfully.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (err: any) {
+      Alert.alert("Save failed", err?.data?.message ?? "Please try again.");
+    }
+  }
+
+  const initials = businessName
+    .split(" ")
+    .map((w: string) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View
-          style={{
-            backgroundColor: C.navy,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 18,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 10,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-            </TouchableOpacity>
-            <View>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-                Business Profile
-              </Text>
-              <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-                Edit name, bio, logo & cover
-              </Text>
-            </View>
-          </View>
+        <ScreenHeader
+          title="Business Profile"
+          subtitle="Name, bio, logo & cover photo"
+          onBack={() => router.back()}
+        />
 
-          {/* Cover image strip */}
-          <TouchableOpacity
+        {/* ── Cover image strip ── */}
+        <View style={{ paddingHorizontal: space.lg, paddingTop: 12 }}>
+          <PressableScale
+            onPress={handlePickCover}
+            disabled={uploading}
             style={{
-              height: 80,
-              backgroundColor: "#2E4A63",
-              borderRadius: 12,
-              alignItems: "center",
-              justifyContent: "center",
-              position: "relative",
+              // Tall enough that the avatar overlapping its bottom edge does
+              // not reach the controls: the CTA sat dead-centre and the avatar
+              // was pulled up onto it, so the two ran into each other.
+              height: 132,
+              backgroundColor: t.imagePlaceholder,
+              borderWidth: 1,
+              borderColor: t.line,
+              borderRadius: radius.md,
+              overflow: "hidden",
             }}
           >
-            <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>
-              📷 Change cover image
-            </Text>
+            {coverUrl ? (
+              <CachedImage
+                uri={coverUrl}
+                style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" }}
+              />
+            ) : null}
+
+            {/* Empty-state hint, kept clear of the avatar's overlap zone */}
+            {!coverUrl && !uploading ? (
+              <View style={{ position: "absolute", top: 26, left: 0, right: 0, alignItems: "center", gap: 4 }}>
+                <Icon name="image" size={22} color={t.faint} />
+                <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.faint }}>
+                  1280×480px or larger
+                </Text>
+              </View>
+            ) : null}
+
+            {/* Action chip — top right, out of the avatar's way */}
             <View
               style={{
                 position: "absolute",
-                bottom: 8,
+                top: 8,
                 right: 8,
-                backgroundColor: "rgba(255,255,255,0.15)",
+                backgroundColor: "rgba(10,15,29,0.62)",
                 borderRadius: 6,
-                paddingHorizontal: 7,
-                paddingVertical: 3,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 5,
               }}
             >
-              <Text style={{ fontSize: 9, color: "#fff" }}>1280×480px min</Text>
+              {uploading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Icon name="camera" size={13} color="#fff" />
+                  <Text style={{ fontSize: 11.5, fontFamily: font.bodySemi, color: "#fff" }}>
+                    {coverUrl ? "Change cover" : "Add cover"}
+                  </Text>
+                </>
+              )}
             </View>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
-        {/* Avatar */}
+        {/* ── Avatar — overlaps the cover's bottom-left, clear of the chip ── */}
         <View
           style={{
-            alignItems: "center",
-            marginTop: -22,
+            alignItems: "flex-start",
+            paddingHorizontal: space.lg + 12,
+            marginTop: -28,
             marginBottom: 10,
             zIndex: 2,
           }}
         >
           <View style={{ position: "relative" }}>
-            <View
+            <PressableScale
+              onPress={handlePickAvatar}
+              disabled={uploading}
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: C.navy,
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                backgroundColor: t.surface,
+                // ring in the page colour, so the avatar reads as sitting on
+                // top of the cover rather than being part of it
                 borderWidth: 3,
-                borderColor: "#fff",
+                borderColor: t.ground,
                 alignItems: "center",
                 justifyContent: "center",
+                overflow: "hidden",
               }}
             >
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-                HV
-              </Text>
-            </View>
-            <TouchableOpacity
+              {avatarUrl ? (
+                <CachedImage uri={avatarUrl} style={{ width: 58, height: 58, borderRadius: 29 }} />
+              ) : (
+                <Text style={{ fontSize: 17, fontFamily: font.display, color: t.accent }}>
+                  {initials}
+                </Text>
+              )}
+            </PressableScale>
+            <View
               style={{
                 position: "absolute",
                 bottom: 0,
                 right: 0,
-                width: 16,
-                height: 16,
-                backgroundColor: C.amber,
-                borderRadius: 8,
-                borderWidth: 2,
-                borderColor: "#fff",
+                width: 20,
+                height: 20,
+                borderRadius: 10,
+                backgroundColor: t.accent,
                 alignItems: "center",
                 justifyContent: "center",
+                borderWidth: 2,
+                borderColor: t.ground,
               }}
             >
-              <Text style={{ fontSize: 7 }}>✏️</Text>
-            </TouchableOpacity>
+              <Icon name="edit" size={9} color={t.onAccent} weight="bold" />
+            </View>
           </View>
         </View>
 
-        {/* Form */}
-        <View style={{ paddingHorizontal: 16, paddingBottom: 24 }}>
-          <FieldGroup label="Business Name" required>
-            <TextInput
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24 }}>
+          <Reveal>
+            <Field
+              label="Business Name"
+              required
               value={businessName}
               onChangeText={setBusinessName}
-              style={inputStyle}
               placeholder="e.g. Himalayan Ventures"
-              placeholderTextColor={C.muted}
             />
-          </FieldGroup>
-
-          <FieldGroup label="Tagline" optional>
-            <TextInput
+            <Field
+              label="Tagline"
+              hint="Optional — shown under your name on the public profile"
               value={tagline}
               onChangeText={setTagline}
-              style={inputStyle}
               placeholder="Your business in one line…"
-              placeholderTextColor={C.muted}
             />
-          </FieldGroup>
-
-          <FieldGroup label="About / Bio" required>
-            <TextInput
+            <Field
+              label="About / Bio"
+              required
               value={bio}
               onChangeText={setBio}
-              style={[inputStyle, { minHeight: 80, textAlignVertical: "top" }]}
               multiline
               placeholder="Describe your business…"
-              placeholderTextColor={C.muted}
             />
-          </FieldGroup>
+          </Reveal>
 
-          {/* Category Tags */}
-          <View style={{ marginBottom: 11 }}>
-            <Text style={labelStyle}>Category Tags</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-              {CATEGORY_TAGS.map((tag) => {
-                const on = selectedTags.includes(tag.id);
-                return (
-                  <TouchableOpacity
-                    key={tag.id}
-                    onPress={() => toggleTag(tag.id)}
-                    style={{
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 20,
-                      borderWidth: 1,
-                      borderColor: on ? C.navy : C.border,
-                      backgroundColor: on ? C.navy : "#fff",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        color: on ? "#fff" : C.text,
-                        fontWeight: on ? "600" : "400",
-                      }}
-                    >
-                      {tag.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+          <Reveal delay={motion.stagger}>
+            <SectionLabel>Category Tags</SectionLabel>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+              {CATEGORY_TAGS.map((tag) => (
+                <Chip
+                  key={tag.id}
+                  label={tag.label}
+                  icon={tag.icon}
+                  selected={selectedTags.includes(tag.id)}
+                  onPress={() => toggleTag(tag.id)}
+                />
+              ))}
             </View>
-          </View>
 
-          <FieldGroup label="GST Number" optional>
-            <TextInput
+            <Field
+              label="GST Number"
+              hint="Optional — only if your business is GST-registered"
               value={gst}
               onChangeText={setGst}
-              style={inputStyle}
               placeholder="29XXXXX1234Z1XX"
-              placeholderTextColor={C.muted}
               autoCapitalize="characters"
             />
-          </FieldGroup>
 
-          {/* Info alert */}
-          <View
-            style={{
-              backgroundColor: C.blueBg,
-              borderRadius: 10,
-              padding: 10,
-              flexDirection: "row",
-              gap: 8,
-              marginBottom: 10,
-            }}
-          >
-            <Text style={{ fontSize: 13 }}>ℹ️</Text>
-            <Text
-              style={{ fontSize: 10, color: C.blue, lineHeight: 15, flex: 1 }}
-            >
-              Changes to business name require re-verification. Admin will
-              review within 24–48h.
-            </Text>
-          </View>
+            <NoteCard tone="accent" icon="shield">
+              Changes to business name require re-verification. Admin will review within 24–48h.
+            </NoteCard>
 
-          {/* Buttons */}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                flex: 1,
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 10,
-                padding: 12,
-                alignItems: "center",
-              }}
-            >
-              <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
-              >
-                Cancel
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleSave}
-              style={{
-                flex: 1,
-                backgroundColor: C.amber,
-                borderRadius: 10,
-                padding: 12,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>
-                Save Changes
-              </Text>
-            </TouchableOpacity>
-          </View>
+            <SaveBar onCancel={() => router.back()} onSave={handleSave} saveLabel="Save Changes" />
+          </Reveal>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-function FieldGroup({
-  label,
-  required,
-  optional,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  optional?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <View style={{ marginBottom: 11 }}>
-      <Text style={labelStyle}>
-        {label}
-        {required && <Text style={{ color: C.amber }}> *</Text>}
-        {optional && (
-          <Text
-            style={{
-              color: "#B8AFA6",
-              fontWeight: "400",
-              textTransform: "none",
-              letterSpacing: 0,
-            }}
-          >
-            {" "}
-            (optional)
-          </Text>
-        )}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-const labelStyle = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 4,
-};
-
-const inputStyle = {
-  backgroundColor: "#fff",
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  paddingHorizontal: 12,
-  paddingVertical: 9,
-  fontSize: 12,
-  color: C.text,
-  minHeight: 36,
-};

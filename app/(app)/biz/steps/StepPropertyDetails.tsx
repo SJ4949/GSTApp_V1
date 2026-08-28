@@ -1,3 +1,5 @@
+import { Icon } from "@/components/ui/Icon";
+import { DataIcon } from "@/components/ui/DataIcon";
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -16,8 +18,10 @@ import {
   INDIAN_STATES,
 } from "../constants";
 import { useListingForm } from "../form/ListingFormik";
+import { useStepColors } from "@/theme/stepColors";
 
 export default function StepPropertyDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, handleChange, handleBlur, errors, touched } =
     useListingForm();
   const [showStatePicker, setShowStatePicker] = useState(false);
@@ -106,11 +110,11 @@ export default function StepPropertyDetails() {
           onChangeText={handleChange("propertyName")}
           onBlur={handleBlur("propertyName")}
           placeholder="Radisson Blu Resort, Goa Cavelossim Beach"
-          placeholderTextColor="#94a3b8"
-          className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px] mb-[4px]"
+          placeholderTextColor={C.faint}
+          className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px] mb-[4px]"
         />
         {touched.propertyName && errors.propertyName && (
-          <Text className="text-red-500 text-[12px] mb-[8px]">
+          <Text className="text-day-bad dark:text-night-bad text-[12px] mb-[8px]">
             {errors.propertyName}
           </Text>
         )}
@@ -123,11 +127,11 @@ export default function StepPropertyDetails() {
           onChangeText={handleChange("tagline")}
           onBlur={handleBlur("tagline")}
           placeholder='e.g. "Beachfront bliss in the heart of Goa"'
-          placeholderTextColor="#94a3b8"
-          className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px] mb-[4px]"
+          placeholderTextColor={C.faint}
+          className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px] mb-[4px]"
         />
         {touched.tagline && errors.tagline && (
-          <Text className="text-red-500 text-[12px] mb-[8px]">
+          <Text className="text-day-bad dark:text-night-bad text-[12px] mb-[8px]">
             {errors.tagline}
           </Text>
         )}
@@ -140,15 +144,15 @@ export default function StepPropertyDetails() {
           onChangeText={handleChange("description")}
           onBlur={handleBlur("description")}
           placeholder="Describe ambiance, key amenities & guest experience..."
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={C.faint}
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[14px] mb-[4px]"
+          className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[14px] mb-[4px]"
           style={{ minHeight: 100 }}
         />
         {touched.description && errors.description && (
-          <Text className="text-red-500 text-[12px] mb-[8px]">
+          <Text className="text-day-bad dark:text-night-bad text-[12px] mb-[8px]">
             {errors.description}
           </Text>
         )}
@@ -163,11 +167,11 @@ export default function StepPropertyDetails() {
               onChangeText={handleChange("city")}
               onBlur={handleBlur("city")}
               placeholder="City"
-              placeholderTextColor="#94a3b8"
-              className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px]"
+              placeholderTextColor={C.faint}
+              className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px]"
             />
             {touched.city && errors.city && (
-              <Text className="text-red-500 text-[11px] mt-[4px]">
+              <Text className="text-day-bad dark:text-night-bad text-[11px] mt-[4px]">
                 {errors.city}
               </Text>
             )}
@@ -176,7 +180,7 @@ export default function StepPropertyDetails() {
             <FieldLabel label="State" required />
             <DropdownButton
               onPress={() => setShowStatePicker(!showStatePicker)}
-              className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
+              className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
             >
               <Text
                 className={
@@ -187,10 +191,10 @@ export default function StepPropertyDetails() {
               >
                 {values.state || "Select..."}
               </Text>
-              <Feather name="chevron-down" size={16} color="#94a3b8" />
+              <Feather name="chevron-down" size={16} color={C.faint} />
             </DropdownButton>
             {touched.state && errors.state && (
-              <Text className="text-red-500 text-[11px] mt-[4px]">
+              <Text className="text-day-bad dark:text-night-bad text-[11px] mt-[4px]">
                 {errors.state}
               </Text>
             )}
@@ -199,7 +203,7 @@ export default function StepPropertyDetails() {
 
         {/* State picker dropdown */}
         {showStatePicker && (
-          <View className="bg-white border border-slate-200 rounded-[12px] mb-[12px] max-h-[200px]">
+          <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] mb-[12px] max-h-[200px]">
             <ScrollView nestedScrollEnabled>
               {INDIAN_STATES.map((s) => (
                 <TouchableOpacity
@@ -208,9 +212,9 @@ export default function StepPropertyDetails() {
                     setFieldValue("state", s);
                     setShowStatePicker(false);
                   }}
-                  className="px-[14px] py-[11px] border-b border-slate-100"
+                  className="px-[14px] py-[11px] border-b border-day-line dark:border-night-line"
                 >
-                  <Text className="text-slate-800 text-[14px]">{s}</Text>
+                  <Text className="text-day-text dark:text-night-text text-[14px]">{s}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -226,11 +230,11 @@ export default function StepPropertyDetails() {
               onChangeText={handleChange("country")}
               onBlur={handleBlur("country")}
               placeholder="India"
-              placeholderTextColor="#94a3b8"
-              className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px]"
+              placeholderTextColor={C.faint}
+              className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px]"
             />
             {touched.country && errors.country && (
-              <Text className="text-red-500 text-[11px] mt-[4px]">
+              <Text className="text-day-bad dark:text-night-bad text-[11px] mt-[4px]">
                 {errors.country}
               </Text>
             )}
@@ -242,12 +246,12 @@ export default function StepPropertyDetails() {
               onChangeText={handleChange("pinZip")}
               onBlur={handleBlur("pinZip")}
               placeholder="000000"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={C.faint}
               keyboardType="numeric"
-              className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px]"
+              className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px]"
             />
             {touched.pinZip && errors.pinZip && (
-              <Text className="text-red-500 text-[11px] mt-[4px]">
+              <Text className="text-day-bad dark:text-night-bad text-[11px] mt-[4px]">
                 {errors.pinZip}
               </Text>
             )}
@@ -261,11 +265,11 @@ export default function StepPropertyDetails() {
           onChangeText={handleChange("fullAddress")}
           onBlur={handleBlur("fullAddress")}
           placeholder="Street, Area, Landmark"
-          placeholderTextColor="#94a3b8"
-          className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px] mb-[4px]"
+          placeholderTextColor={C.faint}
+          className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px] mb-[4px]"
         />
         {touched.fullAddress && errors.fullAddress && (
-          <Text className="text-red-500 text-[12px] mb-[8px]">
+          <Text className="text-day-bad dark:text-night-bad text-[12px] mb-[8px]">
             {errors.fullAddress}
           </Text>
         )}
@@ -273,10 +277,10 @@ export default function StepPropertyDetails() {
 
         {/* GPS */}
         <FieldLabel label="GPS Location" required />
-        <View className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[20px]">
+        <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[20px]">
           <View className="flex-row items-center gap-[8px] flex-1">
             <Text>📍</Text>
-            <Text className="text-slate-400 text-[14px]">
+            <Text className="text-day-faint dark:text-night-faint text-[14px]">
               {values.gpsLat && values.gpsLng
                 ? `${values.gpsLat}, ${values.gpsLng}`
                 : "Tap to pin location"}
@@ -311,7 +315,7 @@ export default function StepPropertyDetails() {
                       : "bg-white border-slate-300"
                   }`}
                 >
-                  <Text style={{ fontSize: 14 }}>{amenity.emoji}</Text>
+                  <DataIcon glyph={amenity.emoji} size={14} color={C.blue} />
                   <Text
                     className={`text-[13px] font-semibold ${selected ? "text-white" : "text-slate-600"}`}
                   >
@@ -324,9 +328,9 @@ export default function StepPropertyDetails() {
           {ALL_AMENITIES.length > 5 && !expandedAmenities && (
             <TouchableOpacity
               onPress={() => setExpandedAmenities(true)}
-              className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-slate-300 bg-slate-50"
+              className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-day-line dark:border-night-line bg-day-ground dark:bg-night-ground"
             >
-              <Text className="text-[13px] font-semibold text-slate-600">
+              <Text className="text-[13px] font-semibold text-day-muted dark:text-night-muted">
                 +{ALL_AMENITIES.length - 5} More
               </Text>
             </TouchableOpacity>
@@ -334,9 +338,9 @@ export default function StepPropertyDetails() {
           {expandedAmenities && ALL_AMENITIES.length > 5 && (
             <TouchableOpacity
               onPress={() => setExpandedAmenities(false)}
-              className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-slate-300 bg-slate-50"
+              className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-day-line dark:border-night-line bg-day-ground dark:bg-night-ground"
             >
-              <Text className="text-[13px] font-semibold text-slate-600">
+              <Text className="text-[13px] font-semibold text-day-muted dark:text-night-muted">
                 Show Less
               </Text>
             </TouchableOpacity>
@@ -350,15 +354,15 @@ export default function StepPropertyDetails() {
               {(values.customAmenities ?? []).map((amenity) => (
                 <View
                   key={amenity}
-                  className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-amber-300 bg-amber-50"
+                  className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border border-amber-300 bg-day-warm-dim dark:bg-night-warm-dim"
                 >
-                  <Text className="text-[13px] font-semibold text-amber-700">
+                  <Text className="text-[13px] font-semibold text-day-warm dark:text-night-warm">
                     {amenity}
                   </Text>
                   <TouchableOpacity
                     onPress={() => removeCustomAmenity(amenity)}
                   >
-                    <Text className="text-amber-600 font-bold">✕</Text>
+                    <Icon name="close" size={13} color={C.muted} weight="bold" />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -372,12 +376,12 @@ export default function StepPropertyDetails() {
             value={customAmenityInput}
             onChangeText={setCustomAmenityInput}
             placeholder="Add custom amenity..."
-            placeholderTextColor="#94a3b8"
-            className="flex-1 bg-white border border-slate-200 rounded-[12px] px-[12px] py-[10px] text-slate-900 text-[13px]"
+            placeholderTextColor={C.faint}
+            className="flex-1 bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[12px] py-[10px] text-day-text dark:text-night-text text-[13px]"
           />
           <TouchableOpacity
             onPress={addCustomAmenity}
-            className="bg-slate-800 rounded-[12px] px-[16px] py-[10px] justify-center"
+            className="bg-[#121A2E] rounded-[12px] px-[16px] py-[10px] justify-center"
           >
             <Text className="text-white font-semibold text-[13px]">Add</Text>
           </TouchableOpacity>
@@ -388,7 +392,7 @@ export default function StepPropertyDetails() {
             {/* Hostel-Specific Amenities */}
             <View className="mt-[24px]">
               <View className="flex-row items-center gap-[8px] mb-[8px]">
-                <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+                <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">
                   Hostel-Specific Amenities
                 </Text>
                 <View className="bg-teal-100 rounded-full px-[7px] py-[1px]">
@@ -400,15 +404,15 @@ export default function StepPropertyDetails() {
               <View
                 className="rounded-[10px] px-[12px] py-[10px] mb-[10px] flex-row items-start gap-[8px]"
                 style={{
-                  backgroundColor: "#E6F4F4",
+                  backgroundColor: C.forestLight,
                   borderWidth: 1,
-                  borderColor: "#0A6B6E",
+                  borderColor: C.forest,
                 }}
               >
                 <Text style={{ fontSize: 14 }}>🛏️</Text>
                 <Text
                   className="flex-1 text-[12px]"
-                  style={{ color: "#0A6B6E" }}
+                  style={{ color: C.forest }}
                 >
                   These hostel amenities appear as key badges on your listing.
                   'Female-only Dorms Available' is auto-set from Step 5A.
@@ -425,11 +429,11 @@ export default function StepPropertyDetails() {
                       onPress={() => toggleHostelAmenity(amenity.label)}
                       className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border"
                       style={{
-                        backgroundColor: selected ? "#0A6B6E" : "#fff",
-                        borderColor: selected ? "#0A6B6E" : "#cbd5e1",
+                        backgroundColor: selected ? C.forest : C.surface,
+                        borderColor: selected ? C.forest : C.border,
                       }}
                     >
-                      <Text style={{ fontSize: 14 }}>{amenity.emoji}</Text>
+                      <DataIcon glyph={amenity.emoji} size={14} color={C.blue} />
                       <Text
                         className="text-[13px] font-semibold"
                         style={{ color: selected ? "#fff" : "#475569" }}
@@ -440,9 +444,9 @@ export default function StepPropertyDetails() {
                   );
                 })}
                 {/* Auto badge */}
-                <View className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full bg-slate-100 border border-slate-200 opacity-60">
+                <View className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full bg-day-glass dark:bg-night-glass border border-day-line dark:border-night-line opacity-60">
                   <Text style={{ fontSize: 14 }}>🚺</Text>
-                  <Text className="text-[13px] font-semibold text-slate-500">
+                  <Text className="text-[13px] font-semibold text-day-muted dark:text-night-muted">
                     Female-only Dorms (auto)
                   </Text>
                 </View>
@@ -452,18 +456,18 @@ export default function StepPropertyDetails() {
             {/* Eco & Sustainability */}
             <View className="mt-[20px]">
               <View className="flex-row items-center gap-[8px] mb-[8px]">
-                <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+                <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">
                   Eco & Sustainability
                 </Text>
-                <View className="bg-amber-100 rounded-full px-[7px] py-[1px]">
-                  <Text className="text-amber-700 text-[9px] font-bold">
+                <View className="bg-day-warm-dim dark:bg-night-warm-dim rounded-full px-[7px] py-[1px]">
+                  <Text className="text-day-warm dark:text-night-warm text-[9px] font-bold">
                     ★ NEW
                   </Text>
                 </View>
               </View>
-              <View className="bg-green-50 border border-green-200 rounded-[10px] px-[12px] py-[10px] mb-[10px] flex-row items-start gap-[8px]">
+              <View className="bg-day-ok-dim dark:bg-night-ok-dim border border-day-ok dark:border-night-ok rounded-[10px] px-[12px] py-[10px] mb-[10px] flex-row items-start gap-[8px]">
                 <Text style={{ fontSize: 14 }}>🌱</Text>
-                <Text className="flex-1 text-green-700 text-[12px]">
+                <Text className="flex-1 text-day-ok dark:text-night-ok text-[12px]">
                   Eco certifications earn a 🌿 Eco-Friendly badge in search
                   results.
                 </Text>
@@ -479,11 +483,11 @@ export default function StepPropertyDetails() {
                       onPress={() => toggleEco(eco.label)}
                       className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border"
                       style={{
-                        backgroundColor: selected ? "#166534" : "#fff",
-                        borderColor: selected ? "#166534" : "#cbd5e1",
+                        backgroundColor: selected ? "#166534" : C.surface,
+                        borderColor: selected ? "#166534" : C.border,
                       }}
                     >
-                      <Text style={{ fontSize: 14 }}>{eco.emoji}</Text>
+                      <DataIcon glyph={eco.emoji} size={14} color={C.blue} />
                       <Text
                         className="text-[13px] font-semibold"
                         style={{ color: selected ? "#fff" : "#475569" }}
@@ -499,11 +503,11 @@ export default function StepPropertyDetails() {
             {/* Accessibility Features */}
             <View className="mt-[20px]">
               <View className="flex-row items-center gap-[8px] mb-[8px]">
-                <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+                <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">
                   Accessibility Features
                 </Text>
-                <View className="bg-amber-100 rounded-full px-[7px] py-[1px]">
-                  <Text className="text-amber-700 text-[9px] font-bold">
+                <View className="bg-day-warm-dim dark:bg-night-warm-dim rounded-full px-[7px] py-[1px]">
+                  <Text className="text-day-warm dark:text-night-warm text-[9px] font-bold">
                     ★ NEW
                   </Text>
                 </View>
@@ -519,11 +523,11 @@ export default function StepPropertyDetails() {
                       onPress={() => toggleAccessibility(feature.label)}
                       className="flex-row items-center gap-[6px] px-[12px] py-[8px] rounded-full border"
                       style={{
-                        backgroundColor: selected ? "#1e293b" : "#fff",
-                        borderColor: selected ? "#1e293b" : "#cbd5e1",
+                        backgroundColor: selected ? C.text : C.surface,
+                        borderColor: selected ? C.text : C.border,
                       }}
                     >
-                      <Text style={{ fontSize: 14 }}>{feature.emoji}</Text>
+                      <DataIcon glyph={feature.emoji} size={14} color={C.blue} />
                       <Text
                         className="text-[13px] font-semibold"
                         style={{ color: selected ? "#fff" : "#475569" }}
@@ -553,13 +557,13 @@ function FieldLabel({
 }) {
   return (
     <View className="flex-row items-center gap-[4px] mb-[6px]">
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">
         {label}
       </Text>
       {required && (
-        <Text className="text-red-500 text-[11px] font-bold">*</Text>
+        <Text className="text-day-bad dark:text-night-bad text-[11px] font-bold">*</Text>
       )}
-      {hint && <Text className="text-slate-400 text-[11px]">{hint}</Text>}
+      {hint && <Text className="text-day-faint dark:text-night-faint text-[11px]">{hint}</Text>}
     </View>
   );
 }

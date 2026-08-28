@@ -1,23 +1,32 @@
 export const defaultCredentials = {
   personal: {
-    email: "personal@gst.com",
-    password: "password123",
+    email: "aarav@gst.com",
+    password: "travel@123",
     user: {
-      id: "demo-personal-user",
-      name: "Demo Personal User",
-      email: "personal@gst.com",
+      id: "uuid-1a2b-3c4d",
+      name: "Aarav Sharma",
+      email: "aarav@gst.com",
+      phone: "+91 98100 11111",
+      type: "personal",
+      isActive: true,
     },
-    token: "demo_personal_token",
+    token: "demo-personal-token",
+    refreshToken: "demo-personal-refresh-token",
   },
   business: {
-    email: "business@gst.com",
-    password: "password123",
+    email: "himalayan@gst.com",
+    password: "biz@123",
     user: {
-      id: "demo-business-user",
-      name: "Demo Business Account",
-      email: "business@gst.com",
+      id: "uuid-biz-001",
+      name: "Rajiv Thakur",
+      email: "himalayan@gst.com",
+      phone: "+91 94100 10001",
+      type: "business",
+      businessName: "Himalayan Ventures",
+      isActive: true,
     },
-    accessToken: "demo_business_token",
+    accessToken: "demo-business-token",
+    refreshToken: "demo-business-refresh-token",
   },
 } as const;
 
@@ -32,4 +41,20 @@ export function isDefaultCredential(
     email.trim().toLowerCase() === account.email &&
     password === account.password
   );
+}
+
+export function getDefaultLoginData(
+  type: keyof typeof defaultCredentials,
+  email: string,
+  password: string
+) {
+  if (!isDefaultCredential(type, email, password)) return null;
+
+  const account = defaultCredentials[type];
+  return {
+    user: account.user,
+    token: "token" in account ? account.token : account.accessToken,
+    accessToken: "accessToken" in account ? account.accessToken : account.token,
+    refreshToken: account.refreshToken,
+  };
 }

@@ -2,18 +2,12 @@ import { Switch } from "react-native";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { CANCELLATION_POLICIES_ADV } from "../constants";
 import { useAAForm } from "../form/AdventureActivityFormik";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
-const C = {
-  violetMid: "#5B2D9E", violetLight: "#EEE8FA", violetPale: "#D4C2F0",
-  border: "#DDD5EE", muted: "#6E6880", text: "#1C2B3A",
-  blue: "#1565C0", blueBg: "#E8F1FB",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-  amber: "#E8A04A", amberLight: "#FDF0DC",
-};
-
-const BADGE_STYLES: Record<string, { bg: string; color: string }> = {
-  green: { bg: "#EAF6F1", color: "#1B7A55" },
-  amber: { bg: "#FDF0DC", color: "#C47E2A" },
+// token names — resolved against the live palette at render time
+const BADGE_STYLES: Record<string, { bg: keyof StepColors; color: keyof StepColors }> = {
+  green: { bg: "greenBg", color: "green" },
+  amber: { bg: "amberLight", color: "amber" },
 };
 
 const POLICY_PREVIEW: Record<string, string[]> = {
@@ -24,6 +18,7 @@ const POLICY_PREVIEW: Record<string, string[]> = {
 };
 
 export default function StepCancellationPolicy() {
+  const C = useStepColors();
   const { values, setFieldValue, setField } = useAAForm();
 
   const previewLines = POLICY_PREVIEW[values.cancellationPolicy] ?? POLICY_PREVIEW.flexible;
@@ -43,11 +38,12 @@ export default function StepCancellationPolicy() {
       </Text>
       {CANCELLATION_POLICIES_ADV.map((pol) => {
         const sel = values.cancellationPolicy === pol.key;
-        const badge = pol.badge && pol.badgeColor ? BADGE_STYLES[pol.badgeColor] : null;
+        const badgeKeys = pol.badge && pol.badgeColor ? BADGE_STYLES[pol.badgeColor] : null;
+        const badge = badgeKeys ? { bg: C[badgeKeys.bg], color: C[badgeKeys.color] } : null;
         return (
-          <TouchableOpacity key={pol.key} onPress={() => setFieldValue("cancellationPolicy", pol.key)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: sel ? C.violetLight : "#fff", borderRadius: 14, borderWidth: 1.5, borderColor: sel ? C.violetMid : C.border, padding: 12, marginBottom: 9 }}>
+          <TouchableOpacity key={pol.key} onPress={() => setFieldValue("cancellationPolicy", pol.key)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: sel ? C.violetLight : C.surface, borderRadius: 14, borderWidth: 1.5, borderColor: sel ? C.violetMid : C.border, padding: 12, marginBottom: 9 }}>
             <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: sel ? C.violetMid : C.border, backgroundColor: sel ? C.violetMid : "transparent", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
-              {sel && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#fff" }} />}
+              {sel && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.onAccent }} />}
             </View>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 3 }}>
@@ -73,12 +69,12 @@ export default function StepCancellationPolicy() {
         { key: "freeRescheduleWeather", label: "Free reschedule to next available slot", sub: "Alternative to refund on operator-cancel" },
         { key: "platformCreditOption", label: "Platform credit in lieu of refund", sub: "Issue platform credit if participant prefers" },
       ].map(({ key, label, sub }) => (
-        <View key={key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+        <View key={key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
           <View style={{ flex: 1, marginRight: 10 }}>
             <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{label}</Text>
             <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{sub}</Text>
           </View>
-          <Switch value={(values as any)[key]} onValueChange={(v) => setField(key, v)} trackColor={{ false: "#C4BDD8", true: C.violetMid }} thumbColor="#fff" />
+          <Switch value={(values as any)[key]} onValueChange={(v) => setField(key, v)} trackColor={{ false: C.border, true: C.violetMid }} thumbColor="#fff" />
         </View>
       ))}
 
@@ -87,7 +83,7 @@ export default function StepCancellationPolicy() {
         No-show & late arrival
       </Text>
       {[{ label: "No-show charge", value: values.noShowCharge }, { label: "Late arrival grace period", value: values.lateArrivalGrace }].map(({ label, value }) => (
-        <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+        <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
           <Text style={{ fontSize: 11, color: C.text }}>{label}</Text>
           <Text style={{ fontSize: 11, fontWeight: "600", color: C.text }}>{value} ›</Text>
         </View>

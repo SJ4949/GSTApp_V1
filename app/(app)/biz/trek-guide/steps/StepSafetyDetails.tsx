@@ -9,24 +9,10 @@ import {
 import { SAFETY_TOGGLE_ITEMS } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
 import type { SafetyToggles } from "../types";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  red: "#C0392B",
-  redBg: "#FDECEA",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -48,6 +34,7 @@ function SectionLabel({ label }: { label: string }) {
 }
 
 export default function StepSafetyDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
 
   const setSafetyField = (key: keyof SafetyToggles, val: boolean) => {
@@ -90,7 +77,7 @@ export default function StepSafetyDetails() {
       <SectionLabel label="Safety equipment & training" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 12,
@@ -134,7 +121,7 @@ export default function StepSafetyDetails() {
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -162,7 +149,7 @@ export default function StepSafetyDetails() {
               onValueChange={(v) =>
                 setSafetyField(item.key as keyof SafetyToggles, v)
               }
-              trackColor={{ false: "#C8C0B4", true: C.forestMid }}
+              trackColor={{ false: C.faint, true: C.forestMid }}
               thumbColor="#fff"
             />
           </View>
@@ -175,12 +162,12 @@ export default function StepSafetyDetails() {
         value={values.evacuationPlanText}
         onChangeText={(v) => setFieldValue("evacuationPlanText", v)}
         placeholder="In case of medical emergency: Trekker is stabilised at camp · Guide contacts rescue team via satellite phone · Nearest helicopter landing zone: … · Nearest hospital: …"
-        placeholderTextColor="#B0A898"
+        placeholderTextColor={C.faint}
         multiline
         numberOfLines={4}
         textAlignVertical="top"
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -200,7 +187,7 @@ export default function StepSafetyDetails() {
       {(values.sosContactName || values.sosPhone || values.nearestHospital) ? (
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderLeftWidth: 3,
             borderColor: C.border,
@@ -286,10 +273,10 @@ export default function StepSafetyDetails() {
             value={values[field as keyof typeof values] as string}
             onChangeText={(v) => setFieldValue(field, v)}
             placeholder={ph}
-            placeholderTextColor="#B0A898"
+            placeholderTextColor={C.faint}
             keyboardType={kb as any}
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,

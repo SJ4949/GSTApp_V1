@@ -9,30 +9,31 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const POLICIES = [
   {
     id: "flexible",
     label: "Flexible — Full refund up to 24h before check-in",
     tip: "Recommended · Higher booking rate",
-    tipColor: C.green,
+    tipKey: "green" as const,
   },
   {
     id: "moderate",
     label: "Moderate — 50% refund up to 5 days before",
     tip: "",
-    tipColor: "",
+    tipKey: "muted" as const,
   },
   {
     id: "strict",
     label: "Strict — No refund after 24h of booking",
     tip: "",
-    tipColor: "",
+    tipKey: "muted" as const,
   },
 ];
 
 export default function ListingCreateStep4() {
+  const C = useStepColors();
   const router = useRouter();
   const [basePrice, setBasePrice] = useState("2500");
   const [weekendPrice, setWeekendPrice] = useState("");
@@ -51,7 +52,7 @@ export default function ListingCreateStep4() {
       >
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: 18,
@@ -119,14 +120,14 @@ export default function ListingCreateStep4() {
         >
           {/* Base price */}
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Base Price per Night <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <View
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 1.5,
                 borderColor: C.border,
                 borderRadius: 10,
@@ -155,12 +156,12 @@ export default function ListingCreateStep4() {
 
           <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>Weekend Price</Text>
+              <Text style={lbl(C)}>Weekend Price</Text>
               <View
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: C.border,
                   borderRadius: 10,
@@ -182,12 +183,12 @@ export default function ListingCreateStep4() {
               </View>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>Peak Season</Text>
+              <Text style={lbl(C)}>Peak Season</Text>
               <View
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: C.border,
                   borderRadius: 10,
@@ -211,10 +212,10 @@ export default function ListingCreateStep4() {
           </View>
 
           <View style={{ marginBottom: 14 }}>
-            <Text style={lbl}>Minimum Stay (nights)</Text>
+            <Text style={lbl(C)}>Minimum Stay (nights)</Text>
             <TouchableOpacity
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 1.5,
                 borderColor: C.border,
                 borderRadius: 10,
@@ -225,12 +226,12 @@ export default function ListingCreateStep4() {
               }}
             >
               <Text style={{ fontSize: 12, color: C.text }}>{minStay}</Text>
-              <Text style={{ fontSize: 12, color: "#B8AFA6" }}>›</Text>
+              <Text style={{ fontSize: 12, color: C.faint }}>›</Text>
             </TouchableOpacity>
           </View>
 
           {/* Cancellation policy */}
-          <Text style={secDiv}>Cancellation Policy</Text>
+          <Text style={secDiv(C)}>Cancellation Policy</Text>
           {POLICIES.map((p) => (
             <TouchableOpacity
               key={p.id}
@@ -239,7 +240,7 @@ export default function ListingCreateStep4() {
                 flexDirection: "row",
                 alignItems: "flex-start",
                 gap: 10,
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 1.5,
                 borderColor: policy === p.id ? C.amber : C.border,
                 borderRadius: 10,
@@ -262,7 +263,7 @@ export default function ListingCreateStep4() {
                 <Text style={{ fontSize: 12, color: C.text }}>{p.label}</Text>
                 {p.tip ? (
                   <Text
-                    style={{ fontSize: 9, color: p.tipColor, marginTop: 2 }}
+                    style={{ fontSize: 9, color: C[p.tipKey], marginTop: 2 }}
                   >
                     {p.tip}
                   </Text>
@@ -272,13 +273,13 @@ export default function ListingCreateStep4() {
           ))}
 
           {/* Instant confirm */}
-          <Text style={[secDiv, { marginTop: 8 }]}>Instant Confirm</Text>
+          <Text style={[secDiv(C), { marginTop: 8 }]}>Instant Confirm</Text>
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -300,7 +301,7 @@ export default function ListingCreateStep4() {
                 width: 38,
                 height: 22,
                 borderRadius: 11,
-                backgroundColor: instantConfirm ? C.amber : "#D4C9BE",
+                backgroundColor: instantConfirm ? C.amber : C.border,
                 position: "relative",
                 marginLeft: 10,
               }}
@@ -310,7 +311,7 @@ export default function ListingCreateStep4() {
                   width: 18,
                   height: 18,
                   borderRadius: 9,
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   position: "absolute",
                   top: 2,
                   left: instantConfirm ? 18 : 2,
@@ -336,7 +337,7 @@ export default function ListingCreateStep4() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>
@@ -364,7 +365,7 @@ export default function ListingCreateStep4() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
@@ -374,12 +375,12 @@ const secDiv = {
   paddingBottom: 4,
   borderBottomWidth: 1,
   borderBottomColor: C.border,
-} as any;
-const lbl = {
+});
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
   color: C.muted,
   marginBottom: 4,
-};
+});

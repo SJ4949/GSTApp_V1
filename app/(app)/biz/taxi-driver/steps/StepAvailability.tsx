@@ -7,19 +7,10 @@ import {
 } from "react-native";
 import { MIN_ADVANCE_HOURS } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  cream: "#F7F6F2",
-  cream2: "#EEEAE0",
-  red: "#C0392B",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -45,7 +36,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
         {label}
       </Text>
       {note ? (
-        <Text style={{ fontSize: 9, color: "#B0ABA0" }}>{note}</Text>
+        <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text>
       ) : null}
     </View>
   );
@@ -62,13 +53,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -86,7 +78,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C4B8", true: C.royalMid }}
+        trackColor={{ false: C.border, true: C.royalMid }}
         thumbColor="#fff"
       />
     </View>
@@ -94,6 +86,7 @@ function ToggleRow({
 }
 
 export default function StepAvailability() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTaxiDriverForm();
 
   function toggleDay(index: number) {
@@ -122,7 +115,7 @@ export default function StepAvailability() {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -147,7 +140,7 @@ export default function StepAvailability() {
           <Switch
             value={day.available}
             onValueChange={() => toggleDay(i)}
-            trackColor={{ false: "#C8C4B8", true: C.royalMid }}
+            trackColor={{ false: C.border, true: C.royalMid }}
             thumbColor="#fff"
           />
         </View>
@@ -193,7 +186,7 @@ export default function StepAvailability() {
           }}
         >
           Minimum advance booking (hours){" "}
-          <Text style={{ color: "#E8A04A" }}>*</Text>
+          <Text style={{ color: C.amber }}>*</Text>
         </Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {MIN_ADVANCE_HOURS.map((opt) => {
@@ -207,7 +200,7 @@ export default function StepAvailability() {
                   paddingVertical: 8,
                   borderRadius: 20,
                   borderWidth: 1,
-                  backgroundColor: sel ? C.royalMid : "#fff",
+                  backgroundColor: sel ? C.royalMid : C.surface,
                   borderColor: sel ? C.royalMid : C.border,
                 }}
               >
@@ -236,7 +229,7 @@ export default function StepAvailability() {
         <View
           key={i}
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -309,7 +302,7 @@ export default function StepAvailability() {
         </Text>
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,

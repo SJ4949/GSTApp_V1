@@ -1,28 +1,12 @@
 import { Switch } from "react-native";
+import { PLACEHOLDER_LISTING_ID } from "../../constants/listingId";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { LEGAL_AGREEMENTS, TREK_LEGAL_DOCS } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  forestPale: "#C8E6D0",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  cream: "#F7F5F1",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  amber: "#E8A04A",
-  amberLight: "#FDF8F1",
-  red: "#C0392B",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -52,6 +36,7 @@ function SummaryRow({
   value: string;
   valueColor?: string;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -78,9 +63,10 @@ function SummaryRow({
 }
 
 export default function StepReviewSubmit() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
 
-  const GUIDE_ID = "TRK-IN-08312-AS";
+  const GUIDE_ID = PLACEHOLDER_LISTING_ID.trek;
 
   // Mandatory doc check
   const mandatoryDocs = TREK_LEGAL_DOCS.filter((d) => d.required && !d.optional);
@@ -112,7 +98,7 @@ export default function StepReviewSubmit() {
       {/* Guide preview card */}
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 16,
@@ -160,7 +146,7 @@ export default function StepReviewSubmit() {
             borderRadius: 30,
             backgroundColor: C.forestMid,
             borderWidth: 3,
-            borderColor: "#fff",
+            borderColor: C.surface,
             alignItems: "center",
             justifyContent: "center",
             top: 60,
@@ -282,7 +268,7 @@ export default function StepReviewSubmit() {
           <SectionLabel label={`Trek listings (${1 + values.otherTreks.length} added)`} />
           <View
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 14,
@@ -333,7 +319,7 @@ export default function StepReviewSubmit() {
       <SectionLabel label="Listing summary" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 14,
@@ -408,7 +394,7 @@ export default function StepReviewSubmit() {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: "#C47E2A",
+              color: C.amber,
               marginBottom: 8,
             }}
           >
@@ -430,7 +416,7 @@ export default function StepReviewSubmit() {
             {values.trekPhotos.length < 3 && (
               <Text style={{ fontSize: 11, color: C.muted, lineHeight: 18 }}>
                 • Add {3 - values.trekPhotos.length} more trek photos{" "}
-                <Text style={{ color: "#B0A898" }}>(minimum 3)</Text>
+                <Text style={{ color: C.faint }}>(minimum 3)</Text>
               </Text>
             )}
           </View>
@@ -481,7 +467,7 @@ export default function StepReviewSubmit() {
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -506,8 +492,8 @@ export default function StepReviewSubmit() {
             </View>
             <Switch
               value={val}
-              onValueChange={(v) => setFieldValue(agreement.key, v)}
-              trackColor={{ false: "#C8C0B4", true: C.forestMid }}
+              onValueChange={(v) => { setFieldValue(agreement.key, v); }}
+              trackColor={{ false: C.faint, true: C.forestMid }}
               thumbColor="#fff"
             />
           </View>

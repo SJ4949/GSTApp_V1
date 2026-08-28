@@ -1,3 +1,5 @@
+import CachedImage from "@/components/CachedImage";
+import { DataIcon } from "@/components/ui/DataIcon";
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -23,6 +25,7 @@ import {
 } from "../constants";
 import { useListingForm } from "../form/ListingFormik";
 import type { PhotoItem, RoomType } from "../types";
+import { useStepColors } from "@/theme/stepColors";
 
 const DEFAULT_ROOM: RoomType = {
   id: Date.now().toString(),
@@ -43,6 +46,7 @@ const DEFAULT_ROOM: RoomType = {
 };
 
 export default function StepAddRoomType() {
+  const C = useStepColors();
   const { values, setFieldValue } = useListingForm();
 
   const isEditingExisting = values.roomTypes.length > 0;
@@ -129,10 +133,10 @@ export default function StepAddRoomType() {
       <FieldLabel label="Room Category" required />
       <TouchableOpacity
         onPress={() => setShowCategory(!showCategory)}
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[4px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[4px]"
       >
-        <Text className="text-slate-900 text-[15px]">{currentRoom.roomCategory}</Text>
-        <Feather name="chevron-down" size={15} color="#94a3b8" />
+        <Text className="text-day-text dark:text-night-text text-[15px]">{currentRoom.roomCategory}</Text>
+        <Feather name="chevron-down" size={15} color={C.faint} />
       </TouchableOpacity>
       {showCategory && (
         <DropdownList
@@ -152,8 +156,8 @@ export default function StepAddRoomType() {
         value={currentRoom.roomName}
         onChangeText={(v) => updateRoom({ roomName: v })}
         placeholder="e.g. Deluxe King Room"
-        placeholderTextColor="#94a3b8"
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px] mb-[12px]"
+        placeholderTextColor={C.faint}
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px] mb-[12px]"
       />
 
       {/* Room Description */}
@@ -162,11 +166,11 @@ export default function StepAddRoomType() {
         value={currentRoom.roomDesc}
         onChangeText={(v) => updateRoom({ roomDesc: v })}
         placeholder="Spacious 32 sqm room with king bed, sea-facing balcony, marble bath..."
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={C.faint}
         multiline
         numberOfLines={3}
         textAlignVertical="top"
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[14px] mb-[12px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[14px] mb-[12px]"
         style={{ minHeight: 80 }}
       />
 
@@ -176,20 +180,20 @@ export default function StepAddRoomType() {
           <FieldLabel label="Bed Type" required />
           <TouchableOpacity
             onPress={() => { setShowBedType(!showBedType); setShowNoOfBeds(false); }}
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
           >
-            <Text className="text-slate-900 text-[15px]">{currentRoom.bedType}</Text>
-            <Feather name="chevron-down" size={15} color="#94a3b8" />
+            <Text className="text-day-text dark:text-night-text text-[15px]">{currentRoom.bedType}</Text>
+            <Feather name="chevron-down" size={15} color={C.faint} />
           </TouchableOpacity>
         </View>
         <View style={{ width: 90 }}>
           <FieldLabel label="No. of Beds" />
           <TouchableOpacity
             onPress={() => { setShowNoOfBeds(!showNoOfBeds); setShowBedType(false); }}
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
           >
-            <Text className="text-slate-900 text-[15px]">{currentRoom.noOfBeds}</Text>
-            <Feather name="chevron-down" size={15} color="#94a3b8" />
+            <Text className="text-day-text dark:text-night-text text-[15px]">{currentRoom.noOfBeds}</Text>
+            <Feather name="chevron-down" size={15} color={C.faint} />
           </TouchableOpacity>
         </View>
       </View>
@@ -209,20 +213,20 @@ export default function StepAddRoomType() {
           <FieldLabel label="Max Occupancy" required />
           <TouchableOpacity
             onPress={() => { setShowOccupancy(!showOccupancy); setShowExtraBed(false); }}
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
           >
-            <Text className="text-slate-900 text-[14px]" numberOfLines={1}>{currentRoom.maxOccupancy}</Text>
-            <Feather name="chevron-down" size={15} color="#94a3b8" />
+            <Text className="text-day-text dark:text-night-text text-[14px]" numberOfLines={1}>{currentRoom.maxOccupancy}</Text>
+            <Feather name="chevron-down" size={15} color={C.faint} />
           </TouchableOpacity>
         </View>
         <View className="flex-1">
           <FieldLabel label="Extra Bed?" />
           <TouchableOpacity
             onPress={() => { setShowExtraBed(!showExtraBed); setShowOccupancy(false); }}
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between"
           >
-            <Text className="text-slate-900 text-[13px]" numberOfLines={1}>{currentRoom.extraBed}</Text>
-            <Feather name="chevron-down" size={15} color="#94a3b8" />
+            <Text className="text-day-text dark:text-night-text text-[13px]" numberOfLines={1}>{currentRoom.extraBed}</Text>
+            <Feather name="chevron-down" size={15} color={C.faint} />
           </TouchableOpacity>
         </View>
       </View>
@@ -237,18 +241,18 @@ export default function StepAddRoomType() {
       <View className="mb-[12px]" />
 
       {/* ♿ Accessible Room Toggle — NEW v4.0 */}
-      <View className="bg-white border border-slate-200 rounded-[14px] px-[16px] py-[14px] flex-row items-center gap-[12px] mb-[16px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[14px] px-[16px] py-[14px] flex-row items-center gap-[12px] mb-[16px]">
         <Text style={{ fontSize: 22 }}>♿</Text>
         <View className="flex-1">
-          <Text className="text-slate-800 font-bold text-[14px]">Accessible room</Text>
-          <Text className="text-slate-400 text-[12px] mt-[2px]">
+          <Text className="text-day-text dark:text-night-text font-bold text-[14px]">Accessible room</Text>
+          <Text className="text-day-faint dark:text-night-faint text-[12px] mt-[2px]">
             Adapted for guests with mobility needs
           </Text>
         </View>
         <Switch
           value={currentRoom.accessibleRoom}
           onValueChange={(v) => updateRoom({ accessibleRoom: v })}
-          trackColor={{ false: "#e2e8f0", true: "#f97316" }}
+          trackColor={{ false: C.border, true: C.amber }}
           thumbColor="#ffffff"
         />
       </View>
@@ -266,7 +270,7 @@ export default function StepAddRoomType() {
                 selected ? "bg-slate-800 border-slate-800" : "bg-white border-slate-200"
               }`}
             >
-              <Text style={{ fontSize: 14 }}>{view.emoji}</Text>
+              <DataIcon glyph={view.emoji} size={14} color={C.blue} />
               <Text className={`text-[13px] font-semibold ${selected ? "text-white" : "text-slate-600"}`}>
                 {view.label}
               </Text>
@@ -282,17 +286,17 @@ export default function StepAddRoomType() {
           value={currentRoom.roomSize}
           onChangeText={(v) => updateRoom({ roomSize: v })}
           placeholder="32"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={C.faint}
           keyboardType="numeric"
-          className="flex-1 bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px]"
+          className="flex-1 bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px]"
         />
         <TouchableOpacity
           onPress={() => setShowSizeUnit(!showSizeUnit)}
-          className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center gap-[6px]"
+          className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center gap-[6px]"
           style={{ minWidth: 90 }}
         >
-          <Text className="text-slate-900 text-[15px]">{currentRoom.sizeUnit}</Text>
-          <Feather name="chevron-down" size={15} color="#94a3b8" />
+          <Text className="text-day-text dark:text-night-text text-[15px]">{currentRoom.sizeUnit}</Text>
+          <Feather name="chevron-down" size={15} color={C.faint} />
         </TouchableOpacity>
       </View>
       {showSizeUnit && (
@@ -313,7 +317,7 @@ export default function StepAddRoomType() {
                 selected ? "bg-slate-800 border-slate-800" : "bg-white border-slate-200"
               }`}
             >
-              <Text style={{ fontSize: 14 }}>{a.emoji}</Text>
+              <DataIcon glyph={a.emoji} size={14} color={C.blue} />
               <Text className={`text-[13px] font-semibold ${selected ? "text-white" : "text-slate-600"}`}>
                 {a.label}
               </Text>
@@ -327,7 +331,7 @@ export default function StepAddRoomType() {
       <View className="flex-row flex-wrap gap-[10px] mb-[20px]">
         {currentRoom.photos.map((photo, index) => (
           <View key={index} className="rounded-[12px] overflow-hidden" style={{ width: "47.5%", aspectRatio: 1 }}>
-            <Image source={{ uri: photo.uri }} className="w-full h-full" resizeMode="cover" />
+            <CachedImage uri={photo.uri} style={{ width: "100%", height: "100%" }} contentFit="cover" />
             {photo.isCover && (
               <View className="absolute bottom-[8px] left-[8px] bg-orange-400 rounded-full px-[8px] py-[3px]">
                 <Text className="text-white text-[10px] font-bold">COVER</Text>
@@ -337,27 +341,27 @@ export default function StepAddRoomType() {
               {!photo.isCover && (
                 <TouchableOpacity
                   onPress={() => setCover(index)}
-                  className="bg-white/90 rounded-full w-[26px] h-[26px] items-center justify-center"
+                  className="bg-day-surface dark:bg-night-surface/90 rounded-full w-[26px] h-[26px] items-center justify-center"
                 >
-                  <Feather name="star" size={13} color="#f97316" />
+                  <Feather name="star" size={13} color={C.amber} />
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 onPress={() => removePhoto(index)}
-                className="bg-white/90 rounded-full w-[26px] h-[26px] items-center justify-center"
+                className="bg-day-surface dark:bg-night-surface/90 rounded-full w-[26px] h-[26px] items-center justify-center"
               >
-                <Feather name="x" size={13} color="#ef4444" />
+                <Feather name="x" size={13} color={C.red} />
               </TouchableOpacity>
             </View>
           </View>
         ))}
         <TouchableOpacity
           onPress={pickPhotos}
-          className="rounded-[12px] border-2 border-dashed border-slate-300 bg-white items-center justify-center gap-[4px]"
+          className="rounded-[12px] border-2 border-dashed border-day-line dark:border-night-line bg-day-surface dark:bg-night-surface items-center justify-center gap-[4px]"
           style={{ width: "47.5%", aspectRatio: 1 }}
         >
-          <Feather name="plus" size={22} color="#94a3b8" />
-          <Text className="text-slate-400 text-[13px]">Add photo</Text>
+          <Feather name="plus" size={22} color={C.faint} />
+          <Text className="text-day-faint dark:text-night-faint text-[13px]">Add photo</Text>
         </TouchableOpacity>
       </View>
 
@@ -365,10 +369,10 @@ export default function StepAddRoomType() {
       <FieldLabel label="Total Rooms of This Type" required />
       <TouchableOpacity
         onPress={() => setShowTotalRooms(!showTotalRooms)}
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[4px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] flex-row items-center justify-between mb-[4px]"
       >
-        <Text className="text-slate-900 text-[15px]">{currentRoom.totalRooms}</Text>
-        <Feather name="chevron-down" size={15} color="#94a3b8" />
+        <Text className="text-day-text dark:text-night-text text-[15px]">{currentRoom.totalRooms}</Text>
+        <Feather name="chevron-down" size={15} color={C.faint} />
       </TouchableOpacity>
       {showTotalRooms && (
         <DropdownList options={TOTAL_ROOMS_OPTIONS} selected={currentRoom.totalRooms}
@@ -381,26 +385,27 @@ export default function StepAddRoomType() {
 function FieldLabel({ label, required, hint }: { label: string; required?: boolean; hint?: string }) {
   return (
     <View className="flex-row items-center gap-[4px] mb-[6px]">
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">{label}</Text>
-      {required && <Text className="text-red-500 text-[11px] font-bold">*</Text>}
-      {hint && <Text className="text-slate-400 text-[11px]">{hint}</Text>}
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">{label}</Text>
+      {required && <Text className="text-day-bad dark:text-night-bad text-[11px] font-bold">*</Text>}
+      {hint && <Text className="text-day-faint dark:text-night-faint text-[11px]">{hint}</Text>}
     </View>
   );
 }
 
 function DropdownList({ options, selected, onSelect }: { options: string[]; selected: string; onSelect: (v: string) => void }) {
+  const C = useStepColors();
   return (
-    <View className="bg-white border border-slate-200 rounded-[12px] mb-[8px] overflow-hidden">
+    <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] mb-[8px] overflow-hidden">
       {options.map((opt) => (
         <TouchableOpacity
           key={opt}
           onPress={() => onSelect(opt)}
-          className="px-[14px] py-[11px] border-b border-slate-100 flex-row items-center justify-between"
+          className="px-[14px] py-[11px] border-b border-day-line dark:border-night-line flex-row items-center justify-between"
         >
           <Text className={`text-[14px] ${selected === opt ? "text-orange-500 font-semibold" : "text-slate-800"}`}>
             {opt}
           </Text>
-          {selected === opt && <Feather name="check" size={15} color="#f97316" />}
+          {selected === opt && <Feather name="check" size={15} color={C.amber} />}
         </TouchableOpacity>
       ))}
     </View>

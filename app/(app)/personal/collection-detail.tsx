@@ -1,454 +1,318 @@
+// A single trip collection: cover, grid, and the same deck viewer the roll
+// uses — so a print behaves identically wherever you tap it.
+//
+// Upload, remove-from-collection and navigation are unchanged.
+
+import CachedImage from "@/components/CachedImage";
+import { ContourBackdrop } from "@/components/ui/ContourBackdrop";
+import { Icon } from "@/components/ui/Icon";
+import { PhotoStack, StackPhoto } from "@/components/ui/PhotoStack";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { Sheet, SheetRow } from "@/components/ui/Sheet";
+import { uploadImageUri } from "@/lib/uploadImage";
+import {
+  useAddUserPhotoMutation,
+  useGetUserPhotosQuery,
+  useUpdateUserPhotoMutation,
+} from "@/store/apiSlice";
+import { selectCurrentToken } from "@/store/authSlice";
+import { useAppSelector } from "@/store/hooks";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Dimensions,
-  Image,
-  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { useFieldColors } from "./tokens";
 
 const { width } = Dimensions.get("window");
-const GAP = 2;
+const GAP = 3;
 const CELL = (width - 32 - GAP * 2) / 3;
+const COVER_H = 168;
 
-type Photo = {
-  id: string;
-  emoji: string;
-  bg: string;
-  uri?: string;
-  date: string;
-};
-
-const COLLECTION_DATA: Record<
-  string,
-  {
-    name: string;
-    emoji: string;
-    bg: string;
-    dates: string;
-    photos: Photo[];
-  }
-> = {
-  c1: {
-    name: "Manali 2025",
-    emoji: "🏔️",
-    bg: "#1a3a5c",
-    dates: "Jun 14–20, 2025",
-    photos: [
-      { id: "cp1", emoji: "🏔️", bg: "#1a3a5c", date: "Jun 14" },
-      { id: "cp2", emoji: "🌨️", bg: "#4a6fa5", date: "Jun 15" },
-      { id: "cp3", emoji: "🦋", bg: "#6b8cba", date: "Jun 15" },
-      { id: "cp4", emoji: "⛷️", bg: "#2c4d7a", date: "Jun 16" },
-      { id: "cp5", emoji: "🌲", bg: "#2d4a1e", date: "Jun 17" },
-      { id: "cp6", emoji: "🌅", bg: "#d45040", date: "Jun 20" },
-    ],
-  },
-  c2: {
-    name: "Goa May",
-    emoji: "🌅",
-    bg: "#D45040",
-    dates: "May 10–14, 2025",
-    photos: [
-      { id: "cp7", emoji: "🏖️", bg: "#c0392b", date: "May 10" },
-      { id: "cp8", emoji: "🌊", bg: "#0D7377", date: "May 11" },
-      { id: "cp9", emoji: "🐚", bg: "#E0F4F4", date: "May 12" },
-      { id: "cp10", emoji: "🍹", bg: "#e8a04a", date: "May 13" },
-    ],
-  },
-  c3: {
-    name: "Triund Trek",
-    emoji: "🌿",
-    bg: "#1a6b3c",
-    dates: "Sep 2024",
-    photos: [
-      { id: "cp11", emoji: "🌿", bg: "#1a6b3c", date: "Sep 8" },
-      { id: "cp12", emoji: "⛺", bg: "#2d4a1e", date: "Sep 9" },
-      { id: "cp13", emoji: "🦅", bg: "#4a7c5a", date: "Sep 9" },
-    ],
-  },
-};
-
-const PHOTO_EMOJIS = ["📸", "🌄", "🏞️", "🌃", "🎑", "🏙️", "🌉", "🗻", "🏕️", "🌺"];
-const BG_COLORS = ["#1a3a5c", "#1a6b3c", "#D45040", "#E8A04A", "#7C6FFF", "#0D7377"];
+function fmtDay(iso?: string) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+}
 
 export default function CollectionDetailScreen() {
+  const C = useFieldColors();
+  const { t } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const collectionId = id ?? "c1";
-  const base = COLLECTION_DATA[collectionId] ?? COLLECTION_DATA["c1"];
+  const token = useAppSelector(selectCurrentToken);
 
-  const [photos, setPhotos] = useState<Photo[]>(base.photos);
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const { data: photosData, refetch } = useGetUserPhotosQuery();
+  const [addPhoto] = useAddUserPhotoMutation();
+  const [updatePhoto] = useUpdateUserPhotoMutation();
+
+  const trips: any[] = photosData?.data?.trips ?? [];
+  const serverPhotos: any[] = photosData?.data?.photos ?? [];
+  const trip = trips.find((tr) => tr.id === id);
+  const photos = serverPhotos.filter((p) => p.tripId === id);
+
+  const name = trip?.name ?? "Collection";
+  const cover = photos.find((p) => p.url)?.url ?? null;
+
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [showAddMenu, setShowAddMenu] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const stackPhotos: StackPhoto[] = photos.map((p) => ({
+    key: p.id,
+    url: p.url,
+    caption: name,
+    note: fmtDay(p.createdAt),
+  }));
 
   const pickImage = async (useCamera: boolean) => {
     setShowAddMenu(false);
     const { status } = await (useCamera
       ? ImagePicker.requestCameraPermissionsAsync()
       : ImagePicker.requestMediaLibraryPermissionsAsync());
-
     if (status !== "granted") {
       Alert.alert("Permission needed", "Please allow access to continue.");
       return;
     }
-
     const result = await (useCamera
-      ? ImagePicker.launchCameraAsync({ quality: 0.8, allowsEditing: true, aspect: [1, 1] })
-      : ImagePicker.launchImageLibraryAsync({ quality: 0.8, allowsEditing: true, aspect: [1, 1] }));
+      ? ImagePicker.launchCameraAsync({ quality: 0.9, allowsEditing: true, aspect: [1, 1] })
+      : ImagePicker.launchImageLibraryAsync({ quality: 0.9, allowsEditing: true, aspect: [1, 1] }));
+    if (result.canceled || result.assets.length === 0) return;
 
-    if (!result.canceled && result.assets.length > 0) {
-      const uri = result.assets[0].uri;
-      const idx = photos.length % PHOTO_EMOJIS.length;
-      const newPhoto: Photo = {
-        id: `cp${Date.now()}`,
-        emoji: PHOTO_EMOJIS[idx],
-        bg: BG_COLORS[idx % BG_COLORS.length],
-        uri,
-        date: "Just now",
-      };
-      setPhotos((prev) => [newPhoto, ...prev]);
+    setUploading(true);
+    try {
+      const url = await uploadImageUri(result.assets[0].uri, token ?? "");
+      await addPhoto({ url, tripId: id, destination: name }).unwrap();
+      refetch();
+    } catch {
+      Alert.alert(
+        "Upload failed",
+        "Couldn't upload right now — add it from My Photos to retry when you're back online.",
+      );
+    } finally {
+      setUploading(false);
     }
   };
 
-  const deletePhoto = (photoId: string) => {
-    Alert.alert("Remove from collection?", "This photo will be removed from this collection.", [
+  const removeFromCollection = (photoId: string) => {
+    Alert.alert("Remove from collection?", "The photo stays in My Photos but leaves this trip.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Remove",
         style: "destructive",
-        onPress: () => {
-          setPhotos((prev) => prev.filter((p) => p.id !== photoId));
-          setSelectedPhoto(null);
+        onPress: async () => {
+          try { await updatePhoto({ id: photoId, body: { tripId: "", destination: "" } }).unwrap(); } catch {}
+          setViewerIndex(null);
+          refetch();
         },
       },
     ]);
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.cream }} edges={["bottom"]}>
       <StatusBar style="light" />
 
-      {/* Hero header */}
-      <View
-        style={{
-          height: 140,
-          backgroundColor: base.bg,
-          alignItems: "center",
-          justifyContent: "flex-end",
-          paddingBottom: 16,
-          paddingHorizontal: 16,
-          position: "relative",
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={{ position: "absolute", top: 16, left: 16 }}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setShowAddMenu(true)}
+      {/* Cover — the collection's own first photo, or the contour ground */}
+      <View style={{ height: COVER_H, backgroundColor: t.imagePlaceholder }}>
+        {cover ? (
+          <CachedImage
+            uri={cover}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" }}
+          />
+        ) : (
+          <ContourBackdrop width={width} height={COVER_H} />
+        )}
+        <View
           style={{
-            position: "absolute",
-            top: 12,
-            right: 16,
-            backgroundColor: "rgba(255,255,255,0.25)",
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            paddingVertical: 5,
+            position: "absolute", left: 0, right: 0, bottom: 0, height: 110,
+            backgroundColor: "rgba(10,18,14,0.5)",
+          }}
+        />
+
+        <View
+          style={{
+            position: "absolute", top: 46, left: space.lg, right: space.lg,
+            flexDirection: "row", alignItems: "center", justifyContent: "space-between",
           }}
         >
-          <Text style={{ fontSize: 11, fontWeight: "700", color: "#fff" }}>+ Add</Text>
-        </TouchableOpacity>
-        <Text style={{ fontSize: 36 }}>{base.emoji}</Text>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: "#fff", marginTop: 4 }}>
-          {base.name}
-        </Text>
-        <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>
-          {base.dates} · {photos.length} photos
-        </Text>
-      </View>
-
-      {/* Photos grid */}
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {photos.length === 0 ? (
-          <View
+          <TouchableOpacity
+            onPress={() => router.back()}
+            activeOpacity={0.8}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             style={{
-              alignItems: "center",
-              justifyContent: "center",
-              paddingTop: 60,
-              paddingHorizontal: 32,
+              width: 34, height: 34, borderRadius: 17,
+              backgroundColor: "rgba(10,18,14,0.45)",
+              alignItems: "center", justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 40, marginBottom: 12 }}>📸</Text>
+            <Icon name="back" size={16} color="#FFFFFF" weight="bold" />
+          </TouchableOpacity>
+          <PressableScale
+            onPress={() => setShowAddMenu(true)}
+            style={{
+              flexDirection: "row", alignItems: "center", gap: 6,
+              backgroundColor: "rgba(10,18,14,0.45)", borderRadius: radius.pill,
+              paddingHorizontal: 13, paddingVertical: 8,
+            }}
+          >
+            {uploading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Icon name="add" size={14} color="#FFFFFF" weight="bold" />
+            )}
+            <Text style={{ fontSize: 11.5, fontFamily: font.bodyBold, color: "#FFFFFF" }}>
+              {uploading ? "Uploading…" : "Add"}
+            </Text>
+          </PressableScale>
+        </View>
+
+        <View style={{ position: "absolute", left: space.lg, right: space.lg, bottom: 14 }}>
+          <Text style={{ fontSize: 21, fontFamily: font.bodyBold, color: "#FFFFFF", letterSpacing: -0.5 }}>
+            {name}
+          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 }}>
+            <Icon name="camera" size={11} color="rgba(255,255,255,0.82)" weight="fill" />
             <Text
               style={{
-                fontSize: 14,
-                fontWeight: "600",
-                color: P.navy,
-                marginBottom: 6,
-                textAlign: "center",
+                fontSize: 9.5, fontFamily: font.bodyBold, letterSpacing: 1.3,
+                textTransform: "uppercase", color: "rgba(255,255,255,0.82)",
               }}
             >
-              No photos in this collection
+              {photos.length} {photos.length === 1 ? "print" : "prints"}
             </Text>
-            <Text
-              style={{ fontSize: 12, color: P.muted, textAlign: "center", marginBottom: 20 }}
-            >
-              Add photos to this trip collection.
-            </Text>
-            <TouchableOpacity
-              onPress={() => setShowAddMenu(true)}
-              style={{
-                backgroundColor: P.coral,
-                borderRadius: 10,
-                paddingHorizontal: 24,
-                paddingVertical: 10,
-              }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
-                + Add Photo
-              </Text>
-            </TouchableOpacity>
           </View>
+        </View>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {photos.length === 0 ? (
+          <Reveal>
+            <View style={{ alignItems: "center", paddingTop: 56, paddingHorizontal: 32 }}>
+              <View
+                style={{
+                  width: 58, height: 58, borderRadius: 29, backgroundColor: C.coralBg,
+                  alignItems: "center", justifyContent: "center", marginBottom: 13,
+                }}
+              >
+                <Icon name="camera" size={26} color={C.coral} />
+              </View>
+              <Text style={{ fontSize: 15, fontFamily: font.bodyBold, color: C.navy, marginBottom: 5 }}>
+                Nothing filed here yet
+              </Text>
+              <Text
+                style={{
+                  fontSize: 12, lineHeight: 18, fontFamily: font.bodyMedium,
+                  color: C.muted, textAlign: "center", marginBottom: 20,
+                }}
+              >
+                Add a shot and it joins {name}.
+              </Text>
+              <PressableScale
+                onPress={() => setShowAddMenu(true)}
+                style={{
+                  flexDirection: "row", alignItems: "center", gap: 7,
+                  backgroundColor: C.coral, borderRadius: radius.pill,
+                  paddingHorizontal: 20, paddingVertical: 11,
+                }}
+              >
+                <Icon name="add" size={15} color={t.onAccent} weight="bold" />
+                <Text style={{ fontSize: 12.5, fontFamily: font.bodyBold, color: t.onAccent }}>
+                  Add a photo
+                </Text>
+              </PressableScale>
+            </View>
+          </Reveal>
         ) : (
           <View
             style={{
-              paddingHorizontal: 16,
-              paddingTop: 12,
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: GAP,
-              paddingBottom: 32,
+              paddingHorizontal: space.lg, paddingTop: 12, paddingBottom: 32,
+              flexDirection: "row", flexWrap: "wrap", gap: GAP,
             }}
           >
-            {photos.map((photo) => (
-              <TouchableOpacity
-                key={photo.id}
-                onPress={() => setSelectedPhoto(photo)}
-                activeOpacity={0.85}
-                style={{
-                  width: CELL,
-                  height: CELL,
-                  borderRadius: 8,
-                  backgroundColor: photo.bg,
-                  overflow: "hidden",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {photo.uri ? (
-                  <Image
-                    source={{ uri: photo.uri }}
-                    style={{ width: "100%", height: "100%" }}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text style={{ fontSize: 28 }}>{photo.emoji}</Text>
-                )}
-                <View
+            {photos.map((photo, i) => (
+              <Reveal key={photo.id} delay={motion.stagger * Math.min(i, 9) * 0.25} duration={280}>
+                <TouchableOpacity
+                  onPress={() => setViewerIndex(i)}
+                  activeOpacity={0.85}
                   style={{
-                    position: "absolute",
-                    bottom: 4,
-                    right: 5,
-                    backgroundColor: "rgba(0,0,0,0.45)",
-                    borderRadius: 4,
-                    paddingHorizontal: 4,
-                    paddingVertical: 2,
+                    width: CELL, height: CELL, borderRadius: radius.sm,
+                    backgroundColor: t.imagePlaceholder, overflow: "hidden",
+                    alignItems: "center", justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 8, color: "#fff" }}>{photo.date}</Text>
-                </View>
-              </TouchableOpacity>
+                  {photo.url ? (
+                    <CachedImage uri={photo.url} style={{ width: "100%", height: "100%" }} />
+                  ) : (
+                    <Icon name="image" size={22} color={t.faint} />
+                  )}
+                  {photo.createdAt ? (
+                    <View
+                      style={{
+                        position: "absolute", bottom: 4, right: 4,
+                        backgroundColor: "rgba(10,18,14,0.55)", borderRadius: 4,
+                        paddingHorizontal: 5, paddingVertical: 2,
+                      }}
+                    >
+                      <Text style={{ fontSize: 8, fontFamily: font.bodyBold, color: "#FFFFFF" }}>
+                        {fmtDay(photo.createdAt)}
+                      </Text>
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              </Reveal>
             ))}
           </View>
         )}
       </ScrollView>
 
-      {/* Photo detail modal */}
-      <Modal
-        visible={!!selectedPhoto}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedPhoto(null)}
-      >
-        <View
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}
-        >
-          <TouchableOpacity
-            style={{ flex: 1 }}
-            activeOpacity={1}
-            onPress={() => setSelectedPhoto(null)}
-          />
-          <View
-            style={{
-              backgroundColor: "#fff",
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              paddingBottom: 32,
-            }}
-          >
-            <View
+      <PhotoStack
+        visible={viewerIndex !== null}
+        photos={stackPhotos}
+        startIndex={viewerIndex ?? 0}
+        onClose={() => setViewerIndex(null)}
+        onIndexChange={setViewerIndex}
+        actions={(_photo, i) => {
+          const p = photos[i];
+          if (!p) return null;
+          return (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => removeFromCollection(p.id)}
               style={{
-                height: 240,
-                backgroundColor: selectedPhoto?.bg,
-                alignItems: "center",
-                justifyContent: "center",
-                borderTopLeftRadius: 20,
-                borderTopRightRadius: 20,
-                overflow: "hidden",
+                flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7,
+                paddingVertical: 11, borderRadius: radius.pill,
+                backgroundColor: "rgba(242,112,90,0.22)",
               }}
             >
-              {selectedPhoto?.uri ? (
-                <Image
-                  source={{ uri: selectedPhoto.uri }}
-                  style={{ width: "100%", height: "100%" }}
-                  resizeMode="cover"
-                />
-              ) : (
-                <Text style={{ fontSize: 80 }}>{selectedPhoto?.emoji}</Text>
-              )}
-            </View>
-            <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 8,
-                  marginBottom: 16,
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                  borderRadius: 10,
-                  backgroundColor: P.greenBg,
-                }}
-              >
-                <Text style={{ fontSize: 13 }}>📍</Text>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: P.navy }}>
-                  {base.name} · {selectedPhoto?.date}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => selectedPhoto && deletePhoto(selectedPhoto.id)}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  paddingVertical: 12,
-                  borderRadius: 10,
-                  backgroundColor: P.redBg,
-                  marginBottom: 8,
-                }}
-              >
-                <Text style={{ fontSize: 13 }}>🗑️</Text>
-                <Text style={{ fontSize: 13, fontWeight: "600", color: P.red }}>
-                  Remove from collection
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setSelectedPhoto(null)}
-                style={{ alignItems: "center", paddingVertical: 10 }}
-              >
-                <Text style={{ fontSize: 13, color: P.muted }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+              <Icon name="trash" size={14} color="#F2705A" weight="fill" />
+              <Text style={{ fontSize: 11.5, fontFamily: font.bodyBold, color: "#F2705A" }}>
+                Remove from collection
+              </Text>
+            </TouchableOpacity>
+          );
+        }}
+      />
 
-      {/* Add photo source picker */}
-      <Modal
-        visible={showAddMenu}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowAddMenu(false)}
-      >
-        <TouchableOpacity
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}
-          activeOpacity={1}
-          onPress={() => setShowAddMenu(false)}
+      <Sheet visible={showAddMenu} onClose={() => setShowAddMenu(false)} title={`Add to ${name}`}>
+        <SheetRow
+          icon="camera" tone="accent" title="Take a photo" sub="Open the camera"
+          onPress={() => pickImage(true)}
         />
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            paddingHorizontal: 20,
-            paddingTop: 20,
-            paddingBottom: 40,
-          }}
-        >
-          <Text style={{ fontSize: 14, fontWeight: "700", color: P.navy, marginBottom: 16 }}>
-            Add to {base.name}
-          </Text>
-          <TouchableOpacity
-            onPress={() => pickImage(true)}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              paddingVertical: 14,
-              borderBottomWidth: 1,
-              borderBottomColor: P.border,
-            }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: P.coralBg,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 18 }}>📷</Text>
-            </View>
-            <View>
-              <Text style={{ fontSize: 13, fontWeight: "600", color: P.navy }}>
-                Take a photo
-              </Text>
-              <Text style={{ fontSize: 11, color: P.muted }}>Open camera</Text>
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => pickImage(false)}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              paddingVertical: 14,
-            }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: P.lilacBg,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 18 }}>🖼️</Text>
-            </View>
-            <View>
-              <Text style={{ fontSize: 13, fontWeight: "600", color: P.navy }}>
-                Choose from gallery
-              </Text>
-              <Text style={{ fontSize: 11, color: P.muted }}>Select from your device</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+        <SheetRow
+          icon="image" tone="sky" title="Choose from gallery" sub="Pick from your device"
+          onPress={() => pickImage(false)} last
+        />
+      </Sheet>
     </SafeAreaView>
   );
 }

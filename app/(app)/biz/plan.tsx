@@ -3,16 +3,12 @@ import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PlanScreen from "../dashboard/screens/PlanScreen";
-import { C } from "../dashboard/tokens";
 
 export default function PlanRoute() {
   const router = useRouter();
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: C.navy }}
-      edges={["top", "bottom"]}
-    >
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <PlanScreen onBack={() => router.back()} />
     </SafeAreaView>
   );

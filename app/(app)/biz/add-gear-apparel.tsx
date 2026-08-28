@@ -1,13 +1,9 @@
-import { Feather } from "@expo/vector-icons";
+import { WizardChrome } from "@/components/ui/WizardChrome";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import {
-    OLIVE,
-    OLIVE_ACCENT,
-    OLIVE_MID,
-} from "./gear-apparel/constants/colors";
+import { useState } from "react";
+import { Alert } from "react-native";
+import { useCreateDraftMutation } from "@/store/apiSlice";
+import { useSubmitListing } from "./form/useSubmitListing";
 import {
     GearAppFormProvider,
     useGAForm,
@@ -62,229 +58,81 @@ const STEPS = [
 ];
 
 function StepNavigator() {
-  const { currentStep, totalSteps, goNext, goBack, isSubmitting } = useGAForm();
-  const step = STEPS[currentStep - 1];
-  const isFirst = currentStep === 1;
-  const isLast = currentStep === totalSteps;
+  const { currentStep, totalSteps, goNext, goBack, isSubmitting, values,
+    errors,
+  } = useGAForm();
+  const [createDraft] = useCreateDraftMutation();
+  const [savingDraft, setSavingDraft] = useState(false);
 
+  const saveDraft = async () => {
+    if (savingDraft) return;
+    setSavingDraft(true);
+    try {
+      await createDraft({
+        listingType: "gear_apparel",
+        formData: {
+          ...values,
+          title: values.storeName || values.legalName,
+          city: values.city || values.shopCity,
+        },
+        currentStep,
+      }).unwrap();
+      Alert.alert("Draft Saved", "You can resume this listing anytime from your drafts.");
+    } catch (err: any) {
+      Alert.alert("Could not save draft", err?.data?.message ?? "Please try again.");
+    } finally {
+      setSavingDraft(false);
+    }
+  };
   return (
-    <>
-      <SafeAreaView style={{ flex: 1, backgroundColor: OLIVE }} edges={["top", "bottom"]}>
-        <StatusBar style="light" backgroundColor={OLIVE} />
-
-        {/* ── Header ── */}
-        <View
-          style={{
-            backgroundColor: OLIVE,
-            paddingHorizontal: 20,
-            paddingTop: 10,
-            paddingBottom: 22,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-              marginBottom: 14,
-            }}
-          >
-            <TouchableOpacity
-              onPress={goBack}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: "rgba(255,255,255,0.15)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Feather name="chevron-left" size={18} color="#fff" />
-            </TouchableOpacity>
-            {/* 9 progress segments */}
-            <View style={{ flex: 1, flexDirection: "row", gap: 3 }}>
-              {Array.from({ length: totalSteps }).map((_, i) => (
-                <View
-                  key={i}
-                  style={{
-                    flex: 1,
-                    height: 3,
-                    borderRadius: 2,
-                    backgroundColor:
-                      i + 1 < currentStep
-                        ? "rgba(255,255,255,0.55)"
-                        : i + 1 === currentStep
-                          ? OLIVE_ACCENT
-                          : "rgba(255,255,255,0.18)",
-                  }}
-                />
-              ))}
-            </View>
-          </View>
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              color: OLIVE_ACCENT,
-              letterSpacing: 0.8,
-              textTransform: "uppercase",
-              marginBottom: 5,
-            }}
-          >
-            Gear Seller Onboarding · Step {currentStep} of {totalSteps}
-          </Text>
-          <Text
-            style={{
-              fontSize: 20,
-              fontWeight: "700",
-              color: "#fff",
-              lineHeight: 26,
-              marginBottom: 4,
-            }}
-          >
-            {step.label}
-          </Text>
-          <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>
-            {step.desc}
-          </Text>
-        </View>
-
-        {/* ── Step body + Footer (keyboard-aware) ── */}
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={0}
-        >
-          {/* ── Step body ── */}
-          <View style={{ flex: 1, backgroundColor: "#F6F8F2" }}>
-            {currentStep === 1 && <StepSellerTypeId />}
-            {currentStep === 2 && <StepStoreProfile />}
-            {currentStep === 3 && <StepProductCatalogue />}
-            {currentStep === 4 && <StepProductDetails />}
-            {currentStep === 5 && <StepSizesVariantsPhotos />}
-            {currentStep === 6 && <StepPurchaseSources />}
-            {currentStep === 7 && <StepLocationTrekTags />}
-            {currentStep === 8 && <StepSellerVerification />}
-            {currentStep === 9 && <StepReviewSubmit />}
-          </View>
-
-          {/* ── Footer nav ── */}
-          <SafeAreaView
-            edges={["bottom"]}
-            style={{
-              backgroundColor: "#fff",
-              borderTopWidth: 1,
-              borderTopColor: "#D8DDCA",
-              paddingHorizontal: 16,
-              paddingTop: 12,
-            }}
-          >
-            {isLast ? (
-              <View style={{ gap: 8 }}>
-                <TouchableOpacity
-                  onPress={goNext}
-                  disabled={isSubmitting}
-                  style={{
-                    height: 52,
-                    borderRadius: 38,
-                    backgroundColor: isSubmitting ? "#7AAD52" : OLIVE_MID,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}
-                  >
-                    {isSubmitting ? "Submitting…" : "Submit Store for Review 🚀"}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{
-                    height: 48,
-                    borderRadius: 38,
-                    borderWidth: 1.5,
-                    borderColor: "#D8DDCA",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{ color: "#5A6050", fontWeight: "600", fontSize: 14 }}
-                  >
-                    Save as Draft
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ) : isFirst ? (
-              <TouchableOpacity
-                onPress={goNext}
-                style={{
-                  height: 52,
-                  borderRadius: 38,
-                  backgroundColor: OLIVE_MID,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>
-                  Continue
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <TouchableOpacity
-                  onPress={goBack}
-                  style={{
-                    flex: 1,
-                    height: 52,
-                    borderRadius: 38,
-                    borderWidth: 1.5,
-                    borderColor: "#D8DDCA",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{ color: "#5A6050", fontWeight: "700", fontSize: 14 }}
-                  >
-                    Back
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={goNext}
-                  disabled={isSubmitting}
-                  style={{
-                    flex: 1,
-                    height: 52,
-                    borderRadius: 38,
-                    backgroundColor: isSubmitting ? "#7AAD52" : OLIVE_MID,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}
-                  >
-                    {isSubmitting ? "Saving…" : "Save & Next"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </SafeAreaView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </>
+    <WizardChrome
+      kind="Gear Seller Onboarding"
+      steps={STEPS}
+      currentStep={currentStep}
+      totalSteps={totalSteps}
+      goNext={goNext}
+      goBack={goBack}
+      errors={errors}
+      isSubmitting={isSubmitting}
+      onSaveDraft={saveDraft}
+      savingDraft={savingDraft}
+    >
+      {currentStep === 1 && <StepSellerTypeId />}
+      {currentStep === 2 && <StepStoreProfile />}
+      {currentStep === 3 && <StepProductCatalogue />}
+      {currentStep === 4 && <StepProductDetails />}
+      {currentStep === 5 && <StepSizesVariantsPhotos />}
+      {currentStep === 6 && <StepPurchaseSources />}
+      {currentStep === 7 && <StepLocationTrekTags />}
+      {currentStep === 8 && <StepSellerVerification />}
+      {currentStep === 9 && <StepReviewSubmit />}
+    </WizardChrome>
   );
 }
 
 export default function AddGearApparelScreen() {
   const router = useRouter();
+  const submitListing = useSubmitListing("gear_apparel");
 
   const handleSubmit = async (values: GearAppFormValues) => {
-    console.log("✅ Gear & Apparel seller submitted:", values);
-    // await api.createGearApparelListing(values);
-    router.back();
+    const productPhotos = [
+      ...(values.products ?? []).flatMap((p) => p.photos ?? []),
+      ...(values.productDetails?.photos ?? []),
+    ];
+    await submitListing({
+      formData: {
+        ...values,
+        title: values.storeName || values.legalName,
+        city: values.city || values.shopCity,
+      },
+      photos: productPhotos.length
+        ? productPhotos
+        : values.storeLogo
+          ? [values.storeLogo]
+          : [],
+      currentStep: TOTAL_STEPS,
+      onDone: () => router.back(),
+    });
   };
 
   return (

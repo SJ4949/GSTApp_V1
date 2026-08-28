@@ -1,3 +1,4 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import {
   HOSTEL_ACCESS_OPTIONS,
@@ -13,8 +14,9 @@ import {
   MIN_AGE_OPTIONS,
 } from "../constants";
 import { useListingForm } from "../form/ListingFormik";
+import { useStepColors } from "@/theme/stepColors";
 
-const TEAL = "#0A6B6E";
+const TEAL = "#0E8FA4";
 const TEAL_LIGHT = "#E6F4F4";
 
 type PolicySection = {
@@ -27,13 +29,13 @@ type PolicySection = {
 const POLICY_SECTIONS: PolicySection[] = [
   {
     field: "curfewPolicy",
-    icon: "🚪",
+    icon: "key",
     label: "Curfew",
     options: HOSTEL_CURFEW_OPTIONS,
   },
   {
     field: "afterHoursAccess",
-    icon: "🔑",
+    icon: "key",
     label: "After-hours access",
     options: HOSTEL_ACCESS_OPTIONS,
   },
@@ -45,49 +47,50 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     field: "kitchenHours",
-    icon: "🍳",
+    icon: "restaurant",
     label: "Kitchen hours",
     options: HOSTEL_KITCHEN_HOURS,
   },
   {
     field: "smokingPolicy",
-    icon: "🚬",
+    icon: "smoking",
     label: "Smoking policy",
     options: HOSTEL_SMOKING_POLICY,
   },
   {
     field: "alcoholPolicy",
-    icon: "🍺",
+    icon: "bar",
     label: "Alcohol policy",
     options: HOSTEL_ALCOHOL_POLICY,
   },
   {
     field: "visitorPolicy",
-    icon: "👥",
+    icon: "users",
     label: "Visitor policy",
     options: HOSTEL_VISITOR_POLICY,
   },
   {
     field: "lockerPolicy",
-    icon: "🔒",
+    icon: "security",
     label: "Locker policy",
     options: HOSTEL_LOCKER_POLICY,
   },
   {
     field: "luggageStorage",
-    icon: "🧳",
+    icon: "luggage",
     label: "Luggage storage",
     options: HOSTEL_LUGGAGE_STORAGE,
   },
   {
     field: "checkInFlexibility",
-    icon: "🕐",
+    icon: "clock",
     label: "Check-in flexibility",
     options: HOSTEL_CHECKIN_FLEX,
   },
 ];
 
 export default function StepHostelPolicies() {
+  const C = useStepColors();
   const { values, setFieldValue, handleChange } = useListingForm();
 
   return (
@@ -114,22 +117,22 @@ export default function StepHostelPolicies() {
       <View
         className="rounded-[14px] px-[16px] py-[14px] flex-row items-center gap-[12px] mb-[20px]"
         style={{
-          backgroundColor: values.isPartyHostel ? "#FFF0F0" : "#fff",
+          backgroundColor: values.isPartyHostel ? "#FFF0F0" : C.surface,
           borderWidth: 1.5,
-          borderColor: values.isPartyHostel ? "#E11D48" : "#e2e8f0",
+          borderColor: values.isPartyHostel ? "#E11D48" : C.border,
         }}
       >
         <Text style={{ fontSize: 22 }}>🎉</Text>
         <View className="flex-1">
-          <Text className="text-slate-800 font-bold text-[14px]">Party Hostel</Text>
-          <Text className="text-slate-500 text-[12px] mt-[2px]">
+          <Text className="text-day-text dark:text-night-text font-bold text-[14px]">Party Hostel</Text>
+          <Text className="text-day-muted dark:text-night-muted text-[12px] mt-[2px]">
             Social events, late nights & bar on-site. Shows a special badge.
           </Text>
         </View>
         <Switch
           value={values.isPartyHostel}
-          onValueChange={(v) => setFieldValue("isPartyHostel", v)}
-          trackColor={{ false: "#e2e8f0", true: "#E11D48" }}
+          onValueChange={(v) => { setFieldValue("isPartyHostel", v); }}
+          trackColor={{ false: C.border, true: C.red }}
           thumbColor="#ffffff"
         />
       </View>
@@ -140,8 +143,8 @@ export default function StepHostelPolicies() {
         return (
           <View key={section.field} className="mb-[18px]">
             <View className="flex-row items-center gap-[6px] mb-[8px]">
-              <Text style={{ fontSize: 16 }}>{section.icon}</Text>
-              <Text className="text-slate-700 font-bold text-[13px]">{section.label}</Text>
+              <DataIcon glyph={section.icon} size={16} color={C.blue} />
+              <Text className="text-day-text dark:text-night-text font-bold text-[13px]">{section.label}</Text>
             </View>
             <View className="flex-row flex-wrap gap-[8px]">
               {section.options.map((opt) => {
@@ -152,13 +155,13 @@ export default function StepHostelPolicies() {
                     onPress={() => setFieldValue(section.field, opt)}
                     className="px-[12px] py-[8px] rounded-full border"
                     style={{
-                      backgroundColor: active ? TEAL : "#fff",
-                      borderColor: active ? TEAL : "#cbd5e1",
+                      backgroundColor: active ? TEAL : C.surface,
+                      borderColor: active ? TEAL : C.border,
                     }}
                   >
                     <Text
                       className="text-[13px] font-semibold"
-                      style={{ color: active ? "#fff" : "#334155" }}
+                      style={{ color: active ? "#fff" : C.text }}
                     >
                       {opt}
                     </Text>
@@ -174,7 +177,7 @@ export default function StepHostelPolicies() {
       <View className="mb-[18px]">
         <View className="flex-row items-center gap-[6px] mb-[8px]">
           <Text style={{ fontSize: 16 }}>👤</Text>
-          <Text className="text-slate-700 font-bold text-[13px]">Minimum Dorm Guest Age</Text>
+          <Text className="text-day-text dark:text-night-text font-bold text-[13px]">Minimum Dorm Guest Age</Text>
         </View>
         <View className="flex-row flex-wrap gap-[8px]">
           {MIN_AGE_OPTIONS.map((opt) => {
@@ -185,11 +188,11 @@ export default function StepHostelPolicies() {
                 onPress={() => setFieldValue("minDormAge", opt)}
                 className="px-[12px] py-[8px] rounded-full border"
                 style={{
-                  backgroundColor: active ? TEAL : "#fff",
-                  borderColor: active ? TEAL : "#cbd5e1",
+                  backgroundColor: active ? TEAL : C.surface,
+                  borderColor: active ? TEAL : C.border,
                 }}
               >
-                <Text className="text-[13px] font-semibold" style={{ color: active ? "#fff" : "#334155" }}>
+                <Text className="text-[13px] font-semibold" style={{ color: active ? "#fff" : C.text }}>
                   {opt}
                 </Text>
               </TouchableOpacity>
@@ -201,8 +204,8 @@ export default function StepHostelPolicies() {
       {/* Custom House Rules */}
       <View className="flex-row items-center gap-[6px] mb-[8px]">
         <Text style={{ fontSize: 16 }}>✍️</Text>
-        <Text className="text-slate-700 font-bold text-[13px]">Additional House Rules</Text>
-        <Text className="text-slate-400 text-[12px]">(optional)</Text>
+        <Text className="text-day-text dark:text-night-text font-bold text-[13px]">Additional House Rules</Text>
+        <Text className="text-day-faint dark:text-night-faint text-[12px]">(optional)</Text>
       </View>
       <TextInput
         value={values.customHouseRules}
@@ -210,35 +213,35 @@ export default function StepHostelPolicies() {
         placeholder={
           "e.g. Shoes must be removed at entrance. No food in dorms. Towel hire ₹50..."
         }
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={C.faint}
         multiline
         numberOfLines={5}
         textAlignVertical="top"
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[14px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[14px]"
         style={{ minHeight: 110 }}
       />
 
       {/* Summary preview */}
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest mt-[24px] mb-[10px]">
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest mt-[24px] mb-[10px]">
         Rules Preview — Guest Will See
       </Text>
-      <View className="bg-white border border-slate-200 rounded-[14px] px-[16px] py-[14px] gap-[8px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[14px] px-[16px] py-[14px] gap-[8px]">
         {POLICY_SECTIONS.map((section) => {
           const val = values[section.field] as string;
           if (!val) return null;
           return (
             <View key={section.field} className="flex-row items-center gap-[10px]">
-              <Text style={{ fontSize: 15 }}>{section.icon}</Text>
-              <Text className="text-slate-500 text-[12px] w-[110px]">{section.label}</Text>
-              <Text className="flex-1 text-slate-800 text-[13px] font-semibold">{val}</Text>
+              <DataIcon glyph={section.icon} size={15} color={C.blue} />
+              <Text className="text-day-muted dark:text-night-muted text-[12px] w-[110px]">{section.label}</Text>
+              <Text className="flex-1 text-day-text dark:text-night-text text-[13px] font-semibold">{val}</Text>
             </View>
           );
         })}
         {values.isPartyHostel && (
           <View className="flex-row items-center gap-[10px]">
             <Text style={{ fontSize: 15 }}>🎉</Text>
-            <Text className="text-slate-500 text-[12px] w-[110px]">Party hostel</Text>
-            <Text className="flex-1 text-red-600 text-[13px] font-bold">Active badge</Text>
+            <Text className="text-day-muted dark:text-night-muted text-[12px] w-[110px]">Party hostel</Text>
+            <Text className="flex-1 text-day-bad dark:text-night-bad text-[13px] font-bold">Active badge</Text>
           </View>
         )}
       </View>

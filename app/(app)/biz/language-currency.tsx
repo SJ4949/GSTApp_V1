@@ -1,6 +1,11 @@
+import { NoteCard, SaveBar, SectionLabel } from "@/components/ui/FormKit";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Animated,
@@ -12,7 +17,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
 const LANGUAGES = [
   { id: "en", flag: "🇮🇳", name: "English", native: "English" },
@@ -28,10 +32,25 @@ const CURRENCIES = [
   { id: "EUR", code: "€ EUR", name: "Euro" },
 ];
 
-function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
+type DropdownItem = { id: string };
+
+function Dropdown<T extends DropdownItem>({
+  items,
+  selectedId,
+  onSelect,
+  renderSelected,
+  renderItem,
+}: {
+  items: T[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  renderSelected: (item: T) => React.ReactNode;
+  renderItem: (item: T) => React.ReactNode;
+}) {
+  const { t } = useTheme();
   const [open, setOpen] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ x: 0, y: 0, width: 0 });
-  const triggerRef = useRef(null);
+  const triggerRef = useRef<View>(null);
   const rotateAnim = useRef(new Animated.Value(0)).current;
 
   const selected = items.find((i) => i.id === selectedId);
@@ -59,7 +78,7 @@ function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
     setOpen(false);
   }
 
-  function handleSelect(id) {
+  function handleSelect(id: string) {
     onSelect(id);
     closeDropdown();
   }
@@ -80,20 +99,20 @@ function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          backgroundColor: "#fff",
+          backgroundColor: t.surface,
           borderWidth: 1.5,
-          borderColor: open ? C.amber : C.border,
-          borderRadius: 10,
-          borderBottomLeftRadius: open ? 0 : 10,
-          borderBottomRightRadius: open ? 0 : 10,
+          borderColor: open ? t.accent : t.line,
+          borderRadius: radius.md,
+          borderBottomLeftRadius: open ? 0 : radius.md,
+          borderBottomRightRadius: open ? 0 : radius.md,
           padding: 11,
         }}
       >
-        {renderSelected(selected)}
+        {selected ? renderSelected(selected) : null}
         <Animated.Text
           style={{
             fontSize: 11,
-            color: C.muted,
+            color: t.muted,
             transform: [{ rotate: arrowRotation }],
           }}
         >
@@ -119,16 +138,16 @@ function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
                   top: dropdownPos.y,
                   left: dropdownPos.x,
                   width: dropdownPos.width,
-                  backgroundColor: "#fff",
+                  backgroundColor: t.surface,
                   borderWidth: 1.5,
                   borderTopWidth: 0,
-                  borderColor: C.amber,
-                  borderBottomLeftRadius: 10,
-                  borderBottomRightRadius: 10,
+                  borderColor: t.accent,
+                  borderBottomLeftRadius: radius.md,
+                  borderBottomRightRadius: radius.md,
                   overflow: "hidden",
                   shadowColor: "#000",
                   shadowOffset: { width: 0, height: 8 },
-                  shadowOpacity: 0.12,
+                  shadowOpacity: 0.18,
                   shadowRadius: 12,
                   elevation: 20,
                 }}
@@ -145,8 +164,8 @@ function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
                         alignItems: "center",
                         padding: 11,
                         borderTopWidth: 1,
-                        borderTopColor: C.border,
-                        backgroundColor: "#fff",
+                        borderTopColor: t.lineSoft,
+                        backgroundColor: t.surface,
                       }}
                     >
                       {renderItem(item)}
@@ -163,218 +182,103 @@ function Dropdown({ items, selectedId, onSelect, renderSelected, renderItem }) {
 
 export default function LanguageCurrencyScreen() {
   const router = useRouter();
+  const { t } = useTheme();
   const [lang, setLang] = useState("en");
   const [currency, setCurrency] = useState("INR");
+  const { data: profileData } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
 
-  function handleSave() {
-    Alert.alert("Saved", "Language & currency preferences updated.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+  // Hydrate saved preferences from settings.localePrefs.
+  useEffect(() => {
+    const prefs = profileData?.data?.settings?.localePrefs;
+    if (!prefs) return;
+    if (prefs.language) setLang(prefs.language);
+    if (prefs.currency) setCurrency(prefs.currency);
+  }, [profileData]);
+
+  async function handleSave() {
+    try {
+      await updateProfile({
+        settings: { localePrefs: { language: lang, currency } },
+      }).unwrap();
+      Alert.alert("Saved", "Language & currency preferences updated.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (err: any) {
+      Alert.alert("Save failed", err?.data?.message ?? "Please try again.");
+    }
   }
 
+  const langRow = (item: (typeof LANGUAGES)[number]) => (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <Text style={{ fontSize: 18 }}>{item.flag}</Text>
+      <View>
+        <Text style={{ fontSize: 12, fontFamily: font.bodySemi, color: t.text }}>{item.name}</Text>
+        <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.muted }}>
+          {item.native}
+        </Text>
+      </View>
+    </View>
+  );
+
+  const currencyRow = (item: (typeof CURRENCIES)[number]) => (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text style={{ fontSize: 12.5, fontFamily: font.displaySemi, color: t.text }}>
+        {item.code}
+      </Text>
+      <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.muted }}>{item.name}</Text>
+    </View>
+  );
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View
-          style={{
-            backgroundColor: C.navy,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 18,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-            </TouchableOpacity>
-            <View>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-                Language & Currency
-              </Text>
-              <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-                App display language and monetary format
-              </Text>
+        <ScreenHeader
+          title="Language & Currency"
+          subtitle="App display language and monetary format"
+          onBack={() => router.back()}
+        />
+
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24, paddingTop: 14 }}>
+          <Reveal>
+            <SectionLabel>Display Language</SectionLabel>
+            <View style={{ marginBottom: 20 }}>
+              <Dropdown
+                items={LANGUAGES}
+                selectedId={lang}
+                onSelect={setLang}
+                renderSelected={langRow}
+                renderItem={langRow}
+              />
             </View>
-          </View>
-        </View>
+          </Reveal>
 
-        <View
-          style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 14 }}
-        >
-          {/* Language */}
-          <Text style={secDiv}>Display Language</Text>
-          <View style={{ marginBottom: 20 }}>
-            <Dropdown
-              items={LANGUAGES}
-              selectedId={lang}
-              onSelect={setLang}
-              renderSelected={(item) => (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
-                >
-                  <Text style={{ fontSize: 18 }}>{item.flag}</Text>
-                  <View>
-                    <Text
-                      style={{ fontSize: 12, fontWeight: "500", color: C.text }}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text style={{ fontSize: 10, color: C.muted }}>
-                      {item.native}
-                    </Text>
-                  </View>
-                </View>
-              )}
-              renderItem={(item) => (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
-                >
-                  <Text style={{ fontSize: 18 }}>{item.flag}</Text>
-                  <View>
-                    <Text
-                      style={{ fontSize: 12, fontWeight: "500", color: C.text }}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text style={{ fontSize: 10, color: C.muted }}>
-                      {item.native}
-                    </Text>
-                  </View>
-                </View>
-              )}
-            />
-          </View>
+          <Reveal delay={motion.stagger}>
+            <SectionLabel>Currency Display</SectionLabel>
+            <View style={{ marginBottom: 20 }}>
+              <Dropdown
+                items={CURRENCIES}
+                selectedId={currency}
+                onSelect={setCurrency}
+                renderSelected={currencyRow}
+                renderItem={currencyRow}
+              />
+            </View>
 
-          {/* Currency */}
-          <Text style={[secDiv, { marginTop: 4 }]}>Currency Display</Text>
-          <View style={{ marginBottom: 20 }}>
-            <Dropdown
-              items={CURRENCIES}
-              selectedId={currency}
-              onSelect={setCurrency}
-              renderSelected={(item) => (
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  <Text
-                    style={{ fontSize: 12, fontWeight: "700", color: C.text }}
-                  >
-                    {item.code}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: C.muted }}>
-                    {item.name}
-                  </Text>
-                </View>
-              )}
-              renderItem={(item) => (
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  <Text
-                    style={{ fontSize: 12, fontWeight: "700", color: C.text }}
-                  >
-                    {item.code}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: C.muted }}>
-                    {item.name}
-                  </Text>
-                </View>
-              )}
-            />
-          </View>
+            <NoteCard tone="accent" icon="card">
+              Currency display only affects your dashboard view. All transactions and payouts are
+              processed in INR.
+            </NoteCard>
 
-          {/* Info banner */}
-          <View
-            style={{
-              backgroundColor: C.blueBg,
-              borderRadius: 10,
-              padding: 10,
-              flexDirection: "row",
-              gap: 8,
-              marginBottom: 16,
-            }}
-          >
-            <Text style={{ fontSize: 13 }}>ℹ️</Text>
-            <Text
-              style={{ fontSize: 10, color: C.blue, lineHeight: 15, flex: 1 }}
-            >
-              Currency display only affects your dashboard view. All
-              transactions and payouts are processed in INR.
-            </Text>
-          </View>
-
-          {/* Actions */}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                flex: 1,
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 10,
-                padding: 12,
-                alignItems: "center",
-              }}
-            >
-              <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
-              >
-                Cancel
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleSave}
-              style={{
-                flex: 1,
-                backgroundColor: C.amber,
-                borderRadius: 10,
-                padding: 12,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>
-                Save
-              </Text>
-            </TouchableOpacity>
-          </View>
+            <SaveBar onCancel={() => router.back()} onSave={handleSave} />
+          </Reveal>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const secDiv = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 8,
-  paddingBottom: 4,
-  borderBottomWidth: 1,
-  borderBottomColor: C.border,
-} as any;

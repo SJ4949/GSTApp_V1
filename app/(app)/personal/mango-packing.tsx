@@ -1,77 +1,78 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { useFieldColors } from "./tokens";
 
 const PACKING_ITEMS = [
   {
     id: "i1",
-    emoji: "🧥",
+    emoji: "gear_apparel",
     name: "Waterproof jacket",
     cat: "Clothing",
     checked: true,
   },
   {
     id: "i2",
-    emoji: "🧤",
+    emoji: "snow",
     name: "Thermal innerwear (2 sets)",
     cat: "Clothing",
     checked: true,
   },
   {
     id: "i3",
-    emoji: "🥾",
+    emoji: "trek_guide",
     name: "Trekking boots",
     cat: "Clothing",
     checked: false,
   },
   {
     id: "i4",
-    emoji: "🧴",
+    emoji: "firstaid",
     name: "Sunscreen SPF 50+",
     cat: "Essentials",
     checked: true,
   },
   {
     id: "i5",
-    emoji: "💊",
+    emoji: "firstaid",
     name: "First-aid kit",
     cat: "Essentials",
     checked: false,
   },
   {
     id: "i6",
-    emoji: "🔦",
+    emoji: "bolt",
     name: "Head torch + batteries",
     cat: "Gear",
     checked: true,
   },
   {
     id: "i7",
-    emoji: "🎒",
+    emoji: "gear_apparel",
     name: "Daypack (20–30L)",
     cat: "Gear",
     checked: false,
   },
   {
     id: "i8",
-    emoji: "📸",
+    emoji: "camera",
     name: "Camera + extra memory card",
     cat: "Gear",
     checked: true,
   },
   {
     id: "i9",
-    emoji: "💊",
+    emoji: "firstaid",
     name: "Altitude sickness tablets",
     cat: "Medical",
     checked: false,
   },
   {
     id: "i10",
-    emoji: "🪪",
+    emoji: "idcard",
     name: "ID & permit copies",
     cat: "Documents",
     checked: true,
@@ -79,6 +80,7 @@ const PACKING_ITEMS = [
 ];
 
 export default function MangoPackingScreen() {
+  const C = useFieldColors();
   const [items, setItems] = useState(PACKING_ITEMS);
   const checked = items.filter((i) => i.checked).length;
 
@@ -90,12 +92,30 @@ export default function MangoPackingScreen() {
     );
   }
 
+  // "+ Add Item" had no handler, so the list was read-only apart from ticking.
+  const [newItem, setNewItem] = useState("");
+  const [adding, setAdding] = useState(false);
+
+  function addItem() {
+    const name = newItem.trim();
+    if (!name) {
+      setAdding(false);
+      return;
+    }
+    setItems((prev) => [
+      ...prev,
+      { id: `i_${Date.now()}`, emoji: "gear_apparel", name, cat: "Essentials", checked: false },
+    ]);
+    setNewItem("");
+    setAdding(false);
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.coral} />
+      <StatusBar style="dark" backgroundColor={C.coral} />
       <View
         style={{
-          backgroundColor: P.coral,
+          backgroundColor: C.coral,
           paddingHorizontal: 16,
           paddingVertical: 12,
         }}
@@ -109,11 +129,11 @@ export default function MangoPackingScreen() {
           }}
         >
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+            <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-              🐒 Mango's Packing List
+              Packing list
             </Text>
             <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.65)" }}>
               Manali · Jun 14 · 7 days away
@@ -128,7 +148,7 @@ export default function MangoPackingScreen() {
             }}
           >
             <Text style={{ fontSize: 11, fontWeight: "700", color: "#fff" }}>
-              {checked}/{items.length} ✓
+              {checked} of {items.length} packed
             </Text>
           </View>
         </View>
@@ -155,24 +175,24 @@ export default function MangoPackingScreen() {
       {/* Weather context */}
       <View
         style={{
-          backgroundColor: P.skyBg,
+          backgroundColor: C.skyBg,
           paddingHorizontal: 14,
           paddingVertical: 8,
           flexDirection: "row",
           alignItems: "center",
           gap: 8,
           borderBottomWidth: 1,
-          borderBottomColor: P.border,
+          borderBottomColor: C.border,
         }}
       >
-        <Text style={{ fontSize: 18 }}>🌤️</Text>
-        <Text style={{ fontSize: 10, color: P.sky, fontWeight: "500" }}>
+        <Icon name="sun" size={17} color={C.sky} weight="fill" />
+        <Text style={{ fontSize: 10, color: C.sky, fontWeight: "500" }}>
           Manali forecast: 8–18°C · Partly cloudy · Pack warm layers
         </Text>
       </View>
 
       <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
+        style={{ flex: 1, backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
       >
         {/* Group by category */}
@@ -186,7 +206,7 @@ export default function MangoPackingScreen() {
                   style={{
                     fontSize: 11,
                     fontWeight: "700",
-                    color: P.navy,
+                    color: C.navy,
                     marginBottom: 6,
                   }}
                 >
@@ -196,7 +216,7 @@ export default function MangoPackingScreen() {
                   style={{
                     backgroundColor: "#fff",
                     borderWidth: 1.5,
-                    borderColor: P.border,
+                    borderColor: C.border,
                     borderRadius: 12,
                     overflow: "hidden",
                     marginBottom: 10,
@@ -212,7 +232,7 @@ export default function MangoPackingScreen() {
                         padding: 11,
                         gap: 10,
                         borderBottomWidth: i < catItems.length - 1 ? 1 : 0,
-                        borderBottomColor: P.cream2,
+                        borderBottomColor: C.cream2,
                         backgroundColor: item.checked ? "#FAFDF9" : "#fff",
                       }}
                       activeOpacity={0.7}
@@ -223,22 +243,22 @@ export default function MangoPackingScreen() {
                           height: 22,
                           borderRadius: 5,
                           borderWidth: 2,
-                          borderColor: item.checked ? P.green : P.border,
-                          backgroundColor: item.checked ? P.green : "#fff",
+                          borderColor: item.checked ? C.green : C.border,
+                          backgroundColor: item.checked ? C.green : "#fff",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
                         {item.checked && (
-                          <Text style={{ fontSize: 12, color: "#fff" }}>✓</Text>
+                          <Icon name="check" size={11} color="#FFFFFF" weight="bold" />
                         )}
                       </View>
-                      <Text style={{ fontSize: 16 }}>{item.emoji}</Text>
+                      <Icon name={item.emoji as IconName} size={16} color={C.muted} weight="fill" />
                       <Text
                         style={{
                           flex: 1,
                           fontSize: 11,
-                          color: item.checked ? P.muted : P.text,
+                          color: item.checked ? C.muted : C.text,
                           textDecorationLine: item.checked
                             ? "line-through"
                             : "none",
@@ -260,16 +280,16 @@ export default function MangoPackingScreen() {
             marginHorizontal: 14,
             marginTop: 4,
             marginBottom: 14,
-            backgroundColor: P.amberLight,
+            backgroundColor: C.amberLight,
             borderLeftWidth: 3,
-            borderLeftColor: P.amber,
+            borderLeftColor: C.amber,
             borderRadius: 10,
             padding: 10,
             flexDirection: "row",
             gap: 8,
           }}
         >
-          <Text style={{ fontSize: 16 }}>🐒</Text>
+          <Icon name="sparkle" size={15} color={C.amberDark} weight="fill" />
           <Text
             style={{ fontSize: 10, color: "#8B6A3A", lineHeight: 15, flex: 1 }}
           >
@@ -279,32 +299,58 @@ export default function MangoPackingScreen() {
         </View>
 
         <View style={{ padding: 14 }}>
-          <TouchableOpacity
-            style={{
-              backgroundColor: P.coral,
-              borderRadius: 12,
-              padding: 12,
-              alignItems: "center",
-              marginBottom: 8,
-            }}
-          >
-            <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
-              + Add Item
-            </Text>
-          </TouchableOpacity>
+          {adding ? (
+            <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
+              <TextInput
+                autoFocus
+                value={newItem}
+                onChangeText={setNewItem}
+                onSubmitEditing={addItem}
+                returnKeyType="done"
+                placeholder="What else are you packing?"
+                placeholderTextColor={C.muted}
+                style={{
+                  flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border,
+                  borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11,
+                  fontSize: 12, color: C.text,
+                }}
+              />
+              <TouchableOpacity
+                onPress={addItem}
+                style={{ backgroundColor: C.coral, borderRadius: 12, paddingHorizontal: 16, justifyContent: "center" }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>Add</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => setAdding(true)}
+              style={{
+                backgroundColor: C.coral,
+                borderRadius: 12,
+                padding: 12,
+                alignItems: "center",
+                marginBottom: 8,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
+                + Add Item
+              </Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             onPress={() => router.push("/(app)/personal/mango-chat")}
             style={{
               backgroundColor: "#fff",
               borderWidth: 1.5,
-              borderColor: P.border,
+              borderColor: C.border,
               borderRadius: 12,
               padding: 12,
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: P.navy }}>
-              🐒 Ask Mango to customise list
+            <Text style={{ fontSize: 12, fontWeight: "600", color: C.navy }}>
+              Ask Mango to customise list
             </Text>
           </TouchableOpacity>
         </View>

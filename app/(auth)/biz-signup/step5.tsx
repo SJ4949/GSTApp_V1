@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 // Frontend category id → backend listingType
 const CAT_TO_LISTING_TYPE: Record<string, string> = {
@@ -23,16 +23,19 @@ const CAT_TO_LISTING_TYPE: Record<string, string> = {
   adventure: "adventure_activity",
   cab:       "taxi_driver",
   ride:      "ride_rental",
+  gear:      "gear_apparel",
 };
 
 const CAT_LABEL: Record<string, string> = {
   hotel: "Hotels & Homestays", travel: "Travel Agents", trek: "Trek Guides",
   adventure: "Adventure Activities", cab: "Cab / Taxi", ride: "Ride Rentals",
+  gear: "Gear & Apparel",
 };
 
 const PLAN_LABEL: Record<string, string> = { free: "Free Plan", standard: "Standard", premium: "Premium" };
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10 }}>
       {Array.from({ length: total }).map((_, i) => (
@@ -47,6 +50,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupStep5() {
+  const C = useStepColors();
   const router = useRouter();
   const { bizName, categories: categoriesJson, plan, street, city, state, pin, areas: areasJson } =
     useLocalSearchParams<{
@@ -108,11 +112,11 @@ export default function BizSignupStep5() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View style={{ backgroundColor: C.navy, paddingHorizontal: 20, paddingTop: 30, paddingBottom: 24, alignItems: "center" }}>
+          <View style={{ backgroundColor: C.ink, paddingHorizontal: 20, paddingTop: 30, paddingBottom: 24, alignItems: "center" }}>
             <Text style={{ fontSize: 32, marginBottom: 8 }}>✅</Text>
             <Text style={{ fontSize: 22, fontWeight: "700", color: "#fff", marginBottom: 4 }}>Almost Done!</Text>
             <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>Optional tax details (add later)</Text>
@@ -129,28 +133,28 @@ export default function BizSignupStep5() {
               borderRadius: 10, padding: 10, flexDirection: "row", gap: 8, marginBottom: 16,
             }}>
               <Text style={{ fontSize: 13 }}>📋</Text>
-              <Text style={{ fontSize: 10, color: "#8B6A3A", flex: 1, lineHeight: 15 }}>
+              <Text style={{ fontSize: 10, color: C.amber, flex: 1, lineHeight: 15 }}>
                 GST and PAN are required before your listing goes live. Skip now and add in Profile → Payment Details.
               </Text>
             </View>
 
             <View style={{ marginBottom: 11 }}>
-              <Text style={lbl}>GST Number <Text style={{ color: "#B8AFA6", fontWeight: "400", textTransform: "none" }}>(optional now)</Text></Text>
+              <Text style={lbl(C)}>GST Number <Text style={{ color: C.faint, fontWeight: "400", textTransform: "none" }}>(optional now)</Text></Text>
               <TextInput
                 value={gst}
                 onChangeText={setGst}
-                style={inp}
+                style={inp(C)}
                 placeholder="29XXXXX1234Z1XX"
                 placeholderTextColor={C.muted}
                 autoCapitalize="characters"
               />
             </View>
             <View style={{ marginBottom: 16 }}>
-              <Text style={lbl}>PAN Number <Text style={{ color: "#B8AFA6", fontWeight: "400", textTransform: "none" }}>(optional now)</Text></Text>
+              <Text style={lbl(C)}>PAN Number <Text style={{ color: C.faint, fontWeight: "400", textTransform: "none" }}>(optional now)</Text></Text>
               <TextInput
                 value={pan}
                 onChangeText={setPan}
-                style={inp}
+                style={inp(C)}
                 placeholder="ABCDE1234F"
                 placeholderTextColor={C.muted}
                 autoCapitalize="characters"
@@ -158,8 +162,8 @@ export default function BizSignupStep5() {
             </View>
 
             {/* Summary */}
-            <Text style={secDiv}>Summary</Text>
-            <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 12, marginBottom: 16 }}>
+            <Text style={secDiv(C)}>Summary</Text>
+            <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 12, marginBottom: 16 }}>
               {[
                 ["Business Name", bizName || "—"],
                 ["Categories", catLabels],
@@ -179,7 +183,7 @@ export default function BizSignupStep5() {
                 onPress={() => router.back()}
                 style={{ flex: 1, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, padding: 12, alignItems: "center" }}
               >
-                <Text style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}>Back</Text>
+                <Text style={{ fontSize: 12, fontWeight: "500", color: C.muted }}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleCreate}
@@ -198,17 +202,17 @@ export default function BizSignupStep5() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10, fontWeight: "600" as const, letterSpacing: 0.7,
   textTransform: "uppercase" as const, color: C.muted, marginBottom: 8,
   paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border,
-} as any;
-const lbl = {
+});
+const lbl = (C: StepColors) => ({
   fontSize: 10, fontWeight: "600" as const, letterSpacing: 0.7,
   textTransform: "uppercase" as const, color: C.muted, marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border,
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border,
   borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9,
   fontSize: 12, color: C.text, minHeight: 36,
-};
+});

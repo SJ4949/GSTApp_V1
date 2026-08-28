@@ -3,14 +3,16 @@ import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useListingForm } from "../form/ListingFormik";
+import { useStepColors } from "@/theme/stepColors";
 
 // ── helpers ──────────────────────────────────────────────────────
 function Row({ label, value }: { label: string; value?: string | null }) {
+  const C = useStepColors();
   if (!value) return null;
   return (
     <View style={{ flexDirection: "row", gap: 6, marginBottom: 4 }}>
-      <Text style={{ fontSize: 12, color: "#64748b", flex: 1 }}>{label}</Text>
-      <Text style={{ fontSize: 12, fontWeight: "500", color: "#0f172a", flex: 2 }}>{value}</Text>
+      <Text style={{ fontSize: 12, color: C.muted, flex: 1 }}>{label}</Text>
+      <Text style={{ fontSize: 12, fontWeight: "500", color: C.text, flex: 2 }}>{value}</Text>
     </View>
   );
 }
@@ -26,13 +28,14 @@ function Section({
   accent: string;
   children: React.ReactNode;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderRadius: 14,
         borderWidth: 1.5,
-        borderColor: "#e2e8f0",
+        borderColor: C.border,
         marginBottom: 12,
         overflow: "hidden",
       }}
@@ -46,8 +49,8 @@ function Section({
           paddingHorizontal: 14,
           paddingVertical: 10,
           borderBottomWidth: 1,
-          borderBottomColor: "#f1f5f9",
-          backgroundColor: "#f8fafc",
+          borderBottomColor: C.border,
+          backgroundColor: C.ground,
         }}
       >
         <Text style={{ fontSize: 16 }}>{icon}</Text>
@@ -60,9 +63,10 @@ function Section({
 }
 
 function CheckRow({ ok, label }: { ok: boolean; label: string }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
-      <Feather name={ok ? "check-circle" : "alert-circle"} size={14} color={ok ? "#16a34a" : "#ea580c"} />
+      <Feather name={ok ? "check-circle" : "alert-circle"} size={14} color={ok ? C.green : "#ea580c"} />
       <Text style={{ fontSize: 12, color: ok ? "#166534" : "#9a3412" }}>{label}</Text>
     </View>
   );
@@ -70,9 +74,10 @@ function CheckRow({ ok, label }: { ok: boolean; label: string }) {
 
 // ── Component ────────────────────────────────────────────────────
 export default function StepReviewPublish() {
+  const C = useStepColors();
   const { values } = useListingForm();
   const isHostel = values.propertyType === "Hostel";
-  const accent = isHostel ? "#0A6B6E" : "#f97316";
+  const accent = isHostel ? C.forest : C.amber;
   const accentLight = isHostel ? "#E0F2F2" : "#FFF7ED";
 
   const photoCount = Object.values(values.photos ?? {}).reduce(
@@ -99,7 +104,7 @@ export default function StepReviewPublish() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: "#f8fafc" }}
+      style={{ flex: 1, backgroundColor: C.ground }}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
@@ -123,13 +128,13 @@ export default function StepReviewPublish() {
           <Text style={{ fontSize: 15, fontWeight: "800", color: accent }}>
             {values.propertyName || "Your Listing"}
           </Text>
-          <Text style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
+          <Text style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
             {values.propertyType}
             {values.starRating ? ` · ${"⭐".repeat(values.starRating)}` : ""}
             {values.city ? ` · ${values.city}` : ""}
           </Text>
           {values.propertyId ? (
-            <Text style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>
+            <Text style={{ fontSize: 10, color: C.faint, marginTop: 2 }}>
               ID: {values.propertyId}
             </Text>
           ) : null}
@@ -144,7 +149,7 @@ export default function StepReviewPublish() {
         {allGood ? (
           <View
             style={{
-              backgroundColor: "#DCFCE7",
+              backgroundColor: C.greenBg,
               borderRadius: 8,
               padding: 10,
               marginTop: 8,
@@ -153,8 +158,8 @@ export default function StepReviewPublish() {
               alignItems: "center",
             }}
           >
-            <Feather name="check-circle" size={14} color="#16a34a" />
-            <Text style={{ fontSize: 12, color: "#166534", fontWeight: "600" }}>
+            <Feather name="check-circle" size={14} color={C.green} />
+            <Text style={{ fontSize: 12, color: C.green, fontWeight: "600" }}>
               All checks passed — ready to publish!
             </Text>
           </View>
@@ -229,7 +234,7 @@ export default function StepReviewPublish() {
               />
             ))
           ) : (
-            <Text style={{ fontSize: 12, color: "#94a3b8" }}>No units added yet</Text>
+            <Text style={{ fontSize: 12, color: C.faint }}>No units added yet</Text>
           )
         ) : values.roomTypes?.length ? (
           values.roomTypes.map((r: any, i: number) => (
@@ -240,7 +245,7 @@ export default function StepReviewPublish() {
             />
           ))
         ) : (
-          <Text style={{ fontSize: 12, color: "#94a3b8" }}>No room types added yet</Text>
+          <Text style={{ fontSize: 12, color: C.faint }}>No room types added yet</Text>
         )}
       </Section>
 
@@ -266,7 +271,7 @@ export default function StepReviewPublish() {
                 ? "Moderate"
                 : values.cancellationPolicy === "strict"
                   ? "Strict"
-                  : values.cancellationPolicy === "non_refundable"
+                  : values.cancellationPolicy === "nonrefundable"
                     ? "Non-refundable"
                     : values.cancellationPolicy
           }
@@ -298,7 +303,7 @@ export default function StepReviewPublish() {
       >
         <Text style={{ fontSize: 18 }}>🎉</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: "#166534", marginBottom: 3 }}>
+          <Text style={{ fontSize: 13, fontWeight: "700", color: C.green, marginBottom: 3 }}>
             Almost there!
           </Text>
           <Text style={{ fontSize: 11, color: "#15803d", lineHeight: 17 }}>

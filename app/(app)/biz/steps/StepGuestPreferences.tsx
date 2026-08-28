@@ -1,3 +1,4 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import {
@@ -10,8 +11,10 @@ import {
 } from "react-native";
 import { BOOKING_RULES, ID_PROOFS, MIN_AGE_OPTIONS } from "../constants";
 import { useListingForm } from "../form/ListingFormik";
+import { useStepColors } from "@/theme/stepColors";
 
 export default function StepGuestPreferences() {
+  const C = useStepColors();
   const { values, setFieldValue, handleChange, errors, touched } =
     useListingForm();
   const [showMinAge, setShowMinAge] = useState(false);
@@ -39,7 +42,7 @@ export default function StepGuestPreferences() {
     >
       {/* Who Can Book */}
       <SectionLabel label="Who Can Book?" />
-      <View className="bg-white border border-slate-200 rounded-[16px] overflow-hidden mb-[20px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[16px] overflow-hidden mb-[20px]">
         {BOOKING_RULES.map((rule, index) => (
           <View
             key={rule.key}
@@ -47,19 +50,19 @@ export default function StepGuestPreferences() {
               index > 0 ? "border-t border-slate-100" : ""
             }`}
           >
-            <Text style={{ fontSize: 20, width: 28 }}>{rule.emoji}</Text>
+            <DataIcon glyph={rule.emoji} size={20} color={C.blue} />
             <View className="flex-1">
-              <Text className="text-slate-800 font-semibold text-[14px]">
+              <Text className="text-day-text dark:text-night-text font-semibold text-[14px]">
                 {rule.label}
               </Text>
-              <Text className="text-slate-400 text-[12px] mt-[2px]">
+              <Text className="text-day-faint dark:text-night-faint text-[12px] mt-[2px]">
                 {rule.desc}
               </Text>
             </View>
             <Switch
               value={values.bookingRules[rule.key]}
               onValueChange={() => toggleRule(rule.key)}
-              trackColor={{ false: "#e2e8f0", true: "#e2e8f0" }}
+              trackColor={{ false: C.border, true: C.border }}
               thumbColor="#ffffff"
             />
           </View>
@@ -70,13 +73,13 @@ export default function StepGuestPreferences() {
       <SectionLabel label="Minimum Guest Age" required />
       <TouchableOpacity
         onPress={() => setShowMinAge(!showMinAge)}
-        className="bg-white border border-slate-200 rounded-[12px] px-[16px] py-[14px] flex-row items-center justify-between mb-[4px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[16px] py-[14px] flex-row items-center justify-between mb-[4px]"
       >
-        <Text className="text-slate-900 text-[15px]">{values.minAge}</Text>
-        <Feather name="chevron-right" size={15} color="#94a3b8" />
+        <Text className="text-day-text dark:text-night-text text-[15px]">{values.minAge}</Text>
+        <Feather name="chevron-right" size={15} color={C.faint} />
       </TouchableOpacity>
       {showMinAge && (
-        <View className="bg-white border border-slate-200 rounded-[12px] overflow-hidden mb-[4px]">
+        <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] overflow-hidden mb-[4px]">
           {MIN_AGE_OPTIONS.map((opt) => (
             <TouchableOpacity
               key={opt}
@@ -84,7 +87,7 @@ export default function StepGuestPreferences() {
                 setFieldValue("minAge", opt);
                 setShowMinAge(false);
               }}
-              className="px-[16px] py-[12px] border-b border-slate-100 flex-row items-center justify-between"
+              className="px-[16px] py-[12px] border-b border-day-line dark:border-night-line flex-row items-center justify-between"
             >
               <Text
                 className={`text-[14px] ${values.minAge === opt ? "text-orange-500 font-semibold" : "text-slate-700"}`}
@@ -92,7 +95,7 @@ export default function StepGuestPreferences() {
                 {opt}
               </Text>
               {values.minAge === opt && (
-                <Feather name="check" size={15} color="#f97316" />
+                <Feather name="check" size={15} color={C.amber} />
               )}
             </TouchableOpacity>
           ))}
@@ -108,11 +111,11 @@ export default function StepGuestPreferences() {
             value={values.petRules}
             onChangeText={handleChange("petRules")}
             placeholder="e.g. Cats & small dogs only, no kennels..."
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={C.faint}
             multiline
             numberOfLines={2}
             textAlignVertical="top"
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[14px] mb-[20px]"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[14px] mb-[20px]"
             style={{ minHeight: 70 }}
           />
         </>
@@ -121,7 +124,7 @@ export default function StepGuestPreferences() {
       {/* Accepted ID Proofs */}
       <SectionLabel label="Accepted ID Proofs" required />
 
-      <View className="flex-row items-start gap-[10px] bg-red-50 border border-red-200 rounded-[12px] px-[14px] py-[12px] mb-[14px]">
+      <View className="flex-row items-start gap-[10px] bg-day-bad-dim dark:bg-night-bad-dim border border-day-bad dark:border-night-bad rounded-[12px] px-[14px] py-[12px] mb-[14px]">
         <Text style={{ fontSize: 16 }}>📍</Text>
         <Text className="flex-1 text-red-700 text-[13px] leading-[18px]">
           IDs shown here reflect your country (India). These vary by region &
@@ -142,7 +145,7 @@ export default function StepGuestPreferences() {
                   : "bg-white border-slate-300"
               }`}
             >
-              <Text style={{ fontSize: 14 }}>{id.emoji}</Text>
+              <DataIcon glyph={id.emoji} size={14} color={C.blue} />
               <Text
                 className={`text-[13px] font-semibold ${selected ? "text-white" : "text-slate-600"}`}
               >
@@ -158,14 +161,14 @@ export default function StepGuestPreferences() {
           <Feather
             name="alert-circle"
             size={14}
-            color="#ef4444"
+            color={C.red}
             style={{ marginTop: 1 }}
           />
         ) : (
           <Feather
             name="check-circle"
             size={14}
-            color="#16a34a"
+            color={C.green}
             style={{ marginTop: 1 }}
           />
         )}
@@ -178,7 +181,7 @@ export default function StepGuestPreferences() {
         </Text>
       </View>
       {touched.acceptedIds && errors.acceptedIds && (
-        <Text className="text-red-500 text-[12px] mb-[12px]">
+        <Text className="text-day-bad dark:text-night-bad text-[12px] mb-[12px]">
           {String(errors.acceptedIds)}
         </Text>
       )}
@@ -189,11 +192,11 @@ export default function StepGuestPreferences() {
         value={values.specialNotes}
         onChangeText={handleChange("specialNotes")}
         placeholder="Any additional rules or notes for guests (shown on listing page)..."
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={C.faint}
         multiline
         numberOfLines={4}
         textAlignVertical="top"
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[14px]"
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[14px]"
         style={{ minHeight: 100 }}
       />
     </ScrollView>
@@ -211,13 +214,13 @@ function SectionLabel({
 }) {
   return (
     <View className="flex-row items-center gap-[4px] mb-[10px]">
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">
         {label}
       </Text>
       {required && (
-        <Text className="text-red-500 text-[11px] font-bold">*</Text>
+        <Text className="text-day-bad dark:text-night-bad text-[11px] font-bold">*</Text>
       )}
-      {hint && <Text className="text-slate-400 text-[11px]">{hint}</Text>}
+      {hint && <Text className="text-day-faint dark:text-night-faint text-[11px]">{hint}</Text>}
     </View>
   );
 }

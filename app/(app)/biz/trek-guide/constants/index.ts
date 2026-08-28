@@ -12,22 +12,22 @@ export const GUIDE_TYPES: {
   desc: string;
 }[] = [
   {
-    emoji: "🧗",
+    emoji: "person",
     label: "Individual Trek Guide",
     desc: "Solo guide — certified, independent, freelance",
   },
   {
-    emoji: "🏕️",
+    emoji: "camp",
     label: "Trek Company",
     desc: "Registered trekking business with a team",
   },
   {
-    emoji: "🌲",
+    emoji: "trek_guide",
     label: "Adventure Operator",
     desc: "Multi-activity: trekking, camping, rappelling",
   },
   {
-    emoji: "🏔️",
+    emoji: "club",
     label: "Mountaineering Club",
     desc: "Club or NGO running community treks",
   },
@@ -106,7 +106,7 @@ export const DIFFICULTY_LEVELS: {
 }[] = [
   {
     label: "Easy",
-    emoji: "🟢",
+    emoji: "ecoLabel",
     desc: "Under 4 km/day, flat terrain, suitable for beginners",
     color: "#1B7A55",
     bgColor: "#EAF6F1",
@@ -114,7 +114,7 @@ export const DIFFICULTY_LEVELS: {
   },
   {
     label: "Moderate",
-    emoji: "🟠",
+    emoji: "warning",
     desc: "5–7 km/day, some steep sections, basic fitness required",
     color: "#D4580A",
     bgColor: "#FEF0E7",
@@ -122,7 +122,7 @@ export const DIFFICULTY_LEVELS: {
   },
   {
     label: "Difficult",
-    emoji: "🔴",
+    emoji: "warning",
     desc: "8–12 km/day, high altitude, good fitness required",
     color: "#C0392B",
     bgColor: "#FDECEA",
@@ -130,7 +130,7 @@ export const DIFFICULTY_LEVELS: {
   },
   {
     label: "Expert",
-    emoji: "🟣",
+    emoji: "warning",
     desc: "Technical terrain, mountaineering experience needed",
     color: "#6B3FA0",
     bgColor: "#F3EDF9",
@@ -141,12 +141,12 @@ export const DIFFICULTY_LEVELS: {
 // ── Best seasons ──────────────────────────────────────────────────────────
 
 export const BEST_SEASONS = [
-  { emoji: "❄️", label: "Jan–Feb" },
-  { emoji: "🌸", label: "Mar–Apr" },
-  { emoji: "☀️", label: "May–Jun" },
-  { emoji: "🌧️", label: "Jul–Aug (Monsoon)" },
-  { emoji: "🍂", label: "Sep–Oct" },
-  { emoji: "🌨️", label: "Nov–Dec" },
+  { emoji: "ac", label: "Jan–Feb" },
+  { emoji: "flower", label: "Mar–Apr" },
+  { emoji: "sun", label: "May–Jun" },
+  { emoji: "rain", label: "Jul–Aug (Monsoon)" },
+  { emoji: "tree", label: "Sep–Oct" },
+  { emoji: "snow", label: "Nov–Dec" },
 ];
 
 // ── Group size ────────────────────────────────────────────────────────────
@@ -204,31 +204,31 @@ export const DURATION_OPTIONS = [
 // ── Inclusions ────────────────────────────────────────────────────────────
 
 export const QUICK_INCLUSIONS = [
-  { emoji: "🍽️", label: "All meals" },
-  { emoji: "⛺", label: "Camping tent" },
+  { emoji: "restaurant", label: "All meals" },
+  { emoji: "camp", label: "Camping tent" },
   { emoji: "🛏️", label: "Sleeping bag" },
-  { emoji: "🧗", label: "Guide fees" },
-  { emoji: "🎒", label: "Backpack" },
-  { emoji: "🚌", label: "Transport" },
+  { emoji: "person", label: "Guide fees" },
+  { emoji: "bags", label: "Backpack" },
+  { emoji: "transfer", label: "Transport" },
   { emoji: "🎟️", label: "Trek permits" },
-  { emoji: "🩺", label: "First aid kit" },
-  { emoji: "🏔️", label: "Crampons" },
-  { emoji: "🪵", label: "Campfire" },
-  { emoji: "💧", label: "Water purifier" },
-  { emoji: "🧳", label: "Porter (1 per 2 pax)" },
+  { emoji: "firstaid", label: "First aid kit" },
+  { emoji: "club", label: "Crampons" },
+  { emoji: "campfireLog", label: "Campfire" },
+  { emoji: "water", label: "Water purifier" },
+  { emoji: "luggage", label: "Porter (1 per 2 pax)" },
 ];
 
 // ── Equipment ─────────────────────────────────────────────────────────────
 
 export const EQUIPMENT_OPTIONS = [
-  { emoji: "⛺", label: "Dome tents" },
+  { emoji: "camp", label: "Dome tents" },
   { emoji: "🛏️", label: "Sleeping bags" },
-  { emoji: "🧗", label: "Ropes & harness" },
-  { emoji: "🍳", label: "Cooking gear" },
-  { emoji: "💧", label: "Water filter" },
-  { emoji: "🏔️", label: "Crampons & ice axe" },
-  { emoji: "🚑", label: "Medical O₂" },
-  { emoji: "📡", label: "Satellite phone" },
+  { emoji: "person", label: "Ropes & harness" },
+  { emoji: "restaurant", label: "Cooking gear" },
+  { emoji: "water", label: "Water filter" },
+  { emoji: "club", label: "Crampons & ice axe" },
+  { emoji: "firstaid", label: "Medical O₂" },
+  { emoji: "wifi", label: "Satellite phone" },
 ];
 
 // ── Safety toggles ────────────────────────────────────────────────────────
@@ -241,37 +241,37 @@ export const SAFETY_TOGGLE_ITEMS: {
 }[] = [
   {
     key: "firstAidTrained",
-    emoji: "🩺",
+    emoji: "firstaid",
     label: "First aid trained",
     desc: "Wilderness or standard first aid certification",
   },
   {
     key: "satellitePhone",
-    emoji: "📡",
+    emoji: "wifi",
     label: "Satellite phone on all treks",
     desc: "For areas with no mobile coverage",
   },
   {
     key: "firstAidKit",
-    emoji: "🧰",
+    emoji: "firstaid",
     label: "First aid kit on trek",
     desc: "Comprehensive kit carried at all times",
   },
   {
     key: "evacuationPlan",
-    emoji: "🚁",
+    emoji: "evacuation",
     label: "Emergency evacuation plan",
     desc: "Defined protocol for medical emergencies",
   },
   {
     key: "backupGuide",
-    emoji: "👥",
+    emoji: "users",
     label: "Backup guide availability",
     desc: "Second guide joins for groups ≥ 8",
   },
   {
     key: "altitudeMeds",
-    emoji: "💊",
+    emoji: "meds",
     label: "Altitude sickness meds carried",
     desc: "Acetazolamide & supportive meds on hand",
   },
@@ -283,7 +283,7 @@ export const SAFETY_TOGGLE_ITEMS: {
   },
   {
     key: "guideInsurance",
-    emoji: "🛡️",
+    emoji: "insurance",
     label: "Guide carries insurance",
     desc: "Professional guide liability insurance",
   },
@@ -385,7 +385,7 @@ export const TREK_LEGAL_DOCS: {
   // Identity
   {
     key: "govt_id",
-    emoji: "🪪",
+    emoji: "idcard",
     label: "Government Photo ID",
     desc: "Aadhaar / Passport / Driving Licence",
     required: true,
@@ -401,7 +401,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "address_proof",
-    emoji: "🏠",
+    emoji: "balcony",
     label: "Address Proof",
     desc: "Utility bill / bank statement / rent agreement",
     required: true,
@@ -410,7 +410,7 @@ export const TREK_LEGAL_DOCS: {
   // Professional
   {
     key: "guide_cert",
-    emoji: "🏔️",
+    emoji: "club",
     label: "Guide Certification",
     desc: "IMF, NOLS, Wilderness First Aid, or equivalent",
     required: false,
@@ -419,7 +419,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "first_aid_cert",
-    emoji: "🩺",
+    emoji: "firstaid",
     label: "First Aid Certificate",
     desc: "Valid first aid / wilderness first responder cert",
     required: false,
@@ -427,7 +427,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "insurance_proof",
-    emoji: "🛡️",
+    emoji: "insurance",
     label: "Insurance Proof",
     desc: "Professional guide liability or personal insurance",
     required: false,
@@ -437,7 +437,7 @@ export const TREK_LEGAL_DOCS: {
   // Financial
   {
     key: "pan_card",
-    emoji: "💳",
+    emoji: "card",
     label: "PAN Card",
     desc: "For payout and tax compliance",
     required: true,
@@ -445,7 +445,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "bank_proof",
-    emoji: "🏦",
+    emoji: "bank",
     label: "Cancelled Cheque / Bank Proof",
     desc: "Payout verification",
     required: true,
@@ -462,7 +462,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "gst_cert",
-    emoji: "📄",
+    emoji: "gst",
     label: "GST Certificate",
     desc: "For tax compliance and invoicing",
     required: false,
@@ -471,7 +471,7 @@ export const TREK_LEGAL_DOCS: {
   },
   {
     key: "forest_permit",
-    emoji: "🌲",
+    emoji: "trek_guide",
     label: "Forest Dept. / Trekking Permit",
     desc: "Permission to operate in restricted trek zones",
     required: false,

@@ -2,19 +2,14 @@ import { Switch } from "react-native";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useState } from "react";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
-
-const C = {
-  teal: "#0D7377", tealBg: "#E0F4F4", tealAccent: "#4DD9DC",
-  border: "#E8E0D5", muted: "#8B8078", text: "#1C2B3A",
-  cream2: "#F4EFE8", blue: "#1565C0", blueBg: "#E8F1FB",
-  green: "#1B7A55", greenBg: "#EAF6F1", amber: "#E8A04A",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, marginTop: 14, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border, gap: 6 }}>
       <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted }}>{label}</Text>
-      {note ? <Text style={{ fontSize: 9, color: "#B8AFA6" }}>{note}</Text> : null}
+      {note ? <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text> : null}
     </View>
   );
 }
@@ -22,13 +17,14 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
 function FieldInput({ label, value, onChangeText, placeholder, multiline, required, keyboardType, rightElement }: {
   label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; multiline?: boolean; required?: boolean; keyboardType?: "default" | "phone-pad" | "email-address"; rightElement?: React.ReactNode;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>
         {label} {required && <Text style={{ color: C.amber }}>*</Text>}
       </Text>
-      <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: multiline ? "flex-start" : "center", minHeight: multiline ? 72 : 42, paddingHorizontal: 12, paddingVertical: 10 }}>
-        <TextInput style={{ flex: 1, fontSize: 12, color: C.text, textAlignVertical: multiline ? "top" : "center" }} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#B8AFA6" multiline={multiline} keyboardType={keyboardType} />
+      <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: multiline ? "flex-start" : "center", minHeight: multiline ? 72 : 42, paddingHorizontal: 12, paddingVertical: 10 }}>
+        <TextInput style={{ flex: 1, fontSize: 12, color: C.text, textAlignVertical: multiline ? "top" : "center" }} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.faint} multiline={multiline} keyboardType={keyboardType} />
         {rightElement}
       </View>
     </View>
@@ -36,13 +32,14 @@ function FieldInput({ label, value, onChangeText, placeholder, multiline, requir
 }
 
 function ToggleRow({ label, sub, value, onChange }: { label: string; sub: string; value: boolean; onChange: (v: boolean) => void }) {
+  const C = useStepColors();
   return (
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
       <View style={{ flex: 1, marginRight: 10 }}>
         <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{label}</Text>
         <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{sub}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ false: "#D4C9BE", true: C.teal }} thumbColor="#fff" />
+      <Switch value={value} onValueChange={onChange} trackColor={{ false: C.border, true: C.teal }} thumbColor="#fff" />
     </View>
   );
 }
@@ -58,6 +55,7 @@ const COUNTRY_CODES = [
 ];
 
 export default function StepProfileContact() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTravelAgentForm();
   const [whatsappSame, setWhatsappSame] = useState(false);
   const [waCodeOpen, setWaCodeOpen] = useState(false);
@@ -97,10 +95,10 @@ export default function StepProfileContact() {
       </View>
 
       <FieldInput label="Your full legal name" value={values.legalName} onChangeText={(v) => setFieldValue("legalName", v)} placeholder="As on government ID…" required />
-      {touched.legalName && errors.legalName ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.legalName as string}</Text> : null}
+      {touched.legalName && errors.legalName ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.legalName as string}</Text> : null}
 
       <FieldInput label="Agency / business name" value={values.agencyName} onChangeText={(v) => setFieldValue("agencyName", v)} placeholder="Your registered business name…" required />
-      {touched.agencyName && errors.agencyName ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.agencyName as string}</Text> : null}
+      {touched.agencyName && errors.agencyName ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.agencyName as string}</Text> : null}
 
       {/* Display name format */}
       <View style={{ marginBottom: 12 }}>
@@ -109,7 +107,7 @@ export default function StepProfileContact() {
           {["Use agency name", "Use full name", "Custom"].map((opt) => {
             const sel = values.displayNameFormat === opt;
             return (
-              <TouchableOpacity key={opt} onPress={() => setFieldValue("displayNameFormat", opt)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, borderWidth: 1, backgroundColor: sel ? C.teal : "#fff", borderColor: sel ? C.teal : C.border }}>
+              <TouchableOpacity key={opt} onPress={() => setFieldValue("displayNameFormat", opt)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, borderWidth: 1, backgroundColor: sel ? C.teal : C.surface, borderColor: sel ? C.teal : C.border }}>
                 <Text style={{ fontSize: 11, color: sel ? "#fff" : C.text, fontWeight: sel ? "600" : "400" }}>{opt}</Text>
               </TouchableOpacity>
             );
@@ -132,7 +130,7 @@ export default function StepProfileContact() {
           />
         </View>
       </View>
-      {touched.phone && errors.phone ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.phone as string}</Text> : null}
+      {touched.phone && errors.phone ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.phone as string}</Text> : null}
 
       {/* WhatsApp toggle */}
       <ToggleRow
@@ -146,12 +144,12 @@ export default function StepProfileContact() {
           <View style={{ width: 80 }}>
             <TouchableOpacity
               onPress={() => setWaCodeOpen(!waCodeOpen)}
-              style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, minHeight: 42, justifyContent: "center" }}
+              style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, minHeight: 42, justifyContent: "center" }}
             >
               <Text style={{ fontSize: 12, color: C.text }}>{waCode.flag} {waCode.code}</Text>
             </TouchableOpacity>
             {waCodeOpen && (
-              <View style={{ position: "absolute", top: 46, left: 0, width: 190, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, maxHeight: 180, overflow: "hidden", zIndex: 200, elevation: 20 }}>
+              <View style={{ position: "absolute", top: 46, left: 0, width: 190, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, maxHeight: 180, overflow: "hidden", zIndex: 200, elevation: 20 }}>
                 <ScrollView nestedScrollEnabled>
                   {COUNTRY_CODES.map((c) => (
                     <TouchableOpacity
@@ -166,12 +164,12 @@ export default function StepProfileContact() {
               </View>
             )}
           </View>
-          <View style={{ flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
+          <View style={{ flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
             <TextInput
               value={values.whatsapp}
               onChangeText={(v) => setFieldValue("whatsapp", v)}
               placeholder="WhatsApp number"
-              placeholderTextColor="#B8AFA6"
+              placeholderTextColor={C.faint}
               keyboardType="phone-pad"
               style={{ flex: 1, fontSize: 12, color: C.text, paddingVertical: 10 }}
             />
@@ -180,9 +178,9 @@ export default function StepProfileContact() {
       )}
       
       <FieldInput label="Business email" value={values.email} onChangeText={(v) => setFieldValue("email", v)} placeholder="your@agency.com" keyboardType="email-address" required />
-      {touched.email && errors.email ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.email as string}</Text> : null}
+      {touched.email && errors.email ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.email as string}</Text> : null}
       <FieldInput label="24-hr emergency number" value={values.emergencyNumber} onChangeText={(v) => setFieldValue("emergencyNumber", v)} placeholder="For active travellers mid-trip…" keyboardType="phone-pad" required />
-      {touched.emergencyNumber && errors.emergencyNumber ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.emergencyNumber as string}</Text> : null}
+      {touched.emergencyNumber && errors.emergencyNumber ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.emergencyNumber as string}</Text> : null}
 
       {/* Office address */}
       <SectionLabel label="Office address" />

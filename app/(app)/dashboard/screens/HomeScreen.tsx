@@ -1,23 +1,57 @@
-import { router } from "expo-router";
-import React from "react";
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { useAppSelector } from "@/store/hooks";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { GradientHeader } from "@/components/ui/GradientHeader";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { NeonButton } from "@/components/ui/NeonButton";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
 import { selectCurrentUser } from "@/store/authSlice";
-import { useGetBusinessListingsQuery, useGetBusinessBookingsQuery, useGetNotificationsQuery, useUpdateBusinessBookingStatusMutation } from "@/store/apiSlice";
-import { C } from "../tokens";
+import {
+  useGetBusinessBookingsQuery,
+  useGetBusinessListingsQuery,
+  useGetNotificationsQuery,
+  useUpdateBusinessBookingStatusMutation,
+} from "@/store/apiSlice";
+import { useAppSelector } from "@/store/hooks";
+import {
+  ActionKey,
+  actionGradients,
+  actionSheen,
+  font,
+  headerGradient,
+  motion,
+  onAction,
+  radius,
+  shadow,
+  space,
+  useTheme,
+} from "@/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import React, { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 
-const LISTING_ICON: Record<string, string> = {
-  hotel: "🏨", trek_guide: "🏕️", adventure_activity: "🪂",
-  taxi_driver: "🚕", travel_agent: "✈️", gear_apparel: "🎒", ride_rental: "🏍️",
+const LISTING_ICON: Record<string, IconName> = {
+  hotel: "hotel", trek_guide: "trek_guide", adventure_activity: "adventure_activity",
+  taxi_driver: "taxi_driver", travel_agent: "travel_agent", gear_apparel: "gear_apparel", ride_rental: "ride_rental",
 };
 const LISTING_LABEL: Record<string, string> = {
   hotel: "Hotel", trek_guide: "Trek Guide", adventure_activity: "Adventure",
   taxi_driver: "Cab / Taxi", travel_agent: "Travel Agent", gear_apparel: "Gear", ride_rental: "Rental",
 };
-const HEALTH_SCORE: Record<string, string> = {
-  hotel: "79", trek_guide: "91", adventure_activity: "85",
-  taxi_driver: "62", travel_agent: "88", gear_apparel: "74", ride_rental: "68",
-};
+type HealthTier = "none" | "good" | "mid" | "low";
+function healthScore(viewCount: number, status: string): { score: string; tier: HealthTier } {
+  if (status !== "live") return { score: "–", tier: "none" };
+  const s = Math.min(99, Math.max(40, Math.round(50 + (viewCount / 20))));
+  return { score: String(s), tier: s >= 80 ? "good" : s >= 60 ? "mid" : "low" };
+}
 
 function initials(name: string) {
   return name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
@@ -26,46 +60,106 @@ function fmtDate(d: string) {
   return new Date(d).toLocaleDateString("en-IN", { month: "short", day: "numeric" });
 }
 
-const QUICK = [
-  {
-    icon: "💬",
-    title: "Messages",
-    sub: "3 unread · 3/5 used",
-    subColor: C.red,
-    bg: C.amberMid,
-    tab: "messages",
-  },
-  {
-    icon: "＋",
-    title: "New Listing",
-    sub: "7 categories",
-    subColor: C.muted,
-    bg: C.greenBg,
-    tab: "add",
-  },
-  {
-    icon: "⭐",
-    title: "Reviews",
-    sub: "2 new · reply now",
-    subColor: C.muted,
-    bg: C.amberMid,
-    tab: "reviews",
-  },
-  {
-    icon: "📊",
-    title: "Analytics",
-    sub: "Full report",
-    subColor: C.muted,
-    bg: C.blueBg,
-    tab: "analytics",
-  },
+/**
+ * Shortcuts to screens that are NOT reachable from the bottom tab bar.
+ * Messages and Analytics used to sit here, but both are tabs — spending a
+ * quarter of this row on a duplicate of the tab below it bought nothing.
+ */
+const QUICK: { icon: IconName; title: string; tone: ActionKey; tab: string }[] = [
+  { icon: "add",      title: "New\nListing",  tone: "violet", tab: "add" },
+  { icon: "calendar", title: "Booking\nRequests", tone: "blue",   tab: "bookings" },
+  { icon: "reviews",  title: "Reviews",       tone: "amber",  tab: "reviews" },
+  { icon: "clock",    title: "Availability",  tone: "forest", tab: "availability" },
 ];
 
-function chipStyle(key: string) {
-  if (key === "live") return { bg: C.greenBg, color: C.green, label: "● Live" };
-  if (key === "review")
-    return { bg: C.amberMid, color: C.amberDark, label: "⏳ Review" };
-  return { bg: C.blueBg, color: C.blue, label: "+ Add" };
+/** Section heading + trailing link. The label uses the AAA-contrast heading
+ *  tone, and the link is a bordered chip with a real chevron so it reads as
+ *  tappable — a faint 11px "→" glyph did not. */
+function SectionHead({
+  title, link, onPress,
+}: { title: string; link?: string; onPress?: () => void }) {
+  const { t } = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+        paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: 6,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: font.bodyBold, fontSize: 11, letterSpacing: 1.4,
+          textTransform: "uppercase", color: t.heading,
+        }}
+      >
+        {title}
+      </Text>
+      {link ? (
+        <PressableScale
+          haptic={false}
+          onPress={onPress}
+          style={{
+            flexDirection: "row", alignItems: "center", gap: 4,
+            paddingHorizontal: 10, paddingVertical: 5,
+            borderRadius: radius.pill,
+            backgroundColor: t.glass,
+            borderWidth: 1, borderColor: t.line,
+          }}
+        >
+          <Text style={{ fontFamily: font.bodyBold, fontSize: 11.5, color: t.heading }}>
+            {link}
+          </Text>
+          <Icon name="forward" size={13} color={t.heading} weight="bold" />
+        </PressableScale>
+      ) : null}
+    </View>
+  );
+}
+
+/** Placeholder shown when a section's data set is empty, so a titled row is
+ *  never just blank space. */
+function EmptyRow({
+  icon, message, cta, onPress,
+}: { icon: IconName; message: string; cta?: string; onPress?: () => void }) {
+  const { t } = useTheme();
+  return (
+    <GlassCard
+      style={{
+        marginHorizontal: space.lg, marginBottom: 8,
+        flexDirection: "row", alignItems: "center", gap: 10,
+      }}
+    >
+      <View
+        style={{
+          width: 30, height: 30, borderRadius: radius.sm,
+          backgroundColor: t.glass,
+          alignItems: "center", justifyContent: "center",
+        }}
+      >
+        <Icon name={icon} size={16} color={t.muted} />
+      </View>
+      <Text style={{ flex: 1, fontSize: 10.5, lineHeight: 15, fontFamily: font.bodyMedium, color: t.muted }}>
+        {message}
+      </Text>
+      {cta ? (
+        <PressableScale
+          haptic={false}
+          onPress={onPress}
+          style={{
+            flexDirection: "row", alignItems: "center", gap: 3,
+            paddingHorizontal: 10, paddingVertical: 5,
+            borderRadius: radius.pill,
+            backgroundColor: t.accentDim,
+          }}
+        >
+          <Text style={{ fontSize: 10.5, fontFamily: font.bodyBold, color: t.heading }}>
+            {cta}
+          </Text>
+          <Icon name="forward" size={11} color={t.heading} weight="bold" />
+        </PressableScale>
+      ) : null}
+    </GlassCard>
+  );
 }
 
 export default function HomeScreen({
@@ -73,561 +167,500 @@ export default function HomeScreen({
 }: {
   onTabChange: (t: string) => void;
 }) {
+  const { t } = useTheme();
   const user = useAppSelector(selectCurrentUser);
-  const { data: listingsData, isLoading: listLoading } = useGetBusinessListingsQuery();
-  const { data: bookingsData } = useGetBusinessBookingsQuery();
-  const { data: notifData } = useGetNotificationsQuery();
+  const { data: listingsData, isLoading: listLoading, refetch: refetchListings } = useGetBusinessListingsQuery();
+  const { data: bookingsData, refetch: refetchBookings } = useGetBusinessBookingsQuery();
+  const { data: notifData, refetch: refetchNotifs } = useGetNotificationsQuery();
   const [updateStatus] = useUpdateBusinessBookingStatusMutation();
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function handleBookingAction(id: string, status: string) {
+    setUpdatingId(id + status);
+    try {
+      await updateStatus({ id, status }).unwrap();
+    } catch {
+      Alert.alert("Error", "Failed to update booking. Please try again.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function onRefresh() {
+    setRefreshing(true);
+    try {
+      await Promise.all([refetchListings(), refetchBookings(), refetchNotifs()]);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const listings: any[] = (listingsData?.data?.items ?? []).slice(0, 4).map((l: any) => ({
     id: l.id,
-    icon: LISTING_ICON[l.listingType] ?? "📦",
+    icon: LISTING_ICON[l.listingType] ?? "listings",
     name: LISTING_LABEL[l.listingType] ?? l.listingType,
     views: l.viewCount ? `${l.viewCount} views` : "0 views",
     statusKey: l.status === "live" ? "live" : l.status === "review" ? "review" : "add",
   }));
 
-  const pendingBookings: any[] = (bookingsData?.data?.items ?? [])
-    .filter((b: any) => b.status === "pending")
+  const allPending: any[] = (bookingsData?.data?.items ?? []).filter(
+    (b: any) => b.status === "pending",
+  );
+  const pendingBookings: any[] = allPending
     .slice(0, 3)
     .map((b: any) => ({
       id: b.id,
       initials: initials(b.traveller?.name ?? "TU"),
-      bg: C.greenBg,
-      color: C.green,
       name: b.traveller?.name ?? "Traveller",
       detail: `${b.listingTitle} · ${fmtDate(b.checkIn)} · ${b.guests} pax`,
       amount: `₹${b.totalAmount.toLocaleString("en-IN")}`,
     }));
 
-  const health = (listingsData?.data?.items ?? []).slice(0, 3).map((l: any) => ({
-    icon: LISTING_ICON[l.listingType] ?? "📦",
-    label: LISTING_LABEL[l.listingType] ?? l.listingType,
-    score: HEALTH_SCORE[l.listingType] ?? "70",
-    color: parseInt(HEALTH_SCORE[l.listingType] ?? "70") >= 80 ? C.green : C.amber,
-  }));
+  const health = (listingsData?.data?.items ?? []).slice(0, 4).map((l: any) => {
+    const hs = healthScore(l.viewCount ?? 0, l.status);
+    return {
+      icon: LISTING_ICON[l.listingType] ?? "listings",
+      label: LISTING_LABEL[l.listingType] ?? l.listingType,
+      score: hs.score,
+      tier: hs.tier,
+    };
+  });
+  const tierColor: Record<HealthTier, string> = {
+    none: t.muted, good: t.ok, mid: t.warm, low: t.bad,
+  };
 
-  const hasUnreadNotif = (notifData?.data?.unreadCount ?? 0) > 0;
+  const unreadCount: number = notifData?.data?.unreadCount ?? 0;
+  const hasUnreadNotif = unreadCount > 0;
+
+  /** Counts surfaced as a corner badge on the matching shortcut. */
+  const quickBadge: Record<string, number> = { bookings: allPending.length };
   const businessName = user?.businessName ?? user?.name ?? "My Business";
 
+  const chipStyle = (key: string) => {
+    if (key === "live") return { bg: t.okDim, color: t.ok, label: "● Live" };
+    if (key === "review") return { bg: t.warmDim, color: t.warm, label: "⏳ Review" };
+    return { bg: t.accentDim, color: t.accent, label: "+ Add" };
+  };
+
   if (listLoading) {
-    return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: C.cream }}><ActivityIndicator color={C.amber} /></View>;
+    return (
+      <View style={{ flex: 1, backgroundColor: t.ground }}>
+        <GradientHeader>
+          <Text style={{ fontFamily: font.display, fontSize: 17, color: headerGradient.text }}>
+            {businessName}
+          </Text>
+        </GradientHeader>
+        <View style={{ padding: space.lg }}>
+          <SkeletonGroup rows={5} height={72} />
+        </View>
+      </View>
+    );
   }
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: C.cream }}
+      style={{ flex: 1, backgroundColor: t.ground }}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={t.accent}
+          colors={[t.accent]}
+          progressBackgroundColor={t.surface}
+        />
+      }
     >
-      {/* Header */}
-      <View
-        style={{
-          backgroundColor: C.navy,
-          paddingHorizontal: 18,
-          paddingTop: 48,
-          paddingBottom: 16,
-        }}
-      >
+      {/* ── Cockpit header — the Alpenglow signature band ── */}
+      <GradientHeader>
         <View
           style={{
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-start",
-            marginBottom: 12,
           }}
         >
-          <View>
-            <Text
-              style={{
-                fontSize: 11,
-                color: "rgba(255,255,255,0.5)",
-                marginBottom: 2,
-              }}
-            >
-              Good morning,
-            </Text>
-            <Text
-              style={{
-                fontSize: 17,
-                fontWeight: "700",
-                color: "#fff",
-                marginBottom: 8,
-              }}
-            >
-              {businessName}
-            </Text>
+          <View style={{ flexDirection: "row", gap: 10, flex: 1 }}>
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                backgroundColor: "rgba(232,160,74,0.15)",
-                borderWidth: 1,
-                borderColor: "rgba(232,160,74,0.4)",
-                borderRadius: 20,
-                paddingHorizontal: 10,
-                paddingVertical: 3,
-                alignSelf: "flex-start",
+                width: 38, height: 38, borderRadius: radius.pill,
+                backgroundColor: headerGradient.glowCool,
+                borderWidth: 1, borderColor: headerGradient.hairline,
+                alignItems: "center", justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 10, color: C.amber }}>
-                ⭐ Standard Plan
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            onPress={() => onTabChange("notifications")}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              backgroundColor: "rgba(255,255,255,0.1)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontSize: 15 }}>🔔</Text>
-            {hasUnreadNotif && <View
-              style={{
-                position: "absolute",
-                top: 4,
-                right: 4,
-                width: 8,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: C.red,
-                borderWidth: 1.5,
-                borderColor: C.navy,
-              }}
-            />}
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Upgrade banner */}
-      <View
-        style={{
-          margin: 12,
-          backgroundColor: "#253D52",
-          borderRadius: 14,
-          padding: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        <Text style={{ fontSize: 24 }}>🚀</Text>
-        <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontSize: 12,
-              fontWeight: "600",
-              color: "#fff",
-              marginBottom: 2,
-            }}
-          >
-            Unlock Premium
-          </Text>
-          <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.5)" }}>
-            Unlimited listings + AI auto-reply + National featured
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={{
-            backgroundColor: C.amber,
-            borderRadius: 8,
-            paddingHorizontal: 10,
-            paddingVertical: 6,
-          }}
-          onPress={() => router.push("/(app)/biz/plan")}
-        >
-          <Text style={{ fontSize: 10, fontWeight: "600", color: "#fff" }}>
-            Upgrade
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Stats */}
-      <View
-        style={{
-          flexDirection: "row",
-          gap: 8,
-          paddingHorizontal: 16,
-          paddingBottom: 4,
-        }}
-      >
-        {/* {[
-          {
-            val: "2.4k",
-            delta: "↑ 12%",
-            label: "Views",
-            locked: false,
-            dColor: C.green,
-          },
-          {
-            val: "84",
-            delta: "↑ 8%",
-            label: "Enquiries",
-            locked: false,
-            dColor: C.green,
-          },
-          {
-            val: "19",
-            delta: "🔒 Upgrade",
-            label: "Bookings",
-            locked: true,
-            dColor: C.amber,
-          },
-        ].map((s) => (
-          <View
-            key={s.label}
-            style={{
-              flex: 1,
-              backgroundColor: s.locked ? C.cream2 : "#fff",
-              borderWidth: 1.5,
-              borderColor: C.border,
-              borderRadius: 12,
-              padding: 10,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: "700",
-                color: C.text,
-                opacity: s.locked ? 0.3 : 1,
-              }}
-            >
-              {s.val}
-            </Text>
-            <Text
-              style={{
-                fontSize: 10,
-                fontWeight: "500",
-                color: s.dColor,
-                marginTop: 1,
-              }}
-            >
-              {s.delta}
-            </Text>
-            <Text
-              style={{
-                fontSize: 9,
-                color: C.muted,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
-                marginTop: 2,
-              }}
-            >
-              {s.label}
-            </Text>
-          </View>
-        ))} */}
-      </View>
-
-      {/* Listing Health */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: 6,
-        }}
-      >
-        <Text style={{ fontSize: 12, fontWeight: "600", color: C.navy }}>
-          AI Listing Health
-        </Text>
-        <TouchableOpacity onPress={() => onTabChange("analytics")}>
-          <Text style={{ fontSize: 11, color: C.amber, fontWeight: "500" }}>
-            Details →
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          gap: 6,
-          paddingBottom: 8,
-        }}
-      >
-        {health.map((h: any) => (
-          <View
-            key={h.label}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              paddingHorizontal: 10,
-              paddingVertical: 5,
-              borderRadius: 20,
-              borderWidth: 1.5,
-              borderColor: C.border,
-              backgroundColor: "#fff",
-            }}
-          >
-            <Text>{h.icon}</Text>
-            <Text style={{ fontSize: 10, fontWeight: "500", color: C.text }}>
-              {h.label}
-            </Text>
-            <Text style={{ fontSize: 10, fontWeight: "700", color: h.color }}>
-              {h.score}
-            </Text>
-          </View>
-        ))}
-      </ScrollView>
-
-      {/* Active Listings */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 16,
-          paddingBottom: 6,
-        }}
-      >
-        <Text style={{ fontSize: 12, fontWeight: "600", color: C.navy }}>
-          Active Listings
-        </Text>
-        <TouchableOpacity onPress={() => onTabChange("listings")}>
-          <Text style={{ fontSize: 11, color: C.amber, fontWeight: "500" }}>
-            Manage →
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          gap: 8,
-          paddingBottom: 8,
-        }}
-      >
-        {listings.map((l: any) => {
-          const s = chipStyle(l.statusKey);
-          return (
-            <View
-              key={l.id}
-              style={{
-                backgroundColor: "#fff",
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 12,
-                padding: 9,
-                gap: 5,
-                minWidth: 92,
-              }}
-            >
-              <Text style={{ fontSize: 18 }}>{l.icon}</Text>
-              <Text style={{ fontSize: 10, fontWeight: "500", color: C.text }}>
-                {l.name}
-              </Text>
-              <Text style={{ fontSize: 9, color: C.muted }}>{l.views}</Text>
-              <View
-                style={{
-                  backgroundColor: s.bg,
-                  borderRadius: 20,
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  alignSelf: "flex-start",
-                }}
-              >
-                <Text
-                  style={{ fontSize: 9, color: s.color, fontWeight: "600" }}
-                >
-                  {s.label}
-                </Text>
-              </View>
-            </View>
-          );
-        })}
-      </ScrollView>
-
-      {/* Booking Requests */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 16,
-          paddingBottom: 6,
-        }}
-      >
-        <Text style={{ fontSize: 12, fontWeight: "600", color: C.navy }}>
-          Booking Requests
-        </Text>
-        <TouchableOpacity onPress={() => onTabChange("bookings")}>
-          <Text style={{ fontSize: 11, color: C.amber, fontWeight: "500" }}>
-            View all →
-          </Text>
-        </TouchableOpacity>
-      </View>
-      {pendingBookings.map((b: any) => (
-        <View
-          key={b.id}
-          style={{
-            marginHorizontal: 16,
-            marginBottom: 8,
-            backgroundColor: "#fff",
-            borderWidth: 1.5,
-            borderColor: C.border,
-            borderRadius: 14,
-            padding: 12,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 9,
-              marginBottom: 10,
-            }}
-          >
-            <View
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 17,
-                backgroundColor: b.bg,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: "600", color: b.color }}>
-                {b.initials}
+              <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: "#BFEFF7" }}>
+                {initials(businessName)}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: C.text }}>
-                {b.name}
+              <Text style={{ fontSize: 11, color: headerGradient.subText }}>
+                Good morning,
               </Text>
-              <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>
-                {b.detail}
-              </Text>
-            </View>
-            <Text style={{ fontSize: 13, fontWeight: "600", color: C.amber }}>
-              {b.amount}
-            </Text>
-          </View>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity
-              style={{
-                flex: 1,
-                padding: 8,
-                borderRadius: 10,
-                backgroundColor: C.greenBg,
-                borderWidth: 1,
-                borderColor: "#B8E0CF",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 11, fontWeight: "600", color: C.green }}>
-                ✓ Approve
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                flex: 1,
-                padding: 8,
-                borderRadius: 10,
-                backgroundColor: C.redBg,
-                borderWidth: 1,
-                borderColor: "#F0B8B4",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 11, fontWeight: "600", color: C.red }}>
-                ✕ Decline
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ))}
-
-      {/* Quick Actions */}
-      <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
-        <Text
-          style={{
-            fontSize: 12,
-            fontWeight: "600",
-            color: C.navy,
-            marginBottom: 8,
-          }}
-        >
-          Quick Actions
-        </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-          {QUICK.map((q) => (
-            <TouchableOpacity
-              key={q.title}
-              onPress={() => onTabChange(q.tab)}
-              style={{
-                width: "47.5%",
-                backgroundColor: "#fff",
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 12,
-                padding: 11,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 9,
-              }}
-            >
-              <View
+              <Text
                 style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  backgroundColor: q.bg,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  fontFamily: font.display, fontSize: 17,
+                  color: headerGradient.text, marginBottom: 6,
                 }}
               >
-                <Text style={{ fontSize: 16 }}>{q.icon}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 11, fontWeight: "600", color: C.text }}
-                >
-                  {q.title}
+                {businessName}
+              </Text>
+              <View
+                style={{
+                  flexDirection: "row", alignItems: "center", gap: 5,
+                  backgroundColor: "rgba(255,168,92,0.15)",
+                  borderWidth: 1, borderColor: "rgba(255,168,92,0.4)",
+                  borderRadius: radius.pill,
+                  paddingHorizontal: 10, paddingVertical: 3,
+                  alignSelf: "flex-start",
+                }}
+              >
+                <Icon name="reviews" size={11} color="#FFA85C" weight="fill" />
+                <Text style={{ fontSize: 10, fontFamily: font.bodySemi, color: "#FFA85C" }}>
+                  Standard Plan
                 </Text>
-                <Text style={{ fontSize: 9, color: q.subColor, marginTop: 2 }}>
-                  {q.sub}
-                </Text>
               </View>
-            </TouchableOpacity>
-          ))}
+            </View>
+          </View>
+          <PressableScale
+            onPress={() => onTabChange("notifications")}
+            style={{
+              width: 34, height: 34, borderRadius: radius.pill,
+              backgroundColor: "rgba(151,178,255,0.14)",
+              alignItems: "center", justifyContent: "center",
+            }}
+          >
+            <Icon name="notifications" size={17} color={headerGradient.text} />
+            {hasUnreadNotif && (
+              <View
+                style={{
+                  position: "absolute", top: 4, right: 4,
+                  width: 8, height: 8, borderRadius: 4,
+                  backgroundColor: "#FFA85C",
+                  borderWidth: 1.5, borderColor: headerGradient.colors[1],
+                }}
+              />
+            )}
+          </PressableScale>
         </View>
-      </View>
+      </GradientHeader>
 
-      {/* AI Tip */}
-      <View
-        style={{
-          marginHorizontal: 16,
-          marginBottom: 24,
-          backgroundColor: C.amberLight,
-          borderLeftWidth: 3,
-          borderLeftColor: C.amber,
-          borderRadius: 10,
-          padding: 12,
-          flexDirection: "row",
-          gap: 8,
-          alignItems: "flex-start",
-        }}
-      >
-        <Text style={{ fontSize: 13 }}>✨</Text>
-        <Text
-          style={{ fontSize: 10, lineHeight: 15, color: "#8B6A3A", flex: 1 }}
+      {/* ── Upgrade banner ── */}
+      <Reveal>
+        <GlassCard style={{ margin: space.md, flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Icon name="rocket" size={26} color={t.warm} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: t.text, marginBottom: 2 }}>
+              Unlock Premium
+            </Text>
+            <Text style={{ fontSize: 9.5, fontFamily: font.bodyMedium, color: t.muted }}>
+              Unlimited listings + AI auto-reply + National featured
+            </Text>
+          </View>
+          <NeonButton
+            title="Upgrade"
+            tone="violet"
+            onPress={() => router.push("/(app)/biz/plan")}
+          />
+        </GlassCard>
+      </Reveal>
+
+      {/* ── Listing Health ── */}
+      <Reveal delay={motion.stagger}>
+        <SectionHead
+          title="AI Listing Health"
+          link="Details"
+          onPress={() => onTabChange("analytics")}
+        />
+        {health.length === 0 ? (
+          <EmptyRow
+            icon="sparkle"
+            message="Health scores appear once you have a live listing — they rate photos, description and response time."
+            cta="Add listing"
+            onPress={() => onTabChange("add")}
+          />
+        ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: space.lg, gap: 6, paddingBottom: 8 }}
         >
-          <Text style={{ fontWeight: "700" }}>AI Tip: </Text>
-          Add 4 more photos to your Hotel listing — could increase views by 60%.{" "}
-          <Text style={{ color: C.amber, fontWeight: "600" }}>Add now →</Text>
-        </Text>
-      </View>
+          {health.map((h: any) => (
+            <View
+              key={h.label}
+              style={{
+                flexDirection: "row", alignItems: "center", gap: 6,
+                paddingHorizontal: 10, paddingVertical: 6,
+                borderRadius: radius.pill,
+                borderWidth: 1, borderColor: t.line,
+                backgroundColor: t.surface,
+              }}
+            >
+              <Icon name={h.icon} size={14} color={t.accent} />
+              <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.text }}>
+                {h.label}
+              </Text>
+              <Text style={{ fontSize: 10, fontFamily: font.bodyBold, color: tierColor[h.tier as HealthTier] }}>
+                {h.score}
+              </Text>
+            </View>
+          ))}
+        </ScrollView>
+        )}
+      </Reveal>
+
+      {/* ── Active Listings ── */}
+      <Reveal delay={motion.stagger * 2}>
+        <SectionHead
+          title="Active Listings"
+          link="Manage"
+          onPress={() => onTabChange("listings")}
+        />
+        {listings.length === 0 ? (
+          <EmptyRow
+            icon="listings"
+            message="You have not published a listing yet. Add one to start taking bookings."
+            cta="Add listing"
+            onPress={() => onTabChange("add")}
+          />
+        ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: space.lg, gap: 8, paddingBottom: 8 }}
+        >
+          {listings.map((l: any, i: number) => {
+            const s = chipStyle(l.statusKey);
+            return (
+              <Reveal
+                key={l.id}
+                delay={motion.stagger * (2 + i * 0.5)}
+                duration={300}
+              >
+                <GlassCard padded={false} style={{ padding: 9, gap: 5, minWidth: 96 }}>
+                  <View
+                    style={{
+                      width: 30, height: 30, borderRadius: radius.sm,
+                      backgroundColor: t.accentDim,
+                      alignItems: "center", justifyContent: "center",
+                    }}
+                  >
+                    <Icon name={l.icon} size={17} color={t.accent} />
+                  </View>
+                  <Text style={{ fontSize: 10.5, fontFamily: font.bodySemi, color: t.text }}>
+                    {l.name}
+                  </Text>
+                  <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: t.muted }}>
+                    {l.views}
+                  </Text>
+                  <View
+                    style={{
+                      backgroundColor: s.bg, borderRadius: radius.pill,
+                      paddingHorizontal: 6, paddingVertical: 2, alignSelf: "flex-start",
+                    }}
+                  >
+                    <Text style={{ fontSize: 9, color: s.color, fontFamily: font.bodyBold }}>
+                      {s.label}
+                    </Text>
+                  </View>
+                </GlassCard>
+              </Reveal>
+            );
+          })}
+        </ScrollView>
+        )}
+      </Reveal>
+
+      {/* ── Booking Requests ── */}
+      <Reveal delay={motion.stagger * 3}>
+        <SectionHead
+          title="Booking Requests"
+          link="View all"
+          onPress={() => onTabChange("bookings")}
+        />
+        {pendingBookings.length === 0 ? (
+          <EmptyRow
+            icon="calendar"
+            message={
+              listings.length === 0
+                ? "Requests land here once a traveller books one of your listings."
+                : "No requests waiting on you. New ones show up here to approve or decline."
+            }
+            cta="All bookings"
+            onPress={() => onTabChange("bookings")}
+          />
+        ) : null}
+        {pendingBookings.map((b: any) => (
+          <Reveal key={b.id} delay={motion.stagger * 3} duration={300}>
+            <GlassCard style={{ marginHorizontal: space.lg, marginBottom: 8 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 }}>
+                <View
+                  style={{
+                    width: 34, height: 34, borderRadius: radius.pill,
+                    backgroundColor: t.warmDim,
+                    alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: t.warm }}>
+                    {b.initials}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: t.text }}>
+                    {b.name}
+                  </Text>
+                  <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.muted, marginTop: 1 }}>
+                    {b.detail}
+                  </Text>
+                </View>
+                <Text
+                  style={{
+                    fontSize: 13.5, fontFamily: font.display, color: t.accent,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {b.amount}
+                </Text>
+              </View>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  {updatingId === b.id + "confirmed" ? (
+                    <View style={{ padding: 9, alignItems: "center" }}>
+                      <ActivityIndicator size="small" color={t.accent} />
+                    </View>
+                  ) : (
+                    <NeonButton
+                      title="✓ Approve"
+                      tone="blue"
+                      disabled={!!updatingId}
+                      onPress={() => handleBookingAction(b.id, "confirmed")}
+                    />
+                  )}
+                </View>
+                <PressableScale
+                  onPress={() => handleBookingAction(b.id, "rejected")}
+                  disabled={!!updatingId}
+                  style={{
+                    flex: 1, padding: 9, borderRadius: radius.md,
+                    borderWidth: 1.5, borderColor: t.line,
+                    alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  {updatingId === b.id + "rejected" ? (
+                    <ActivityIndicator size="small" color={t.muted} />
+                  ) : (
+                    <Text style={{ fontSize: 11.5, fontFamily: font.bodyBold, color: t.muted }}>
+                      ✕ Decline
+                    </Text>
+                  )}
+                </PressableScale>
+              </View>
+            </GlassCard>
+          </Reveal>
+        ))}
+      </Reveal>
+
+      {/* ── Quick Actions — four compact shortcuts, one row ── */}
+      <Reveal delay={motion.stagger * 4}>
+        <SectionHead title="Quick Actions" />
+        <View
+          style={{
+            flexDirection: "row", gap: 6,
+            paddingHorizontal: space.lg, paddingBottom: 6,
+          }}
+        >
+          {QUICK.map((q, i) => {
+            const [from, to] = actionGradients[q.tone];
+            const badge = quickBadge[q.tab] ?? 0;
+            return (
+              <Reveal
+                key={q.tab}
+                style={{ flex: 1 }}
+                delay={motion.stagger * (4 + i * 0.5)}
+                duration={300}
+              >
+                <PressableScale
+                  onPress={() => onTabChange(q.tab)}
+                  style={[{ borderRadius: radius.md }, shadow.glow(from)]}
+                >
+                  <LinearGradient
+                    colors={[from, to]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0.8, y: 1 }}
+                    style={{
+                      borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 4,
+                      overflow: "hidden", alignItems: "center",
+                    }}
+                  >
+                    {/* top-light sheen */}
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        position: "absolute", top: 0, left: 0, right: "25%", height: "50%",
+                        backgroundColor: actionSheen, opacity: 0.5,
+                        borderBottomRightRadius: 40,
+                      }}
+                    />
+                    <Icon name={q.icon} size={19} color={onAction.text} />
+                    <Text
+                      numberOfLines={2}
+                      style={{
+                        // fixed 2-line box so all four tiles are the same height
+                        // whether the label wraps or not
+                        height: 24, fontSize: 9.5, lineHeight: 12,
+                        textAlign: "center", textAlignVertical: "center",
+                        fontFamily: font.bodyBold,
+                        color: onAction.text, marginTop: 6,
+                      }}
+                    >
+                      {q.title}
+                    </Text>
+                    {badge > 0 ? (
+                      <View
+                        style={{
+                          position: "absolute", top: 5, right: 5,
+                          minWidth: 15, height: 15, borderRadius: 8,
+                          paddingHorizontal: 4,
+                          backgroundColor: onAction.alert,
+                          alignItems: "center", justifyContent: "center",
+                        }}
+                      >
+                        <Text style={{ fontSize: 8.5, fontFamily: font.bodyBold, color: "#0A0F1D" }}>
+                          {badge}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </LinearGradient>
+                </PressableScale>
+              </Reveal>
+            );
+          })}
+        </View>
+      </Reveal>
+
+      {/* ── AI Tip ── */}
+      <Reveal delay={motion.stagger * 5}>
+        <GlassCard
+          style={{
+            marginHorizontal: space.lg, marginBottom: 24, marginTop: space.md,
+            borderLeftWidth: 3, borderLeftColor: t.warm,
+            flexDirection: "row", gap: 8, alignItems: "flex-start",
+          }}
+        >
+          <Icon name="sparkle" size={15} color={t.warm} weight="fill" />
+          <Text
+            style={{
+              fontSize: 10.5, lineHeight: 16, fontFamily: font.bodyMedium,
+              color: t.muted, flex: 1,
+            }}
+          >
+            <Text style={{ fontFamily: font.bodyBold, color: t.text }}>AI Tip: </Text>
+            Add 4 more photos to your Hotel listing — could increase views by 60%.{" "}
+            <Text style={{ color: t.warm, fontFamily: font.bodyBold }}>Add now →</Text>
+          </Text>
+        </GlassCard>
+      </Reveal>
     </ScrollView>
   );
 }

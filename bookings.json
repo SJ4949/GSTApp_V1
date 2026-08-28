@@ -1,0 +1,36 @@
+[
+  {
+    "id": "uuid-bkg-001",
+    "listingId": "uuid-lst-hotel-01",
+    "travellerId": "uuid-1a2b-3c4d",
+    "businessUserId": "uuid-biz-001",
+    "listingType": "hotel",
+    "listingTitle": "Himalayan Heights Resort",
+    "status": "confirmed",
+    "totalAmount": 9600,
+    "paidAmount": 9600,
+    "paymentStatus": "paid",
+    "paymentMethod": "card",
+    "checkIn": "2026-06-27T00:00:00Z",
+    "checkOut": "2026-06-30T00:00:00Z",
+    "guests": 2,
+    "bookingDetails": {
+      "notes": "Honeymoon couple - mountain-view room preferred"
+    },
+    "cancelReason": "",
+    "cancelledAt": null,
+    "refundAmount": 0,
+    "createdAt": "2026-06-13T10:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  },
+  {
+    "id": "uuid-bkg-002",
+    "status": "cancelled",
+    "totalAmount": 9500,
+    "paidAmount": 0,
+    "paymentStatus": "unpaid",
+    "cancelReason": "Change of plans",
+    "cancelledAt": "2026-04-21T08:00:00Z",
+    "refundAmount": 0
+  }
+]

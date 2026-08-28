@@ -64,6 +64,12 @@ export default function AppLayout() {
       <Stack.Screen name="personal/my-photos" options={SLIDE_RIGHT} />
       <Stack.Screen name="personal/collection-detail" options={SLIDE_RIGHT} />
       <Stack.Screen name="personal/account-switch" options={FADE} />
+
+      {/* ── Personal account settings ── */}
+      <Stack.Screen name="personal/notification-prefs" options={SLIDE_RIGHT} />
+      <Stack.Screen name="personal/language-region" options={SLIDE_RIGHT} />
+      <Stack.Screen name="personal/privacy-safety" options={SLIDE_RIGHT} />
+      <Stack.Screen name="personal/account-security" options={SLIDE_RIGHT} />
     </Stack>
   );
 }

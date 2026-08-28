@@ -1,9 +1,14 @@
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
 type PrefItem = {
   id: string;
@@ -12,12 +17,12 @@ type PrefItem = {
   push: boolean;
   email: boolean;
 };
-type Group = { header: string; icon: string; items: PrefItem[] };
+type Group = { header: string; icon: IconName; items: PrefItem[] };
 
 const GROUPS: Group[] = [
   {
     header: "Bookings",
-    icon: "📋",
+    icon: "calendar",
     items: [
       {
         id: "new_booking",
@@ -33,7 +38,7 @@ const GROUPS: Group[] = [
   },
   {
     header: "Listings & Documents",
-    icon: "🏢",
+    icon: "hotel",
     items: [
       {
         id: "listing_appr",
@@ -53,7 +58,7 @@ const GROUPS: Group[] = [
   },
   {
     header: "Payouts & Plan",
-    icon: "💸",
+    icon: "card",
     items: [
       { id: "payout", title: "Payout Processed", push: true, email: true },
       {
@@ -69,6 +74,7 @@ const GROUPS: Group[] = [
 
 export default function NotificationPrefsScreen() {
   const router = useRouter();
+  const { t } = useTheme();
   const [prefs, setPrefs] = useState<
     Record<string, { push: boolean; email: boolean }>
   >(() => {
@@ -81,53 +87,35 @@ export default function NotificationPrefsScreen() {
     return m;
   });
 
+  const { data: profileData } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
+
+  // Hydrate saved toggles from settings.notificationPrefs.
+  useEffect(() => {
+    const saved = profileData?.data?.settings?.notificationPrefs;
+    if (saved) setPrefs((p) => ({ ...p, ...saved }));
+  }, [profileData]);
+
   function toggle(id: string, channel: "push" | "email") {
-    setPrefs((p) => ({ ...p, [id]: { ...p[id], [channel]: !p[id][channel] } }));
+    setPrefs((p) => {
+      const next = { ...p, [id]: { ...p[id], [channel]: !p[id][channel] } };
+      // Persist each change immediately — the screen has no Save button.
+      updateProfile({ settings: { notificationPrefs: next } });
+      return next;
+    });
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
-      <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View
-          style={{
-            backgroundColor: C.navy,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 18,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-            </TouchableOpacity>
-            <View>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-                Notifications
-              </Text>
-              <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-                Push & email per event type
-              </Text>
-            </View>
-          </View>
-        </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
+      <ScrollView style={{ flex: 1, backgroundColor: t.ground }} showsVerticalScrollIndicator={false}>
+        <ScreenHeader
+          title="Notifications"
+          subtitle="Push & email per event type"
+          onBack={() => router.back()}
+        />
 
-        <View
-          style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 14 }}
-        >
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24, paddingTop: 14 }}>
           {/* Column headers */}
           <View
             style={{
@@ -136,7 +124,7 @@ export default function NotificationPrefsScreen() {
               gap: 10,
               paddingBottom: 4,
               borderBottomWidth: 1,
-              borderBottomColor: C.border,
+              borderBottomColor: t.lineSoft,
               marginBottom: 10,
             }}
           >
@@ -145,8 +133,10 @@ export default function NotificationPrefsScreen() {
                 key={ch}
                 style={{
                   fontSize: 9,
-                  fontWeight: "700",
-                  color: C.muted,
+                  fontFamily: font.bodyBold,
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                  color: t.heading,
                   width: 46,
                   textAlign: "center",
                 }}
@@ -156,112 +146,98 @@ export default function NotificationPrefsScreen() {
             ))}
           </View>
 
-          {GROUPS.map((g) => (
-            <View
-              key={g.header}
-              style={{
-                backgroundColor: "#fff",
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 12,
-                overflow: "hidden",
-                marginBottom: 10,
-              }}
-            >
-              <View
-                style={{
-                  padding: "10px" as any,
-                  backgroundColor: C.cream,
-                  borderBottomWidth: 1,
-                  borderBottomColor: C.border,
-                  paddingHorizontal: 12,
-                  paddingVertical: 10,
-                }}
-              >
-                <Text
-                  style={{ fontSize: 11, fontWeight: "600", color: C.navy }}
+          {GROUPS.map((g, gi) => (
+            <Reveal key={g.header} delay={motion.stagger * (gi * 0.5)}>
+              <GlassCard padded={false} style={{ overflow: "hidden", marginBottom: 10 }}>
+                <View
+                  style={{
+                    backgroundColor: t.accentDim,
+                    borderBottomWidth: 1,
+                    borderBottomColor: t.lineSoft,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 7,
+                  }}
                 >
-                  {g.icon} {g.header}
-                </Text>
-              </View>
-              {g.items.map((item) => {
-                const p = prefs[item.id];
-                return (
-                  <View
-                    key={item.id}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      paddingHorizontal: 12,
-                      paddingVertical: 9,
-                      borderBottomWidth: 1,
-                      borderBottomColor: C.border,
-                    }}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 11, color: C.text }}>
-                        {item.title}
-                      </Text>
-                      {item.sub && (
-                        <Text style={{ fontSize: 9, color: C.muted }}>
-                          {item.sub}
-                        </Text>
-                      )}
-                    </View>
+                  <Icon name={g.icon} size={14} color={t.accent} />
+                  <Text style={{ fontSize: 11, fontFamily: font.bodyBold, color: t.text }}>
+                    {g.header}
+                  </Text>
+                </View>
+                {g.items.map((item, ii) => {
+                  const p = prefs[item.id];
+                  return (
                     <View
+                      key={item.id}
                       style={{
                         flexDirection: "row",
-                        gap: 10,
                         alignItems: "center",
+                        justifyContent: "space-between",
+                        paddingHorizontal: 12,
+                        paddingVertical: 9,
+                        borderBottomWidth: ii < g.items.length - 1 ? 1 : 0,
+                        borderBottomColor: t.lineSoft,
                       }}
                     >
-                      {(["push", "email"] as const).map((ch) => (
-                        <TouchableOpacity
-                          key={ch}
-                          onPress={() => toggle(item.id, ch)}
-                          style={{ width: 46, alignItems: "center" }}
-                        >
-                          <View
-                            style={{
-                              width: 30,
-                              height: 17,
-                              borderRadius: 9,
-                              backgroundColor: p[ch] ? C.amber : "#D4C9BE",
-                              position: "relative",
-                            }}
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 11, fontFamily: font.bodySemi, color: t.text }}>
+                          {item.title}
+                        </Text>
+                        {item.sub && (
+                          <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: t.muted }}>
+                            {item.sub}
+                          </Text>
+                        )}
+                      </View>
+                      <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                        {(["push", "email"] as const).map((ch) => (
+                          <TouchableOpacity
+                            key={ch}
+                            onPress={() => toggle(item.id, ch)}
+                            style={{ width: 46, alignItems: "center" }}
                           >
                             <View
                               style={{
-                                width: 13,
-                                height: 13,
-                                borderRadius: 7,
-                                backgroundColor: "#fff",
-                                position: "absolute",
-                                top: 2,
-                                left: p[ch] ? 15 : 2,
+                                width: 30,
+                                height: 17,
+                                borderRadius: 9,
+                                backgroundColor: p[ch] ? t.accent : t.line,
                               }}
-                            />
-                          </View>
-                        </TouchableOpacity>
-                      ))}
+                            >
+                              <View
+                                style={{
+                                  width: 13,
+                                  height: 13,
+                                  borderRadius: 7,
+                                  backgroundColor: "#fff",
+                                  position: "absolute",
+                                  top: 2,
+                                  left: p[ch] ? 15 : 2,
+                                }}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
-            </View>
+                  );
+                })}
+              </GlassCard>
+            </Reveal>
           ))}
 
           <Text
             style={{
               fontSize: 10,
-              color: C.muted,
+              fontFamily: font.bodyMedium,
+              color: t.faint,
               textAlign: "center",
               paddingVertical: 8,
             }}
           >
-            Transactional emails (booking confirmations, payout receipts) cannot
-            be disabled.
+            Transactional emails (booking confirmations, payout receipts) cannot be disabled.
           </Text>
         </View>
       </ScrollView>

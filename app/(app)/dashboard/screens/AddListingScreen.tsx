@@ -1,20 +1,33 @@
+import { GlassCard } from "@/components/ui/GlassCard";
+import { GradientHeader } from "@/components/ui/GradientHeader";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { font, headerGradient, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { C } from "../tokens";
 
-const CATEGORIES = [
+const CATEGORIES: {
+  id: string;
+  icon: IconName;
+  name: string;
+  desc: string;
+  listed: boolean;
+  route: string;
+  selected?: boolean;
+}[] = [
   {
     id: "hotel",
-    icon: "🏨",
+    icon: "hotel",
     name: "Hotels & Homestays",
-    desc: "",
+    desc: "Hotels, homestays & camps",
     listed: false,
     route: "/(app)/biz/add-hotel",
   },
   {
     id: "travel",
-    icon: "✈️",
+    icon: "travel_agent",
     name: "Travel Agents",
     desc: "Packages & custom trips",
     listed: false,
@@ -22,15 +35,15 @@ const CATEGORIES = [
   },
   {
     id: "trek",
-    icon: "🏕️",
+    icon: "trek_guide",
     name: "Trek Guides",
-    desc: "",
+    desc: "Guided treks & expeditions",
     listed: false,
     route: "/(app)/biz/add-trek-guide",
   },
   {
     id: "adventure",
-    icon: "🪂",
+    icon: "adventure_activity",
     name: "Adventure Activities",
     desc: "Rafting, paragliding, bungee",
     listed: false,
@@ -38,7 +51,7 @@ const CATEGORIES = [
   },
   {
     id: "cab",
-    icon: "🚕",
+    icon: "taxi_driver",
     name: "Cab / Taxi Services",
     desc: "Per-day & multi-day rates",
     listed: false,
@@ -47,7 +60,7 @@ const CATEGORIES = [
   },
   {
     id: "ride",
-    icon: "🛵",
+    icon: "ride_rental",
     name: "Ride Rentals",
     desc: "Self-drive cars & bikes",
     listed: false,
@@ -55,7 +68,7 @@ const CATEGORIES = [
   },
   {
     id: "gear",
-    icon: "🎒",
+    icon: "gear_apparel",
     name: "Gear & Apparel",
     desc: "Outdoor clothing & equipment",
     listed: false,
@@ -65,6 +78,7 @@ const CATEGORIES = [
 
 export default function AddListingScreen({ onBack }: { onBack?: () => void }) {
   const router = useRouter();
+  const { t } = useTheme();
   const [selected, setSelected] = useState("cab");
 
   const sel = CATEGORIES.find((c) => c.id === selected);
@@ -77,167 +91,144 @@ export default function AddListingScreen({ onBack }: { onBack?: () => void }) {
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: C.cream }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
-      <View
-        style={{
-          backgroundColor: C.navy,
-          paddingHorizontal: 16,
-          paddingTop: 48,
-          paddingBottom: 18,
-        }}
-      >
-        {onBack && (
+    <ScrollView style={{ flex: 1, backgroundColor: t.ground }} showsVerticalScrollIndicator={false}>
+      {/* ── Header ── */}
+      <GradientHeader safeTop={false}>
+        {onBack ? (
           <TouchableOpacity
             onPress={onBack}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 10,
-            }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 }}
           >
             <View
               style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
+                width: 30, height: 30, borderRadius: 15,
+                backgroundColor: "rgba(151,178,255,0.14)",
+                alignItems: "center", justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
+              <Icon name="back" size={15} color={headerGradient.text} />
             </View>
-            <Text style={{ fontSize: 16, fontWeight: "700", color: "#fff" }}>
+            <Text style={{ fontSize: 16, fontFamily: font.display, color: headerGradient.text }}>
               Add Listing
             </Text>
           </TouchableOpacity>
-        )}
-        {!onBack && (
+        ) : (
           <Text
             style={{
-              fontSize: 18,
-              fontWeight: "700",
-              color: "#fff",
-              marginBottom: 2,
+              fontSize: 18, fontFamily: font.display, color: headerGradient.text, marginBottom: 2,
             }}
           >
             Add Listing
           </Text>
         )}
-        <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
+        <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: headerGradient.subText }}>
           Choose a category
         </Text>
-      </View>
+      </GradientHeader>
 
       <View style={{ height: 8 }} />
 
-      {/* Category grid */}
+      {/* ── Category grid ── */}
       <View
         style={{
           flexDirection: "row",
           flexWrap: "wrap",
-          gap: 10,
-          paddingHorizontal: 16,
+          // space-between rather than a column gap: the pair in each row lands
+          // flush with both edges at any width, so the grid lines up with the
+          // cards above and below it instead of leaving slack on the right.
+          justifyContent: "space-between",
+          rowGap: 10,
+          paddingHorizontal: space.lg,
           paddingBottom: 10,
         }}
       >
-        {CATEGORIES.map((cat) => {
-          return (
-            <TouchableOpacity
-              key={cat.id}
-              onPress={() => handleContinue(cat.id)}
-              style={{
-                width: "47%",
-                backgroundColor: cat.listed ? C.greenBg : "#fff",
-                borderWidth: 1.5,
-                borderColor: cat.listed ? C.green : C.border,
-                borderRadius: 14,
-                padding: 12,
-                gap: 7,
-              }}
-            >
-              <View
+        {CATEGORIES.map((cat, i) => (
+          <Reveal key={cat.id} delay={motion.stagger * (i * 0.4)} style={{ width: "48%" }}>
+            <PressableScale onPress={() => handleContinue(cat.id)}>
+              <GlassCard
+                padded={false}
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  backgroundColor: cat.listed ? "rgba(27,122,85,0.1)" : "#fff",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  // Reserved height, not content height: names and descriptions
+                  // run 1–2 lines depending on copy and screen width, which
+                  // left this grid ragged. 130 covers the 2+2-line worst case.
+                  minHeight: 130,
+                  padding: 12,
+                  gap: 6,
+                  borderColor: cat.listed ? t.ok : undefined,
                 }}
               >
-                <Text style={{ fontSize: 19 }}>{cat.icon}</Text>
-              </View>
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: "600",
-                  color: C.text,
-                  lineHeight: 16,
-                }}
-              >
-                {cat.name}
-              </Text>
-              {cat.desc ? (
-                <Text style={{ fontSize: 9, color: C.muted, lineHeight: 14 }}>
-                  {cat.desc}
-                </Text>
-              ) : null}
-              {cat.listed && (
                 <View
                   style={{
-                    backgroundColor: C.greenBg,
-                    borderWidth: 1,
-                    borderColor: "#B8E0CF",
-                    borderRadius: 20,
-                    paddingHorizontal: 7,
-                    paddingVertical: 2,
-                    alignSelf: "flex-start",
+                    width: 36, height: 36, borderRadius: radius.md,
+                    backgroundColor: cat.listed ? t.okDim : t.accentDim,
+                    alignItems: "center", justifyContent: "center",
                   }}
                 >
-                  <Text
-                    style={{ fontSize: 8, fontWeight: "600", color: C.green }}
-                  >
-                    ✓ Listed
-                  </Text>
+                  <Icon name={cat.icon} size={19} color={cat.listed ? t.ok : t.accent} />
                 </View>
-              )}
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  numberOfLines={2}
+                  style={{
+                    fontSize: 11, fontFamily: font.bodySemi, color: t.text, lineHeight: 16,
+                  }}
+                >
+                  {cat.name}
+                </Text>
+                <Text
+                  numberOfLines={2}
+                  style={{
+                    fontSize: 9, fontFamily: font.bodyMedium, color: t.muted, lineHeight: 13,
+                  }}
+                >
+                  {cat.desc}
+                </Text>
+                {cat.listed && (
+                  <View
+                    style={{
+                      backgroundColor: t.okDim,
+                      borderWidth: 1,
+                      borderColor: "rgba(61,220,151,0.4)",
+                      borderRadius: radius.pill,
+                      paddingHorizontal: 7,
+                      paddingVertical: 2,
+                      alignSelf: "flex-start",
+                    }}
+                  >
+                    <Text style={{ fontSize: 8, fontFamily: font.bodyBold, color: t.ok }}>
+                      ✓ Listed
+                    </Text>
+                  </View>
+                )}
+              </GlassCard>
+            </PressableScale>
+          </Reveal>
+        ))}
       </View>
 
-
-      {/* Plan slot alert */}
-      <View
-        style={{
-          marginHorizontal: 16,
-          marginBottom: 10,
-          backgroundColor: C.amberLight,
-          borderLeftWidth: 3,
-          borderLeftColor: C.amber,
-          borderRadius: 10,
-          padding: 10,
-          flexDirection: "row",
-          gap: 8,
-        }}
-      >
-        <Text style={{ fontSize: 13 }}>⭐</Text>
-        <Text
-          style={{ fontSize: 10, color: "#8B6A3A", lineHeight: 15, flex: 1 }}
+      {/* ── Plan slot alert ── */}
+      <Reveal delay={motion.stagger * 3}>
+        <GlassCard
+          padded={false}
+          style={{
+            marginHorizontal: space.lg,
+            marginBottom: 10,
+            borderLeftWidth: 3,
+            borderLeftColor: t.warm,
+            padding: 12,
+            flexDirection: "row",
+            gap: 8,
+          }}
         >
-          <Text style={{ fontWeight: "700" }}>Standard Plan: </Text>3 of 5
-          listing slots used.{" "}
-          <Text style={{ color: C.amber, fontWeight: "600" }}>
-            Upgrade to Premium for unlimited →
+          <Icon name="reviews" size={14} color={t.warm} weight="fill" />
+          <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: t.muted, lineHeight: 15, flex: 1 }}>
+            <Text style={{ fontFamily: font.bodyBold, color: t.text }}>Standard Plan: </Text>3 of 5
+            listing slots used.{" "}
+            <Text style={{ color: t.warm, fontFamily: font.bodyBold }}>
+              Upgrade to Premium for unlimited →
+            </Text>
           </Text>
-        </Text>
-      </View>
+        </GlassCard>
+      </Reveal>
       <View style={{ height: 24 }} />
     </ScrollView>
   );

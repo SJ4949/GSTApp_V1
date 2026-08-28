@@ -1,12 +1,8 @@
+import { Icon } from "@/components/ui/Icon";
+import { NeonButton } from "@/components/ui/NeonButton";
+import { font, radius, useTheme } from "@/theme";
 import React, { useState } from "react";
-import {
-    Modal,
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View
-} from "react-native";
-import { C } from "../tokens";
+import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 const MONTHS = [
   "January",
@@ -38,6 +34,7 @@ export default function MonthYearPicker({
   initialMonth = new Date().getMonth(),
   initialYear = new Date().getFullYear(),
 }: MonthYearPickerProps) {
+  const { t } = useTheme();
   const [selectedMonth, setSelectedMonth] = useState(initialMonth);
   const [selectedYear, setSelectedYear] = useState(initialYear);
 
@@ -49,6 +46,49 @@ export default function MonthYearPicker({
     onClose();
   };
 
+  const columnLabel = {
+    fontSize: 11,
+    fontFamily: font.bodyBold,
+    color: t.heading,
+    marginBottom: 8,
+    textTransform: "uppercase" as const,
+    letterSpacing: 1.2,
+  };
+
+  function OptionRow({
+    label,
+    selected,
+    onPress,
+  }: {
+    label: string;
+    selected: boolean;
+    onPress: () => void;
+  }) {
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        style={{
+          paddingVertical: 12,
+          paddingHorizontal: 10,
+          backgroundColor: selected ? t.accentDim : "transparent",
+          borderLeftWidth: selected ? 3 : 0,
+          borderLeftColor: selected ? t.accent : "transparent",
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 13,
+            color: selected ? t.accent : t.text,
+            fontFamily: selected ? font.bodyBold : font.bodyMedium,
+            fontVariant: ["tabular-nums"],
+          }}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <Modal
       visible={visible}
@@ -59,23 +99,21 @@ export default function MonthYearPicker({
       <View
         style={{
           flex: 1,
-          backgroundColor: "rgba(0,0,0,0.5)",
+          backgroundColor: "rgba(10,15,29,0.55)",
           justifyContent: "flex-end",
         }}
       >
         {/* Backdrop */}
-        <TouchableOpacity
-          style={{ flex: 1 }}
-          activeOpacity={1}
-          onPress={onClose}
-        />
+        <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onClose} />
 
         {/* Picker Container */}
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: t.surface,
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
+            borderWidth: 1,
+            borderColor: t.lineSoft,
             paddingHorizontal: 16,
             paddingTop: 20,
             paddingBottom: 32,
@@ -90,11 +128,11 @@ export default function MonthYearPicker({
               marginBottom: 20,
             }}
           >
-            <Text style={{ fontSize: 18, fontWeight: "700", color: C.text }}>
+            <Text style={{ fontSize: 17, fontFamily: font.displaySemi, color: t.text }}>
               Select Month & Year
             </Text>
             <TouchableOpacity onPress={onClose}>
-              <Text style={{ fontSize: 20, color: C.muted }}>✕</Text>
+              <Icon name="close" size={18} color={t.muted} />
             </TouchableOpacity>
           </View>
 
@@ -102,100 +140,48 @@ export default function MonthYearPicker({
           <View style={{ flexDirection: "row", gap: 12, marginBottom: 24 }}>
             {/* Month Picker */}
             <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: "600",
-                  color: C.muted,
-                  marginBottom: 8,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                }}
-              >
-                Month
-              </Text>
+              <Text style={columnLabel}>Month</Text>
               <ScrollView
                 style={{
-                  backgroundColor: C.cream,
-                  borderRadius: 12,
+                  backgroundColor: t.glass,
+                  borderWidth: 1,
+                  borderColor: t.lineSoft,
+                  borderRadius: radius.md,
                   height: 200,
                 }}
                 showsVerticalScrollIndicator={true}
               >
                 {MONTHS.map((month, idx) => (
-                  <TouchableOpacity
+                  <OptionRow
                     key={month}
+                    label={month}
+                    selected={selectedMonth === idx}
                     onPress={() => setSelectedMonth(idx)}
-                    style={{
-                      paddingVertical: 12,
-                      paddingHorizontal: 10,
-                      backgroundColor:
-                        selectedMonth === idx ? C.amberLight : "transparent",
-                      borderLeftWidth: selectedMonth === idx ? 3 : 0,
-                      borderLeftColor:
-                        selectedMonth === idx ? C.amber : "transparent",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        color: selectedMonth === idx ? C.amber : C.text,
-                        fontWeight: selectedMonth === idx ? "600" : "400",
-                      }}
-                    >
-                      {month}
-                    </Text>
-                  </TouchableOpacity>
+                  />
                 ))}
               </ScrollView>
             </View>
 
             {/* Year Picker */}
             <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: "600",
-                  color: C.muted,
-                  marginBottom: 8,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                }}
-              >
-                Year
-              </Text>
+              <Text style={columnLabel}>Year</Text>
               <ScrollView
                 style={{
-                  backgroundColor: C.cream,
-                  borderRadius: 12,
+                  backgroundColor: t.glass,
+                  borderWidth: 1,
+                  borderColor: t.lineSoft,
+                  borderRadius: radius.md,
                   height: 200,
                 }}
                 showsVerticalScrollIndicator={true}
               >
                 {years.map((year) => (
-                  <TouchableOpacity
+                  <OptionRow
                     key={year}
+                    label={String(year)}
+                    selected={selectedYear === year}
                     onPress={() => setSelectedYear(year)}
-                    style={{
-                      paddingVertical: 12,
-                      paddingHorizontal: 10,
-                      backgroundColor:
-                        selectedYear === year ? C.amberLight : "transparent",
-                      borderLeftWidth: selectedYear === year ? 3 : 0,
-                      borderLeftColor:
-                        selectedYear === year ? C.amber : "transparent",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        color: selectedYear === year ? C.amber : C.text,
-                        fontWeight: selectedYear === year ? "600" : "400",
-                      }}
-                    >
-                      {year}
-                    </Text>
-                  </TouchableOpacity>
+                  />
                 ))}
               </ScrollView>
             </View>
@@ -204,23 +190,17 @@ export default function MonthYearPicker({
           {/* Preview */}
           <View
             style={{
-              backgroundColor: C.cream,
-              borderRadius: 12,
+              backgroundColor: t.accentDim,
+              borderRadius: radius.md,
               padding: 12,
               marginBottom: 16,
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>
+            <Text style={{ fontSize: 11, fontFamily: font.bodyMedium, color: t.muted, marginBottom: 4 }}>
               Selected
             </Text>
-            <Text
-              style={{
-                fontSize: 20,
-                fontWeight: "700",
-                color: C.navy,
-              }}
-            >
+            <Text style={{ fontSize: 20, fontFamily: font.display, color: t.text }}>
               {MONTHS[selectedMonth]} {selectedYear}
             </Text>
           </View>
@@ -232,30 +212,18 @@ export default function MonthYearPicker({
               style={{
                 flex: 1,
                 paddingVertical: 12,
-                borderRadius: 10,
+                borderRadius: radius.md,
                 borderWidth: 1.5,
-                borderColor: C.border,
+                borderColor: t.line,
                 alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 13, fontWeight: "600", color: C.text }}>
+              <Text style={{ fontSize: 13, fontFamily: font.bodySemi, color: t.text }}>
                 Cancel
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleConfirm}
-              style={{
-                flex: 1,
-                paddingVertical: 12,
-                borderRadius: 10,
-                backgroundColor: C.navy,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>
-                Select
-              </Text>
-            </TouchableOpacity>
+            <NeonButton title="Select" tone="blue" onPress={handleConfirm} style={{ flex: 1 }} />
           </View>
         </View>
       </View>

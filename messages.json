@@ -1,0 +1,24 @@
+[
+  {
+    "id": "uuid-msg-001",
+    "bookingId": "uuid-bkg-001",
+    "senderId": "uuid-biz-001",
+    "content": "Hi Aarav, your room has been upgraded to a mountain-view suite. See you soon!",
+    "type": "text",
+    "isRead": false,
+    "createdAt": "2026-06-20T11:00:00Z",
+    "sender": {
+      "id": "uuid-biz-001",
+      "name": "Rajiv Thakur",
+      "avatarUrl": ""
+    }
+  },
+  {
+    "id": "uuid-msg-002",
+    "bookingId": "uuid-bkg-001",
+    "senderId": "system",
+    "content": "Booking confirmed. Check-in: Jun 27.",
+    "type": "system",
+    "isRead": true
+  }
+]

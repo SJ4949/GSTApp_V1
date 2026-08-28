@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,337 +12,426 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { useGetAIChatHistoryQuery, useSendToMangoMutation } from "@/store/apiSlice";
+import { ChatHeader, MessageIn, TypingDots } from "@/components/ui/chat";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { font, radius, space, useTheme } from "@/theme";
+import { useFieldColors } from "./tokens";
 
-const QUICK_CHIPS = [
-  "📋 Build itinerary",
-  "👥 Find a group",
-  "🏨 Find hotels",
-  "🎒 Packing list",
-  "📜 Visa info",
-  "💰 Budget",
-  "🌤️ Weather",
+// ── Navigation map: screen key → Expo Router path ────────────────────────────
+const NAV_MAP: Record<string, string> = {
+  home:             "/(app)/(personal-tabs)/home",
+  plan:             "/(app)/(personal-tabs)/plan",
+  groups:           "/(app)/(personal-tabs)/groups",
+  profile:          "/(app)/(personal-tabs)/profile",
+  notifications:    "/(app)/personal/notifications",
+  "search-discover":"/(app)/personal/search-discover",
+  "group-discovery":"/(app)/personal/group-discovery",
+  "mango-packing":  "/(app)/personal/mango-packing",
+};
+
+const QUICK_CHIPS: { icon: IconName; label: string }[] = [
+  { icon: "map", label: "Build itinerary" },
+  { icon: "groups", label: "Find a group" },
+  { icon: "hotel", label: "Find hotels" },
+  { icon: "bags", label: "Packing list" },
+  { icon: "certificate", label: "Permit info" },
+  { icon: "money", label: "Budget plan" },
+  { icon: "sun", label: "Best season" },
 ];
 
-type Message = {
+// ── Local message shape (display layer) ──────────────────────────────────────
+type LocalMsg = {
   id: string;
   from: "mango" | "user";
   text: string;
   time: string;
-  isList?: boolean;
   list?: string[];
   navButton?: { label: string; screen: string };
+  msgType?: string; // normal | itinerary | out_of_scope | navigation
 };
 
-const INITIAL_MESSAGES: Message[] = [
-  {
-    id: "m1",
+function fmtTime(iso: string) {
+  if (!iso) return "Now";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function apiTurnToLocal(turn: any): LocalMsg {
+  if (turn.role === "user") {
+    return { id: turn.id, from: "user", text: turn.content, time: fmtTime(turn.createdAt) };
+  }
+  const p = turn.parsedResponse;
+  return {
+    id: turn.id,
     from: "mango",
-    text: "Hey bestie! 🌴 I'm Mango — your AI travel guide. Ask me anything about travel, or let me help you plan, book, or find groups!",
-    time: "10:30 AM",
-  },
-  {
-    id: "m2",
-    from: "user",
-    text: "Help me plan a trip to Manali!",
-    time: "10:31 AM",
-  },
-  {
-    id: "m3",
-    from: "mango",
-    text: "Ooh Manali! 🏔️ Great pick! Your trip is in 7 days — I've updated your itinerary with the latest road conditions. Rohtang Pass now requires a permit. Want me to open your plan?",
-    time: "10:31 AM",
-    navButton: { label: "📋 View my trip plan →", screen: "/(app)/personal/ai-planner" },
-  },
-  {
-    id: "m4",
-    from: "user",
-    text: "What should I pack for June snow?",
-    time: "10:32 AM",
-  },
-  {
-    id: "m5",
-    from: "mango",
-    text: "For June in Manali you'll need:",
-    time: "10:32 AM",
-    isList: true,
-    list: [
-      "Thermal innerwear (2 sets)",
-      "Waterproof jacket & trousers",
-      "Sunscreen SPF 50+",
-      "Trekking poles (rent at site)",
-      "First-aid kit",
-    ],
-    navButton: { label: "🎒 See full packing list →", screen: "/(app)/personal/mango-packing" },
-  },
-];
-
-// Navigation destinations Mango can route to
-const NAV_MAP: Record<string, string> = {
-  home: "/(app)/(personal-tabs)/home",
-  plan: "/(app)/(personal-tabs)/plan",
-  groups: "/(app)/(personal-tabs)/groups",
-  profile: "/(app)/(personal-tabs)/profile",
-  notifications: "/(app)/personal/notifications",
-  "ai-planner": "/(app)/personal/ai-planner",
-  "group-discovery": "/(app)/personal/group-discovery",
-  "search-discover": "/(app)/personal/search-discover",
-  "mango-packing": "/(app)/personal/mango-packing",
-};
-
-export default function MangoChatScreen() {
-  const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
-  const [inputText, setInputText] = useState("");
-
-  const handleChip = (chip: string) => {
-    const text = chip.replace(/^[^\s]+\s/, "");
-    const reply: Message = {
-      id: `u_${Date.now()}`,
-      from: "user",
-      text: chip,
-      time: "Now",
-    };
-
-    let mangoReply: Message = {
-      id: `m_${Date.now() + 1}`,
-      from: "mango",
-      text: `Sure! Let me help you with ${text.toLowerCase()}. Here's what I found for your Manali trip.`,
-      time: "Now",
-    };
-
-    if (chip.includes("Find a group")) {
-      mangoReply = {
-        ...mangoReply,
-        text: "I found some great travel groups for Manali! Check these out and join one that fits your vibe.",
-        navButton: { label: "👥 Browse groups →", screen: "/(app)/personal/group-discovery" },
-      };
-    } else if (chip.includes("Build itinerary")) {
-      mangoReply = {
-        ...mangoReply,
-        text: "Let's build your perfect Manali itinerary! Head to the Plan screen and I'll guide you through it.",
-        navButton: { label: "🗺️ Go to Plan →", screen: "/(app)/(personal-tabs)/plan" },
-      };
-    } else if (chip.includes("Packing list")) {
-      mangoReply = {
-        ...mangoReply,
-        text: "Your Manali packing list is ready with 18 items based on Jun weather.",
-        navButton: { label: "🎒 View packing list →", screen: "/(app)/personal/mango-packing" },
-      };
-    }
-
-    setMessages((prev) => [...prev, reply, mangoReply]);
+    text: p?.text ?? turn.content,
+    time: fmtTime(turn.createdAt),
+    list: p?.list,
+    navButton: p?.navSuggestion
+      ? { label: p.navSuggestion.label, screen: NAV_MAP[p.navSuggestion.screen] ?? p.navSuggestion.screen }
+      : undefined,
+    msgType: p?.type ?? "normal",
   };
+}
 
-  const handleSend = () => {
-    const text = inputText.trim();
-    if (!text) return;
-    const userMsg: Message = { id: `u_${Date.now()}`, from: "user", text, time: "Now" };
-    const mangoReply: Message = {
-      id: `m_${Date.now() + 1}`,
-      from: "mango",
-      text: `Got it! Let me look into "${text}" for your Manali trip.`,
-      time: "Now",
-    };
-    setMessages((prev) => [...prev, userMsg, mangoReply]);
-    setInputText("");
-  };
+// ── Typing indicator ──────────────────────────────────────────────────────────
 
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: P.coral }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={P.coral} />
-      <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: "#fff" }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        {/* Header — gradient coral/amber like HTML Screen 3 */}
-        <View
-          style={{
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 10,
-            backgroundColor: P.coral,
-          }}
-        >
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
-          </TouchableOpacity>
+
+// ── Single message bubble ─────────────────────────────────────────────────────
+function MessageBubble({ msg }: { msg: LocalMsg }) {
+  const C = useFieldColors();
+  const { t } = useTheme();
+  const isOutOfScope = msg.msgType === "out_of_scope";
+
+  if (msg.from === "user") {
+    return (
+      <MessageIn mine>
+        <View style={{ alignItems: "flex-end", marginBottom: 8 }}>
           <View
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: "rgba(255,255,255,0.2)",
-              borderWidth: 2,
-              borderColor: "rgba(255,255,255,0.4)",
-              alignItems: "center",
-              justifyContent: "center",
+              maxWidth: "80%", backgroundColor: C.coral,
+              borderRadius: radius.lg, borderBottomRightRadius: 4,
+              paddingHorizontal: 11, paddingVertical: 9,
             }}
           >
-            <Text style={{ fontSize: 22 }}>🐒</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontWeight: "800", color: "#fff" }}>Mango</Text>
-            <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.65)" }}>
-              Your AI travel buddy
+            <Text style={{ fontSize: 12.5, lineHeight: 18, fontFamily: font.body, color: t.onAccent }}>
+              {msg.text}
             </Text>
-            <View style={{ backgroundColor: "rgba(255,255,255,0.25)", borderRadius: 20, paddingHorizontal: 7, paddingVertical: 2, marginTop: 2, alignSelf: "flex-start" }}>
-              <Text style={{ fontSize: 8, fontWeight: "700", color: "#fff" }}>🥥 Online & ready to help</Text>
-            </View>
+            <Text
+              style={{
+                fontSize: 8.5, fontFamily: font.bodyMedium, marginTop: 4,
+                color: "rgba(255,255,255,0.72)", alignSelf: "flex-end",
+              }}
+            >
+              {msg.time}
+            </Text>
           </View>
-          <TouchableOpacity>
-            <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.8)" }}>✕</Text>
-          </TouchableOpacity>
         </View>
+      </MessageIn>
+    );
+  }
 
-        {/* Info tip */}
-        <View style={{ backgroundColor: P.amberLight, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row", gap: 6 }}>
-          <Text style={{ fontSize: 12 }}>💡</Text>
-          <Text style={{ fontSize: 10, color: "#8B6A3A", flex: 1, lineHeight: 15 }}>
-            Mango can also <Text style={{ fontWeight: "700" }}>find travel groups</Text>, recommend <Text style={{ fontWeight: "700" }}>businesses</Text>, and <Text style={{ fontWeight: "700" }}>navigate</Text> to any screen for you.
+  return (
+    <MessageIn mine={false}>
+      <View style={{ alignItems: "flex-start", marginBottom: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 7, maxWidth: "90%" }}>
+          <View
+            style={{
+              width: 24, height: 24, borderRadius: 12, backgroundColor: C.coral,
+              alignItems: "center", justifyContent: "center", marginBottom: 4,
+            }}
+          >
+            <Icon name="sparkle" size={13} color={t.onAccent} weight="fill" />
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: isOutOfScope ? C.coralBg : C.white,
+              borderWidth: 1, borderColor: isOutOfScope ? C.coralLight : C.border,
+              borderRadius: radius.lg, borderBottomLeftRadius: 4,
+              paddingHorizontal: 11, paddingVertical: 9,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 9.5, fontFamily: font.bodyBold, letterSpacing: 1.1,
+                textTransform: "uppercase", color: C.coralDark, marginBottom: 4,
+              }}
+            >
+              Mango
+            </Text>
+            <Text
+              style={{
+                fontSize: 12.5, lineHeight: 18, fontFamily: font.body,
+                color: isOutOfScope ? C.muted : C.text,
+              }}
+            >
+              {msg.text}
+            </Text>
+
+            {/* List items (packing list, itinerary days, tips) */}
+            {msg.list && msg.list.length > 0 && (
+              <View style={{ marginTop: 9, gap: 6 }}>
+                {msg.list.map((item, idx) => (
+                  <View key={idx} style={{ flexDirection: "row", alignItems: "flex-start", gap: 7 }}>
+                    <View
+                      style={{
+                        width: 15, height: 15, borderRadius: 4, marginTop: 1.5, flexShrink: 0,
+                        backgroundColor: C.greenBg, borderWidth: 1, borderColor: C.green,
+                        alignItems: "center", justifyContent: "center",
+                      }}
+                    >
+                      <Icon name="check" size={9} color={C.green} weight="bold" />
+                    </View>
+                    <Text style={{ flex: 1, fontSize: 11.5, lineHeight: 17, fontFamily: font.body, color: C.text }}>
+                      {item}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Navigation CTA */}
+            {msg.navButton && (
+              <PressableScale
+                onPress={() => router.push(msg.navButton!.screen as any)}
+                style={{
+                  marginTop: 11, alignSelf: "flex-start",
+                  flexDirection: "row", alignItems: "center", gap: 6,
+                  backgroundColor: C.coralBg, borderWidth: 1, borderColor: C.coralLight,
+                  borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 8,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontFamily: font.bodyBold, color: C.coralDark }}>
+                  {msg.navButton.label}
+                </Text>
+                <Icon name="forward" size={12} color={C.coralDark} weight="bold" />
+              </PressableScale>
+            )}
+
+            <Text style={{ fontSize: 8.5, fontFamily: font.bodyMedium, color: t.faint, marginTop: 5 }}>
+              {msg.time}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </MessageIn>
+  );
+}
+
+// ── Main screen ───────────────────────────────────────────────────────────────
+export default function MangoChatScreen() {
+  const C = useFieldColors();
+  const { t } = useTheme();
+
+  function TypingBubble() {
+    return (
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 7, maxWidth: "90%", marginBottom: 8 }}>
+        <View
+          style={{
+            width: 24, height: 24, borderRadius: 12, backgroundColor: C.coral,
+            alignItems: "center", justifyContent: "center", marginBottom: 4,
+          }}
+        >
+          <Icon name="sparkle" size={13} color={t.onAccent} weight="fill" />
+        </View>
+        <View
+          style={{
+            backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
+            borderRadius: radius.lg, borderBottomLeftRadius: 4,
+            paddingHorizontal: 12, paddingVertical: 11,
+          }}
+        >
+          <TypingDots tone={C.coral} />
+        </View>
+      </View>
+    );
+  }
+
+  const [messages, setMessages] = useState<LocalMsg[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+
+  const { data: historyData, isLoading: historyLoading } = useGetAIChatHistoryQuery();
+  const [sendToMango, { isLoading: isSending }] = useSendToMangoMutation();
+
+  // Load history from backend on mount
+  useEffect(() => {
+    const turns: any[] = historyData?.data ?? [];
+    if (turns.length > 0) {
+      setMessages(turns.map(apiTurnToLocal));
+    } else if (!historyLoading && turns.length === 0) {
+      // First-time greeting
+      setMessages([{
+        id: "welcome",
+        from: "mango",
+        text: "Hey there! I'm Mango — your AI travel guide for India. Ask me anything about planning trips, finding hotels, packing lists, permits, or group travel. What's your next adventure?",
+        time: fmtTime(new Date().toISOString()),
+        msgType: "normal",
+      }]);
+    }
+  }, [historyData, historyLoading]);
+
+  // Auto-scroll to bottom when messages or typing indicator change
+  useEffect(() => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+  }, [messages.length, isTyping]);
+
+  const sendMessage = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isSending || isTyping) return;
+
+    const optimisticUser: LocalMsg = {
+      id: `u_${Date.now()}`,
+      from: "user",
+      text: trimmed,
+      time: fmtTime(new Date().toISOString()),
+    };
+    setMessages((prev) => [...prev, optimisticUser]);
+    setInputText("");
+    setIsTyping(true);
+
+    try {
+      const result = await sendToMango({ message: trimmed }).unwrap();
+      const { aiMessage } = result.data ?? {};
+      if (aiMessage) {
+        setMessages((prev) => {
+          // Replace the optimistic user message with the server-confirmed one
+          const serverUser: LocalMsg = {
+            id: result.data.userMessage?.id ?? optimisticUser.id,
+            from: "user",
+            text: trimmed,
+            time: fmtTime(result.data.userMessage?.createdAt),
+          };
+          // Keep everything before the optimistic msg, then add confirmed user + AI
+          const withoutOptimistic = prev.filter((m) => m.id !== optimisticUser.id);
+          return [...withoutOptimistic, serverUser, apiTurnToLocal(aiMessage)];
+        });
+      }
+    } catch {
+      // Revert the optimistic message and show an error from Mango
+      setMessages((prev) => {
+        const without = prev.filter((m) => m.id !== optimisticUser.id);
+        const errMsg: LocalMsg = {
+          id: `err_${Date.now()}`,
+          from: "mango",
+          text: "Oops, I couldn't connect right now. Check your network and try again!",
+          time: fmtTime(new Date().toISOString()),
+          msgType: "normal",
+        };
+        return [...without, errMsg];
+      });
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const handleChip = (chip: string) => sendMessage(chip);
+  const handleSend = () => sendMessage(inputText);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.cream }} edges={["top", "bottom"]}>
+      <StatusBar style="auto" />
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.cream }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+
+        <ChatHeader
+          title="Mango"
+          sub={isTyping ? "Typing…" : "Your AI travel buddy"}
+          icon="sparkle"
+        />
+
+        {/* What Mango is for — a quiet note, not a banner */}
+        <View
+          style={{
+            flexDirection: "row", gap: 8, alignItems: "flex-start",
+            marginHorizontal: space.lg, marginTop: 10,
+            backgroundColor: C.white, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: C.border,
+            borderLeftWidth: 3, borderLeftColor: C.coral,
+            paddingHorizontal: 11, paddingVertical: 9,
+          }}
+        >
+          <Icon name="bulb" size={14} color={C.coral} weight="fill" />
+          <Text style={{ flex: 1, fontSize: 10.5, lineHeight: 16, fontFamily: font.bodyMedium, color: C.muted }}>
+            Mango can <Text style={{ fontFamily: font.bodyBold, color: C.text }}>plan itineraries</Text>, suggest{" "}
+            <Text style={{ fontFamily: font.bodyBold, color: C.text }}>hotels &amp; guides</Text>, and{" "}
+            <Text style={{ fontFamily: font.bodyBold, color: C.text }}>navigate</Text> within the app — all for India travel.
           </Text>
         </View>
 
-        {/* Chat messages */}
-        <ScrollView
-          style={{ flex: 1, backgroundColor: P.cream }}
-          contentContainerStyle={{ padding: 12, gap: 10 }}
-        >
-          {messages.map((msg) => (
-            <View
-              key={msg.id}
-              style={{ alignItems: msg.from === "user" ? "flex-end" : "flex-start" }}
-            >
-              {msg.from === "mango" ? (
-                <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6, maxWidth: "88%" }}>
-                  <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#F4A33A", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
-                    <Text style={{ fontSize: 12 }}>🐒</Text>
-                  </View>
-                  <View
-                    style={{
-                      flex: 1,
-                      backgroundColor: "#fff",
-                      borderWidth: 1.5,
-                      borderColor: P.border,
-                      borderRadius: 12,
-                      borderTopLeftRadius: 3,
-                      padding: 10,
-                    }}
-                  >
-                    <Text style={{ fontSize: 10, fontWeight: "800", color: P.coral, marginBottom: 4 }}>Mango</Text>
-                    <Text style={{ fontSize: 11, color: P.text, lineHeight: 16 }}>{msg.text}</Text>
-                    {msg.isList && msg.list && (
-                      <View style={{ marginTop: 8, gap: 5 }}>
-                        {msg.list.map((item) => (
-                          <View key={item} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                            <View style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: P.greenBg, borderWidth: 1, borderColor: P.green, alignItems: "center", justifyContent: "center" }}>
-                              <Text style={{ fontSize: 8, color: P.green }}>✓</Text>
-                            </View>
-                            <Text style={{ fontSize: 10, color: P.text }}>{item}</Text>
-                          </View>
-                        ))}
-                        <Text style={{ fontSize: 9, color: P.muted, marginTop: 2 }}>+13 more items</Text>
-                      </View>
-                    )}
-                    {msg.navButton && (
-                      <TouchableOpacity
-                        onPress={() => router.push(msg.navButton!.screen as any)}
-                        style={{ marginTop: 10, backgroundColor: P.coralBg, borderWidth: 1.5, borderColor: P.coralLight, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 }}
-                      >
-                        <Text style={{ fontSize: 11, fontWeight: "700", color: P.coral }}>{msg.navButton.label}</Text>
-                      </TouchableOpacity>
-                    )}
-                    <Text style={{ fontSize: 8, color: P.muted, marginTop: 4 }}>{msg.time}</Text>
-                  </View>
-                </View>
-              ) : (
-                <View
-                  style={{
-                    maxWidth: "80%",
-                    backgroundColor: P.coral,
-                    borderRadius: 12,
-                    borderTopRightRadius: 3,
-                    padding: 10,
-                  }}
-                >
-                  <Text style={{ fontSize: 11, color: "#fff", lineHeight: 16 }}>{msg.text}</Text>
-                  <Text style={{ fontSize: 8, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>{msg.time}</Text>
-                </View>
-              )}
-            </View>
-          ))}
-        </ScrollView>
+        {/* ── Messages ── */}
+        {historyLoading && messages.length === 0 ? (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: C.cream }}>
+            <ActivityIndicator color={C.coral} />
+          </View>
+        ) : (
+          <ScrollView
+            ref={scrollRef}
+            style={{ flex: 1, backgroundColor: C.cream }}
+            contentContainerStyle={{ padding: 12 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {messages.map((msg) => <MessageBubble key={msg.id} msg={msg} />)}
+            {isTyping && <TypingBubble />}
+          </ScrollView>
+        )}
 
-        {/* Quick chips */}
+        {/* ── Quick chips ── */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 10, gap: 6, paddingVertical: 5, alignItems: "center" }}
-          style={{ backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: P.border, maxHeight: 36 }}
+          contentContainerStyle={{ paddingHorizontal: 10, gap: 6, paddingVertical: 8, alignItems: "center" }}
+          style={{ backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border, maxHeight: 44 }}
+          keyboardShouldPersistTaps="always"
         >
           {QUICK_CHIPS.map((chip) => (
             <TouchableOpacity
-              key={chip}
-              onPress={() => handleChip(chip)}
+              key={chip.label}
+              onPress={() => handleChip(chip.label)}
+              disabled={isSending || isTyping}
+              activeOpacity={0.75}
               style={{
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                borderRadius: 20,
-                backgroundColor: "#fff",
-                borderWidth: 1.5,
-                borderColor: P.border,
+                flexDirection: "row", alignItems: "center", gap: 5,
+                paddingHorizontal: 11, paddingVertical: 6, borderRadius: radius.pill,
+                backgroundColor: C.cream, borderWidth: 1, borderColor: C.border,
+                opacity: isSending || isTyping ? 0.5 : 1,
               }}
             >
-              <Text style={{ fontSize: 10, color: P.text }}>{chip}</Text>
+              <Icon name={chip.icon} size={11} color={C.coralDark} weight="fill" />
+              <Text style={{ fontSize: 10.5, fontFamily: font.bodySemi, color: C.text }}>{chip.label}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        {/* Input row */}
+        {/* ── Input row ── */}
         <View
           style={{
-            flexDirection: "row",
-            paddingHorizontal: 10,
-            paddingVertical: 8,
-            gap: 8,
-            alignItems: "center",
-            backgroundColor: "#fff",
-            borderTopWidth: 1,
-            borderTopColor: P.border,
+            flexDirection: "row", alignItems: "center", gap: 8,
+            paddingHorizontal: 10, paddingVertical: 8,
+            backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border,
           }}
         >
           <TextInput
             placeholder="Ask Mango anything…"
-            placeholderTextColor={P.muted}
+            placeholderTextColor={t.faint}
             value={inputText}
             onChangeText={setInputText}
             onSubmitEditing={handleSend}
             returnKeyType="send"
+            editable={!isSending && !isTyping}
             style={{
-              flex: 1,
-              backgroundColor: P.cream2,
-              borderRadius: 22,
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-              fontSize: 12,
-              color: P.text,
+              flex: 1, backgroundColor: C.cream, borderRadius: radius.pill,
+              borderWidth: 1, borderColor: C.border,
+              paddingHorizontal: 14, paddingVertical: 9,
+              fontSize: 12.5, fontFamily: font.body, color: C.text,
             }}
           />
-          <TouchableOpacity
+          <PressableScale
             onPress={handleSend}
+            disabled={isSending || isTyping || !inputText.trim()}
             style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: P.coral,
-              alignItems: "center",
-              justifyContent: "center",
+              width: 36, height: 36, borderRadius: 18,
+              backgroundColor: inputText.trim() && !isSending && !isTyping ? C.coral : C.cream2,
+              alignItems: "center", justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 16, color: "#fff" }}>➤</Text>
-          </TouchableOpacity>
+            {isSending || isTyping ? (
+              <ActivityIndicator size="small" color={C.coral} />
+            ) : (
+              <Icon
+                name="send"
+                size={16}
+                color={inputText.trim() ? t.onAccent : t.faint}
+                weight="fill"
+              />
+            )}
+          </PressableScale>
         </View>
+
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

@@ -11,9 +11,10 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -41,6 +42,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupStep4() {
+  const C = useStepColors();
   const router = useRouter();
   const { bizName, categories, plan } = useLocalSearchParams<{ bizName: string; categories: string; plan: string }>();
   const [street, setStreet] = useState("");
@@ -60,7 +62,7 @@ export default function BizSignupStep4() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -70,7 +72,7 @@ export default function BizSignupStep4() {
       >
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 20,
             paddingTop: 30,
             paddingBottom: 24,
@@ -109,41 +111,41 @@ export default function BizSignupStep4() {
         </Text>
 
         <View style={{ paddingHorizontal: 16, paddingBottom: 24 }}>
-          <Text style={secDiv}>Registered Address</Text>
+          <Text style={secDiv(C)}>Registered Address</Text>
 
           <View style={{ marginBottom: 10 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Street / Area <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <TextInput
               value={street}
               onChangeText={setStreet}
-              style={inp}
+              style={inp(C)}
               placeholder="e.g. The Ridge, Cart Road"
               placeholderTextColor={C.muted}
             />
           </View>
           <View style={{ flexDirection: "row", gap: 8, marginBottom: 10 }}>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>
+              <Text style={lbl(C)}>
                 City <Text style={{ color: C.amber }}>*</Text>
               </Text>
               <TextInput
                 value={city}
                 onChangeText={setCity}
-                style={inp}
+                style={inp(C)}
                 placeholder="City"
                 placeholderTextColor={C.muted}
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>
+              <Text style={lbl(C)}>
                 State <Text style={{ color: C.amber }}>*</Text>
               </Text>
               <TextInput
                 value={state}
                 onChangeText={setState}
-                style={inp}
+                style={inp(C)}
                 placeholder="State"
                 placeholderTextColor={C.muted}
               />
@@ -151,13 +153,13 @@ export default function BizSignupStep4() {
           </View>
           <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>
+              <Text style={lbl(C)}>
                 PIN Code <Text style={{ color: C.amber }}>*</Text>
               </Text>
               <TextInput
                 value={pin}
                 onChangeText={setPin}
-                style={inp}
+                style={inp(C)}
                 placeholder="6 digits"
                 keyboardType="number-pad"
                 maxLength={6}
@@ -165,18 +167,18 @@ export default function BizSignupStep4() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={lbl}>Country</Text>
-              <View style={[inp, { justifyContent: "center" }]}>
+              <Text style={lbl(C)}>Country</Text>
+              <View style={[inp(C), { justifyContent: "center" }]}>
                 <Text style={{ fontSize: 12, color: C.text }}>India 🇮🇳 ›</Text>
               </View>
             </View>
           </View>
 
-          <Text style={secDiv}>Areas of Operation (up to 20)</Text>
+          <Text style={secDiv(C)}>Areas of Operation (up to 20)</Text>
           <TextInput
             value={search}
             onChangeText={setSearch}
-            style={[inp, { marginBottom: 8 }]}
+            style={[inp(C), { marginBottom: 8 }]}
             placeholder="🔍  Search city or district…"
             placeholderTextColor={C.muted}
           />
@@ -184,7 +186,7 @@ export default function BizSignupStep4() {
           {search.length > 0 && (
             <View
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 1.5,
                 borderColor: C.border,
                 borderRadius: 10,
@@ -253,7 +255,7 @@ export default function BizSignupStep4() {
                     paddingHorizontal: 10,
                     paddingVertical: 5,
                     borderRadius: 20,
-                    backgroundColor: C.navy,
+                    backgroundColor: C.ink,
                   }}
                 >
                   <Text style={{ fontSize: 10, color: "#fff" }}>{r}</Text>
@@ -303,7 +305,7 @@ export default function BizSignupStep4() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>
@@ -334,7 +336,7 @@ export default function BizSignupStep4() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
@@ -344,17 +346,17 @@ const secDiv = {
   paddingBottom: 4,
   borderBottomWidth: 1,
   borderBottomColor: C.border,
-} as any;
-const lbl = {
+});
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
   color: C.muted,
   marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff",
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface,
   borderWidth: 1.5,
   borderColor: C.border,
   borderRadius: 10,
@@ -363,4 +365,4 @@ const inp = {
   fontSize: 12,
   color: C.text,
   minHeight: 36,
-};
+});

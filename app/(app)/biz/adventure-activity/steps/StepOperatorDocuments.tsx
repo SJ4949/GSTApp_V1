@@ -1,15 +1,8 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { OPERATOR_DOCS } from "../constants";
 import { useAAForm } from "../form/AdventureActivityFormik";
-
-const C = {
-  violetMid: "#5B2D9E",
-  border: "#DDD5EE", muted: "#6E6880", text: "#1C2B3A", cream2: "#EDE8F5",
-  amber: "#E8A04A", amberMid: "#FDF0DC",
-  blue: "#1565C0", blueBg: "#E8F1FB",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-  red: "#C0392B", redBg: "#FDECEA",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 type DocStatus = "done" | "pending" | "expiring";
 
@@ -23,6 +16,7 @@ function groupBySection(docs: typeof OPERATOR_DOCS) {
 }
 
 export default function StepOperatorDocuments() {
+  const C = useStepColors();
   const { values, setFieldValue } = useAAForm();
 
   const sections = groupBySection(OPERATOR_DOCS);
@@ -57,9 +51,9 @@ export default function StepOperatorDocuments() {
           {docs.map((doc) => {
             const status = (values.uploadedDocs[doc.key] as DocStatus) ?? "pending";
             return (
-              <TouchableOpacity key={doc.key} onPress={() => toggle(doc.key)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, padding: 12, marginBottom: 8 }}>
+              <TouchableOpacity key={doc.key} onPress={() => toggle(doc.key)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, padding: 12, marginBottom: 8 }}>
                 <View style={{ width: 36, height: 36, borderRadius: 9, backgroundColor: C.cream2, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 17 }}>{doc.icon}</Text>
+                  <DataIcon glyph={doc.icon} size={17} color={C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 11, fontWeight: "500", color: C.text }}>
@@ -73,10 +67,10 @@ export default function StepOperatorDocuments() {
                   <Text style={{ fontSize: 10, fontWeight: "700", color: C.green }}>✓ Done</Text>
                 ) : status === "expiring" ? (
                   <View style={{ backgroundColor: C.amberMid, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 }}>
-                    <Text style={{ fontSize: 9, fontWeight: "700", color: "#C47E2A" }}>Exp Soon</Text>
+                    <Text style={{ fontSize: 9, fontWeight: "700", color: C.amber }}>Exp Soon</Text>
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 10, color: "#B0AAC0" }}>Upload</Text>
+                  <Text style={{ fontSize: 10, color: C.faint }}>Upload</Text>
                 )}
               </TouchableOpacity>
             );
@@ -85,7 +79,7 @@ export default function StepOperatorDocuments() {
       ))}
 
       {/* Progress bar */}
-      <View style={{ backgroundColor: "#fff", borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: C.border, marginTop: 8 }}>
+      <View style={{ backgroundColor: C.surface, borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: C.border, marginTop: 8 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
           <Text style={{ fontSize: 11, fontWeight: "500", color: C.text }}>{done.length} of {mandatory.length} mandatory docs uploaded</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: pct < 100 ? C.amber : C.green }}>{pct}%</Text>

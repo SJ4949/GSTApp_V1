@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ScrollView,
@@ -8,18 +9,7 @@ import {
 } from "react-native";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
 import type { ItineraryDay } from "../types";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  amber: "#E8A04A",
-  amberLight: "#FDF8F1",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({
   label,
@@ -28,6 +18,7 @@ function SectionLabel({
   label: string;
   note?: string;
 }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -45,7 +36,7 @@ function SectionLabel({
     >
       {label}{" "}
       {note && (
-        <Text style={{ fontSize: 9, color: "#B0A898", fontWeight: "400" }}>
+        <Text style={{ fontSize: 9, color: C.faint, fontWeight: "400" }}>
           {note}
         </Text>
       )}
@@ -64,10 +55,11 @@ function DayCard({
   onEdit: (d: ItineraryDay) => void;
   onRemove: () => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 12,
@@ -102,7 +94,7 @@ function DayCard({
             <Text style={{ fontSize: 10, color: C.amber }}>Edit ✏️</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onRemove}>
-            <Text style={{ fontSize: 10, color: "#C0392B" }}>✕</Text>
+            <Icon name="close" size={11} color={C.red} weight="bold" />
           </TouchableOpacity>
         </View>
       </View>
@@ -180,6 +172,7 @@ function AddDayModal({
   onSave: (d: ItineraryDay) => void;
   onClose: () => void;
 }) {
+  const C = useStepColors();
   const [title, setTitle] = useState(existing?.title ?? "");
   const [description, setDescription] = useState(existing?.description ?? "");
   const [distance, setDistance] = useState(existing?.distance ?? "");
@@ -203,7 +196,7 @@ function AddDayModal({
   return (
     <View
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderRadius: 16,
         padding: 16,
         marginBottom: 14,
@@ -253,12 +246,12 @@ function AddDayModal({
             value={f.val}
             onChangeText={f.set}
             placeholder={f.ph}
-            placeholderTextColor="#B0A898"
+            placeholderTextColor={C.faint}
             multiline={"multi" in f && f.multi}
             numberOfLines={"multi" in f && f.multi ? 3 : 1}
             textAlignVertical={"multi" in f && f.multi ? "top" : "center"}
             style={{
-              backgroundColor: "#F8F6F2",
+              backgroundColor: C.glass,
               borderRadius: 8,
               padding: 10,
               fontSize: 12,
@@ -302,6 +295,7 @@ function AddDayModal({
 }
 
 export default function StepItinerary() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTrekGuideForm();
   const [showModal, setShowModal] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -342,8 +336,8 @@ export default function StepItinerary() {
           marginBottom: 14,
         }}
       >
-        <Text style={{ fontSize: 10, color: "#8B6A3A", lineHeight: 16 }}>
-          <Text style={{ fontWeight: "700", color: "#C47E2A" }}>Tip: </Text>
+        <Text style={{ fontSize: 10, color: C.amber, lineHeight: 16 }}>
+          <Text style={{ fontWeight: "700", color: C.amber }}>Tip: </Text>
           Include campsite names, distances walked, altitude gained, and key
           highlights for each day. Detailed itineraries get 2× more bookings.
         </Text>
@@ -415,7 +409,7 @@ export default function StepItinerary() {
           borderRadius: 14,
           padding: 16,
           alignItems: "center",
-          backgroundColor: "#F8F6F2",
+          backgroundColor: C.glass,
         }}
       >
         <Text style={{ fontSize: 26, marginBottom: 6 }}>🗺️</Text>

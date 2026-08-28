@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/ui/Icon";
 import type {
   CancellationPolicyKey,
   HostelCategory,
@@ -8,36 +9,44 @@ import type {
 
 export const PROPERTY_TYPES: {
   emoji: string;
+  /** Phosphor icon name — replaces the emoji in the UI */
+  icon: IconName;
   label: PropertyType;
   desc: string;
 }[] = [
   {
-    emoji: "🏨",
+    emoji: "hotel",
+    icon: "hotel",
     label: "Hotel",
     desc: "Full-service rooms, front desk & amenities",
   },
   {
-    emoji: "🏡",
+    emoji: "homestay",
+    icon: "homestay",
     label: "Homestay",
     desc: "Private home, room or shared space",
   },
   {
-    emoji: "🏝️",
+    emoji: "resort",
+    icon: "resort",
     label: "Resort / Villa",
     desc: "Leisure property with private amenities",
   },
   {
-    emoji: "🛖",
+    emoji: "boutique",
+    icon: "boutique",
     label: "Boutique / B&B",
     desc: "Small, independently run property",
   },
   {
-    emoji: "⛺",
+    emoji: "camp",
+    icon: "camp",
     label: "Glamping / Camp",
     desc: "Tents, pods & offbeat stays",
   },
   {
     emoji: "🛏️",
+    icon: "dorm",
     label: "Hostel",
     desc: "Dorms, shared rooms & social stays",
   },
@@ -45,88 +54,96 @@ export const PROPERTY_TYPES: {
 
 export const HOSTEL_CATEGORIES: {
   emoji: string;
+  /** Phosphor icon name — replaces the emoji in the UI */
+  icon: IconName;
   label: HostelCategory;
   desc: string;
 }[] = [
   {
     emoji: "🏕️",
+    icon: "tent",
     label: "Budget Backpacker",
     desc: "Low-cost dorms, basic amenities, typically under ₹500/bed/night",
   },
   {
-    emoji: "🏘️",
+    emoji: "cityview",
+    icon: "hotel",
     label: "Mid-range Hostel",
     desc: "Comfortable dorms & private rooms with better amenities",
   },
   {
-    emoji: "✨",
+    emoji: "sparkle",
+    icon: "sparkle",
     label: "Boutique Hostel",
     desc: "Design-forward, unique interiors & curated experience",
   },
   {
-    emoji: "🎉",
+    emoji: "events",
+    icon: "party",
     label: "Party Hostel",
     desc: "Social events, bar onsite & vibrant nightlife crowd",
   },
   {
-    emoji: "💻",
+    emoji: "coworking",
+    icon: "laptop",
     label: "Digital Nomad Hub",
     desc: "Fast WiFi, co-working space & long-stay friendly",
   },
   {
-    emoji: "🌱",
+    emoji: "garden",
+    icon: "eco",
     label: "Eco Hostel",
     desc: "Sustainable practices, eco-friendly materials & green stays",
   },
 ];
 
 export const ALL_AMENITIES = [
-  { emoji: "📶", label: "Free WiFi" },
-  { emoji: "🅿️", label: "Parking" },
-  { emoji: "🏊", label: "Pool" },
-  { emoji: "🍽️", label: "Restaurant" },
-  { emoji: "🍸", label: "Bar / Lounge" },
-  { emoji: "💆", label: "Spa" },
-  { emoji: "🚌", label: "Airport Transfer" },
-  { emoji: "🎠", label: "Kids' Play Area" },
-  { emoji: "🎮", label: "Games Room" },
-  { emoji: "🔒", label: "24hr Security" },
-  { emoji: "🏋️", label: "Gym" },
-  { emoji: "🌿", label: "Garden" },
-  { emoji: "❄️", label: "AC Rooms" },
-  { emoji: "🧺", label: "Laundry" },
+  { emoji: "wifi", label: "Free WiFi" },
+  { emoji: "parking", label: "Parking" },
+  { emoji: "pool", label: "Pool" },
+  { emoji: "restaurant", label: "Restaurant" },
+  { emoji: "bar", label: "Bar / Lounge" },
+  { emoji: "shower", label: "Spa" },
+  { emoji: "transfer", label: "Airport Transfer" },
+  { emoji: "kids", label: "Kids' Play Area" },
+  { emoji: "games", label: "Games Room" },
+  { emoji: "security", label: "24hr Security" },
+  { emoji: "gym", label: "Gym" },
+  { emoji: "garden", label: "Garden" },
+  { emoji: "ac", label: "AC Rooms" },
+  { emoji: "laundry", label: "Laundry" },
 ];
 
 export const HOSTEL_AMENITIES = [
-  { emoji: "🔒", label: "Lockers (padlock)" },
-  { emoji: "🛋️", label: "Common Lounge" },
-  { emoji: "🍳", label: "Shared Kitchen" },
-  { emoji: "💻", label: "Co-working Area" },
-  { emoji: "🧳", label: "Luggage Storage" },
-  { emoji: "📖", label: "Reading Light/Bunk" },
-  { emoji: "🔌", label: "Power Outlet/Bunk" },
-  { emoji: "🪟", label: "Privacy Curtains" },
-  { emoji: "⏰", label: "24hr Reception" },
-  { emoji: "🗺️", label: "Tour Desk" },
-  { emoji: "🎉", label: "Events Calendar" },
-  { emoji: "🍺", label: "Bar / Café" },
-  { emoji: "🔥", label: "BBQ / Outdoor Area" },
+  { emoji: "security", label: "Lockers (padlock)" },
+  { emoji: "lounge", label: "Common Lounge" },
+  { emoji: "restaurant", label: "Shared Kitchen" },
+  { emoji: "coworking", label: "Co-working Area" },
+  { emoji: "luggage", label: "Luggage Storage" },
+  { emoji: "file", label: "Reading Light/Bunk" },
+  { emoji: "bolt", label: "Power Outlet/Bunk" },
+  { emoji: "tv", label: "Privacy Curtains" },
+  { emoji: "clock24", label: "24hr Reception" },
+  { emoji: "map", label: "Tour Desk" },
+  { emoji: "events", label: "Events Calendar" },
+  { emoji: "bar", label: "Bar / Café" },
+  { emoji: "fire", label: "BBQ / Outdoor Area" },
 ];
 
 export const ECO_CERTIFICATIONS = [
-  { emoji: "🟢", label: "Green Key" },
-  { emoji: "🌍", label: "EarthCheck" },
-  { emoji: "🌿", label: "Travelife" },
-  { emoji: "📋", label: "ISO 14001" },
-  { emoji: "♻️", label: "Self-declared" },
+  { emoji: "ecoLabel", label: "Green Key" },
+  { emoji: "ecoLabel", label: "EarthCheck" },
+  { emoji: "garden", label: "Travelife" },
+  { emoji: "certificate", label: "ISO 14001" },
+  { emoji: "recycle", label: "Self-declared" },
 ];
 
 export const ACCESSIBILITY_FEATURES = [
-  { emoji: "♿", label: "Accessible entrance" },
-  { emoji: "🚿", label: "Accessible bathroom" },
-  { emoji: "🛗", label: "Lift / Elevator" },
-  { emoji: "🔊", label: "Visual fire alarm" },
-  { emoji: "🦻", label: "Hearing loop" },
+  { emoji: "accessible", label: "Accessible entrance" },
+  { emoji: "shower", label: "Accessible bathroom" },
+  { emoji: "lift", label: "Lift / Elevator" },
+  { emoji: "tv", label: "Visual fire alarm" },
+  { emoji: "hearing", label: "Hearing loop" },
 ];
 
 export const LANGUAGES_SPOKEN = [
@@ -142,28 +159,28 @@ export const LANGUAGES_SPOKEN = [
 ];
 
 export const RESPONSE_TIMES = [
-  { label: "Within 1 hour", icon: "⚡", badge: "🌟 Top rated" },
-  { label: "Within 4 hours", icon: "🕐", badge: "" },
-  { label: "Within 24 hours", icon: "📅", badge: "" },
-  { label: "Within 2 days", icon: "📆", badge: "" },
+  { label: "Within 1 hour", icon: "bolt", badge: "🌟 Top rated" },
+  { label: "Within 4 hours", icon: "clock", badge: "" },
+  { label: "Within 24 hours", icon: "calendar", badge: "" },
+  { label: "Within 2 days", icon: "calendar", badge: "" },
 ];
 
 export const PAYOUT_SCHEDULES = [
   {
     key: "after_checkout" as const,
-    icon: "✅",
+    icon: "done",
     label: "After guest check-out",
     note: "Standard",
   },
   {
     key: "weekly" as const,
-    icon: "📅",
+    icon: "calendar",
     label: "Weekly batch",
     note: "Standard / Premium",
   },
   {
     key: "monthly" as const,
-    icon: "🗓️",
+    icon: "calendar",
     label: "Monthly batch",
     note: "Premium only",
   },
@@ -244,19 +261,19 @@ export const COUNTRY_CODES = [
 ];
 
 export const PHOTO_TABS: { key: PhotoTab; emoji: string }[] = [
-  { key: "Exterior", emoji: "🏛️" },
-  { key: "Interior", emoji: "🛋️" },
+  { key: "Exterior", emoji: "certificate" },
+  { key: "Interior", emoji: "lounge" },
   { key: "Rooms", emoji: "🛏️" },
-  { key: "Other", emoji: "📸" },
+  { key: "Other", emoji: "camera" },
 ];
 
 export const PHOTO_HOSTEL_TABS: { key: PhotoTab; emoji: string }[] = [
-  { key: "Exterior", emoji: "🏛️" },
+  { key: "Exterior", emoji: "certificate" },
   { key: "Dorm", emoji: "🛏️" },
-  { key: "Lounge", emoji: "🛋️" },
-  { key: "Kitchen", emoji: "🍳" },
-  { key: "Bathrooms", emoji: "🚿" },
-  { key: "Lockers", emoji: "🔒" },
+  { key: "Lounge", emoji: "lounge" },
+  { key: "Kitchen", emoji: "restaurant" },
+  { key: "Bathrooms", emoji: "shower" },
+  { key: "Lockers", emoji: "security" },
 ];
 
 export const TAB_LABELS: Record<PhotoTab, string[]> = {
@@ -301,10 +318,10 @@ export const EXTRA_BED_OPTIONS = [
 ];
 
 export const ROOM_VIEWS = [
-  { emoji: "🌊", label: "Sea View" },
-  { emoji: "🌿", label: "Garden View" },
-  { emoji: "🏙️", label: "City View" },
-  { emoji: "🏊", label: "Pool View" },
+  { emoji: "water", label: "Sea View" },
+  { emoji: "garden", label: "Garden View" },
+  { emoji: "cityview", label: "City View" },
+  { emoji: "pool", label: "Pool View" },
   { emoji: "🏔️", label: "Mountain View" },
   { emoji: "🚫", label: "No View" },
 ];
@@ -312,20 +329,20 @@ export const ROOM_VIEWS = [
 export const SIZE_UNITS = ["sqm", "sqft"];
 
 export const ROOM_AMENITIES = [
-  { emoji: "❄️", label: "AC" },
-  { emoji: "📺", label: "Smart TV" },
+  { emoji: "ac", label: "AC" },
+  { emoji: "tv", label: "Smart TV" },
   { emoji: "🫖", label: "Kettle" },
-  { emoji: "🛁", label: "Bathtub" },
-  { emoji: "🚿", label: "Rain Shower" },
-  { emoji: "🧴", label: "Toiletries" },
-  { emoji: "📶", label: "WiFi" },
-  { emoji: "🏠", label: "Balcony" },
-  { emoji: "🔒", label: "Safe" },
-  { emoji: "🍸", label: "Minibar" },
-  { emoji: "👔", label: "Wardrobe" },
-  { emoji: "💼", label: "Work Desk" },
-  { emoji: "☕", label: "Coffee Maker" },
-  { emoji: "🧹", label: "Daily Housekeeping" },
+  { emoji: "bathtub", label: "Bathtub" },
+  { emoji: "shower", label: "Rain Shower" },
+  { emoji: "firstaid", label: "Toiletries" },
+  { emoji: "wifi", label: "WiFi" },
+  { emoji: "balcony", label: "Balcony" },
+  { emoji: "security", label: "Safe" },
+  { emoji: "bar", label: "Minibar" },
+  { emoji: "jacket", label: "Wardrobe" },
+  { emoji: "agency", label: "Work Desk" },
+  { emoji: "coffee", label: "Coffee Maker" },
+  { emoji: "housekeeping", label: "Daily Housekeeping" },
 ];
 
 export const TOTAL_ROOMS_OPTIONS = [
@@ -435,42 +452,42 @@ export const NO_SHOW_OPTIONS = [
 export const BOOKING_RULES = [
   {
     key: "couples",
-    emoji: "💑",
+    emoji: "couple",
     label: "Couples welcome",
     desc: "Unmarried couples may check in",
     default: true,
   },
   {
     key: "pets",
-    emoji: "🐾",
+    emoji: "pets",
     label: "Pets allowed",
     desc: "Guests may bring pets",
     default: false,
   },
   {
     key: "minors",
-    emoji: "👶",
+    emoji: "child",
     label: "Below 18 years allowed",
     desc: "Minors can stay if accompanied by adult",
     default: true,
   },
   {
     key: "local",
-    emoji: "🏠",
+    emoji: "balcony",
     label: "Local guests (same city)",
     desc: "Accept guests from the same city/district",
     default: false,
   },
   {
     key: "smoking",
-    emoji: "🚬",
+    emoji: "smoking",
     label: "Smoking allowed",
     desc: "In designated areas only",
     default: false,
   },
   {
     key: "international",
-    emoji: "🌍",
+    emoji: "ecoLabel",
     label: "International guests",
     desc: "Tourists with foreign passports welcome",
     default: true,
@@ -486,12 +503,12 @@ export const MIN_AGE_OPTIONS = [
 ];
 
 export const ID_PROOFS = [
-  { emoji: "🛂", label: "Passport" },
-  { emoji: "🪪", label: "Aadhaar Card" },
-  { emoji: "🚗", label: "Driving Licence" },
-  { emoji: "🗳️", label: "Voter ID" },
+  { emoji: "accessible", label: "Passport" },
+  { emoji: "idcard", label: "Aadhaar Card" },
+  { emoji: "parking", label: "Driving Licence" },
+  { emoji: "receipt", label: "Voter ID" },
   { emoji: "🏢", label: "PAN Card" },
-  { emoji: "🌍", label: "OCI Card" },
+  { emoji: "ecoLabel", label: "OCI Card" },
 ];
 
 export const OWNERSHIP_OPTIONS = [
@@ -503,21 +520,21 @@ export const OWNERSHIP_OPTIONS = [
 export const LEGAL_DOCUMENTS = [
   {
     key: "govt_id",
-    emoji: "🪪",
+    emoji: "idcard",
     label: "Government ID proof",
     desc: "Aadhaar / Passport / Driving Licence",
     required: true,
   },
   {
     key: "tourism_license",
-    emoji: "🏨",
+    emoji: "hotel",
     label: "Hotel / Tourism License",
     desc: "State tourism authority certificate",
     required: true,
   },
   {
     key: "ownership_proof",
-    emoji: "📃",
+    emoji: "file",
     label: "Property ownership proof",
     desc: "Sale deed / lease agreement",
     required: true,
@@ -525,8 +542,8 @@ export const LEGAL_DOCUMENTS = [
 ];
 
 export const PAYMENT_METHODS = [
-  { key: "bank", emoji: "🏦", label: "Bank Transfer (NEFT/IMPS)" },
-  { key: "upi", emoji: "📱", label: "UPI" },
+  { key: "bank", emoji: "bank", label: "Bank Transfer (NEFT/IMPS)" },
+  { key: "upi", emoji: "mobile", label: "UPI" },
 ];
 
 export const HOSTEL_CURFEW_OPTIONS = [

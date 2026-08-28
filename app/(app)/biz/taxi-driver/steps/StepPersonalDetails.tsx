@@ -8,22 +8,10 @@ import {
 } from "react-native";
 import { useState } from "react";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  royalPale: "#C5D3F5",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  cream2: "#EEEAE0",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -49,7 +37,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
         {label}
       </Text>
       {note ? (
-        <Text style={{ fontSize: 9, color: "#B0ABA0" }}>{note}</Text>
+        <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text>
       ) : null}
     </View>
   );
@@ -74,6 +62,7 @@ function FieldInput({
   rightElement?: React.ReactNode;
   keyboardType?: "default" | "phone-pad" | "email-address" | "numeric";
 }) {
+  const C = useStepColors();
   return (
     <View style={{ marginBottom: 12 }}>
       <Text
@@ -87,11 +76,11 @@ function FieldInput({
         }}
       >
         {label}{" "}
-        {required && <Text style={{ color: "#E8A04A" }}>*</Text>}
+        {required && <Text style={{ color: C.amber }}>*</Text>}
       </Text>
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -112,7 +101,7 @@ function FieldInput({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#B0ABA0"
+          placeholderTextColor={C.faint}
           multiline={multiline}
           keyboardType={keyboardType}
         />
@@ -133,6 +122,7 @@ function ChipGroup({
   onToggle: (val: string) => void;
   single?: boolean;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
       {options.map((opt) => {
@@ -146,7 +136,7 @@ function ChipGroup({
               paddingVertical: 7,
               borderRadius: 10,
               borderWidth: 1,
-              backgroundColor: active ? C.royalMid : "#fff",
+              backgroundColor: active ? C.royalMid : C.surface,
               borderColor: active ? C.royalMid : C.border,
             }}
           >
@@ -177,6 +167,7 @@ const COUNTRY_CODES_LIST = [
 ];
 
 export default function StepPersonalDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTaxiDriverForm();
   const [whatsappSame, setWhatsappSame] = useState(false);
   const [waCodeOpen, setWaCodeOpen] = useState(false);
@@ -284,7 +275,7 @@ export default function StepPersonalDetails() {
         required
       />
       {touched.legalName && errors.legalName ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.legalName as string}
         </Text>
       ) : null}
@@ -300,7 +291,7 @@ export default function StepPersonalDetails() {
             marginBottom: 6,
           }}
         >
-          Display name to passengers <Text style={{ color: "#E8A04A" }}>*</Text>
+          Display name to passengers <Text style={{ color: C.amber }}>*</Text>
         </Text>
         <ChipGroup
           options={DISPLAY_NAME_OPTIONS}
@@ -357,7 +348,7 @@ export default function StepPersonalDetails() {
         </View>
       </View>
       {touched.phone && errors.phone ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.phone as string}
         </Text>
       ) : null}
@@ -368,7 +359,7 @@ export default function StepPersonalDetails() {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -393,12 +384,12 @@ export default function StepPersonalDetails() {
           <View style={{ width: 80 }}>
             <TouchableOpacity
               onPress={() => setWaCodeOpen(!waCodeOpen)}
-              style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 10, minHeight: 42, justifyContent: "center" }}
+              style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 10, minHeight: 42, justifyContent: "center" }}
             >
               <Text style={{ fontSize: 12, color: C.text }}>{waCode.flag} {waCode.code}</Text>
             </TouchableOpacity>
             {waCodeOpen && (
-              <View style={{ position: "absolute", top: 46, left: 0, width: 190, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, maxHeight: 180, overflow: "hidden", zIndex: 200, elevation: 20 }}>
+              <View style={{ position: "absolute", top: 46, left: 0, width: 190, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, maxHeight: 180, overflow: "hidden", zIndex: 200, elevation: 20 }}>
                 <ScrollView nestedScrollEnabled>
                   {COUNTRY_CODES_LIST.map((c) => (
                     <TouchableOpacity
@@ -413,12 +404,12 @@ export default function StepPersonalDetails() {
               </View>
             )}
           </View>
-          <View style={{ flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
+          <View style={{ flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 }}>
             <TextInput
               value={values.whatsapp}
               onChangeText={(v) => setFieldValue("whatsapp", v)}
               placeholder="WhatsApp number"
-              placeholderTextColor="#B0ABA0"
+              placeholderTextColor={C.faint}
               keyboardType="phone-pad"
               style={{ flex: 1, fontSize: 12, color: C.text, paddingVertical: 10 }}
             />
@@ -435,7 +426,7 @@ export default function StepPersonalDetails() {
         required
       />
       {touched.email && errors.email ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.email as string}
         </Text>
       ) : null}
@@ -448,7 +439,7 @@ export default function StepPersonalDetails() {
         required
       />
       {touched.emergencyContact && errors.emergencyContact ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.emergencyContact as string}
         </Text>
       ) : null}
@@ -463,7 +454,7 @@ export default function StepPersonalDetails() {
         required
       />
       {touched.city && errors.city ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.city as string}
         </Text>
       ) : null}
@@ -477,7 +468,7 @@ export default function StepPersonalDetails() {
         required
       />
       {touched.pinCode && errors.pinCode ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.pinCode as string}
         </Text>
       ) : null}

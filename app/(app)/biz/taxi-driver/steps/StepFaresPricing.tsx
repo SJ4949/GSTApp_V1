@@ -12,20 +12,10 @@ import {
   PAYMENT_MODES,
 } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  cream: "#F7F6F2",
-  cream2: "#EEEAE0",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -51,7 +41,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
         {label}
       </Text>
       {note ? (
-        <Text style={{ fontSize: 9, color: "#B0ABA0" }}>{note}</Text>
+        <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text>
       ) : null}
     </View>
   );
@@ -64,12 +54,13 @@ function FareBlock({
   title: string;
   rows: { label: string; fieldKey: string; placeholder: string }[];
 }) {
+  const C = useStepColors();
   const { values, setFieldValue } = useTaxiDriverForm();
 
   return (
     <View
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 12,
@@ -122,7 +113,7 @@ function FareBlock({
               value={(values as any)[row.fieldKey] || ""}
               onChangeText={(v) => setFieldValue(row.fieldKey, v)}
               placeholder={row.placeholder}
-              placeholderTextColor="#B0ABA0"
+              placeholderTextColor={C.faint}
             />
           </View>
         ))}
@@ -142,13 +133,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -166,7 +158,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C4B8", true: C.royalMid }}
+        trackColor={{ false: C.border, true: C.royalMid }}
         thumbColor="#fff"
       />
     </View>
@@ -174,6 +166,7 @@ function ToggleRow({
 }
 
 export default function StepFaresPricing() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTaxiDriverForm();
 
   const togglePayment = (mode: string) => {
@@ -226,7 +219,7 @@ export default function StepFaresPricing() {
         ]}
       />
       {touched.baseFare && errors.baseFare ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.baseFare as string}
         </Text>
       ) : null}
@@ -272,7 +265,7 @@ export default function StepFaresPricing() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.royalMid : "#fff",
+                backgroundColor: active ? C.royalMid : C.surface,
                 borderColor: active ? C.royalMid : C.border,
               }}
             >
@@ -324,7 +317,7 @@ export default function StepFaresPricing() {
             marginBottom: 6,
           }}
         >
-          Advance % to confirm booking <Text style={{ color: "#E8A04A" }}>*</Text>
+          Advance % to confirm booking <Text style={{ color: C.amber }}>*</Text>
         </Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {ADVANCE_PERCENT_OPTIONS.map((opt) => {
@@ -338,7 +331,7 @@ export default function StepFaresPricing() {
                   paddingVertical: 8,
                   borderRadius: 20,
                   borderWidth: 1,
-                  backgroundColor: sel ? C.royalMid : "#fff",
+                  backgroundColor: sel ? C.royalMid : C.surface,
                   borderColor: sel ? C.royalMid : C.border,
                 }}
               >
@@ -371,7 +364,7 @@ export default function StepFaresPricing() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.royalMid : "#fff",
+                backgroundColor: active ? C.royalMid : C.surface,
                 borderColor: active ? C.royalMid : C.border,
               }}
             >
@@ -389,7 +382,7 @@ export default function StepFaresPricing() {
         })}
       </View>
       {touched.paymentModes && errors.paymentModes ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.paymentModes as string}
         </Text>
       ) : null}
@@ -409,7 +402,7 @@ export default function StepFaresPricing() {
         </Text>
         <TextInput
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -420,7 +413,7 @@ export default function StepFaresPricing() {
           value={values.upiId}
           onChangeText={(v) => setFieldValue("upiId", v)}
           placeholder="yourname@bank"
-          placeholderTextColor="#B0ABA0"
+          placeholderTextColor={C.faint}
         />
       </View>
 
@@ -454,7 +447,7 @@ export default function StepFaresPricing() {
         </Text>
         <TextInput
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -465,7 +458,7 @@ export default function StepFaresPricing() {
           value={values.gstNumber}
           onChangeText={(v) => setFieldValue("gstNumber", v)}
           placeholder="15-char GSTIN…"
-          placeholderTextColor="#B0ABA0"
+          placeholderTextColor={C.faint}
         />
       </View>
     </ScrollView>

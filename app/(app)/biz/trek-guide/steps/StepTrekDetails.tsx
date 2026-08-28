@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ScrollView,
@@ -18,21 +19,10 @@ import {
 } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
 import type { DifficultyLevel } from "../types";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  cream: "#F7F5F1",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -62,6 +52,7 @@ function FieldLabel({
   required?: boolean;
   note?: string;
 }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -74,9 +65,9 @@ function FieldLabel({
       }}
     >
       {label}{" "}
-      {required && <Text style={{ color: "#E8A04A" }}>*</Text>}
+      {required && <Text style={{ color: C.amber }}>*</Text>}
       {note && (
-        <Text style={{ fontSize: 9, color: "#B0A898", fontWeight: "400" }}>
+        <Text style={{ fontSize: 9, color: C.faint, fontWeight: "400" }}>
           {note}
         </Text>
       )}
@@ -99,18 +90,19 @@ function StyledInput({
   numberOfLines?: number;
   keyboardType?: "default" | "numeric";
 }) {
+  const C = useStepColors();
   return (
     <TextInput
       value={value}
       onChangeText={onChange}
       placeholder={placeholder}
-      placeholderTextColor="#B0A898"
+      placeholderTextColor={C.faint}
       multiline={multiline}
       numberOfLines={numberOfLines}
       textAlignVertical={multiline ? "top" : "center"}
       keyboardType={keyboardType}
       style={{
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -136,6 +128,7 @@ function PickerRow({
   options: string[];
   onSelect: (v: string) => void;
 }) {
+  const C = useStepColors();
   const [open, setOpen] = useState(false);
   return (
     <View>
@@ -145,7 +138,7 @@ function PickerRow({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -155,15 +148,15 @@ function PickerRow({
           minHeight: 40,
         }}
       >
-        <Text style={{ fontSize: 12, color: value ? C.text : "#B0A898" }}>
+        <Text style={{ fontSize: 12, color: value ? C.text : C.faint }}>
           {value || label}
         </Text>
-        <Text style={{ color: "#B0A898", fontSize: 12 }}>›</Text>
+        <Text style={{ color: C.faint, fontSize: 12 }}>›</Text>
       </TouchableOpacity>
       {open && (
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderTopWidth: 0,
             borderColor: C.border,
@@ -201,7 +194,7 @@ function PickerRow({
                   {opt}
                 </Text>
                 {value === opt && (
-                  <Text style={{ color: C.forestMid }}>✓</Text>
+                  <Icon name="check" size={13} color={C.forestMid} weight="bold" />
                 )}
               </TouchableOpacity>
             ))}
@@ -213,6 +206,7 @@ function PickerRow({
 }
 
 export default function StepTrekDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
 
   const toggleSeason = (season: string) => {
@@ -265,7 +259,7 @@ export default function StepTrekDetails() {
         placeholder="e.g. Hampta Pass Trek"
       />
       {touched.trekName && errors.trekName ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.trekName}
         </Text>
       ) : null}
@@ -279,7 +273,7 @@ export default function StepTrekDetails() {
         numberOfLines={4}
       />
       {touched.trekDescription && errors.trekDescription ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.trekDescription}
         </Text>
       ) : null}
@@ -293,7 +287,7 @@ export default function StepTrekDetails() {
         placeholder="Village / town where trek begins"
       />
       {touched.startingPoint && errors.startingPoint ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.startingPoint}
         </Text>
       ) : null}
@@ -319,7 +313,7 @@ export default function StepTrekDetails() {
         </View>
       </View>
       {touched.region && errors.region ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.region}
         </Text>
       ) : null}
@@ -357,7 +351,7 @@ export default function StepTrekDetails() {
           {
             label: "Max altitude",
             value: values.maxAltitude ? `${values.maxAltitude} m` : "—",
-            color: "#D4580A",
+            color: C.amber,
           },
           {
             label: "Base altitude",
@@ -370,7 +364,7 @@ export default function StepTrekDetails() {
             style={{
               flex: 1,
               minWidth: "45%",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 12,
@@ -418,7 +412,7 @@ export default function StepTrekDetails() {
         </View>
       </View>
       {touched.durationDays && errors.durationDays ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.durationDays}
         </Text>
       ) : null}
@@ -444,7 +438,7 @@ export default function StepTrekDetails() {
         </View>
       </View>
       {touched.maxAltitude && errors.maxAltitude ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: -8, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: -8, marginBottom: 8 }}>
           {errors.maxAltitude}
         </Text>
       ) : null}
@@ -465,7 +459,7 @@ export default function StepTrekDetails() {
                 paddingVertical: 8,
                 borderRadius: 20,
                 borderWidth: 1.5,
-                backgroundColor: selected ? d.bgColor : "#fff",
+                backgroundColor: selected ? d.bgColor : C.surface,
                 borderColor: selected ? d.borderColor : C.border,
               }}
             >
@@ -509,7 +503,7 @@ export default function StepTrekDetails() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.forest : "#fff",
+                backgroundColor: active ? C.forest : C.surface,
                 borderColor: active ? C.forest : C.border,
               }}
             >
@@ -527,7 +521,7 @@ export default function StepTrekDetails() {
         })}
       </View>
       {touched.bestSeasons && errors.bestSeasons ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>
           {String(errors.bestSeasons)}
         </Text>
       ) : null}

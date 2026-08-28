@@ -1,3 +1,5 @@
+import { Icon } from "@/components/ui/Icon";
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import {
   DORM_AGE_RESTRICTIONS,
@@ -5,11 +7,13 @@ import {
 } from "../constants";
 import { useListingForm } from "../form/ListingFormik";
 import type { AccommodationUnit, BathroomType, DormGenderPolicy, LockerSize } from "../types";
+import { useStepColors } from "@/theme/stepColors";
 
-const TEAL = "#0A6B6E";
+const TEAL = "#0E8FA4";
 const TEAL_LIGHT = "#E6F4F4";
 
 export default function StepDormBedConfig() {
+  const C = useStepColors();
   const { values, setFieldValue } = useListingForm();
 
   // We edit the last unit that was added (or first dormitory)
@@ -29,10 +33,10 @@ export default function StepDormBedConfig() {
     return (
       <View className="flex-1 items-center justify-center px-[24px]">
         <Text style={{ fontSize: 40 }}>🛏️</Text>
-        <Text className="text-slate-700 font-bold text-[18px] mt-[16px] text-center">
+        <Text className="text-day-text dark:text-night-text font-bold text-[18px] mt-[16px] text-center">
           No dormitory to configure
         </Text>
-        <Text className="text-slate-400 text-[14px] mt-[8px] text-center">
+        <Text className="text-day-faint dark:text-night-faint text-[14px] mt-[8px] text-center">
           Go back to Step 5 and add a dormitory unit first.
         </Text>
       </View>
@@ -41,20 +45,20 @@ export default function StepDormBedConfig() {
 
   const genderOptions: { key: DormGenderPolicy; emoji: string; label: string }[] = [
     { key: "mixed", emoji: "⚥", label: "Mixed" },
-    { key: "female_only", emoji: "♀", label: "Female-only" },
-    { key: "male_only", emoji: "♂", label: "Male-only" },
+    { key: "female_only", emoji: "female", label: "Female-only" },
+    { key: "male_only", emoji: "male", label: "Male-only" },
   ];
 
   const bathroomOptions: { key: BathroomType; emoji: string; label: string }[] = [
-    { key: "ensuite", emoji: "🚿", label: "Ensuite" },
-    { key: "shared", emoji: "🚪", label: "Shared" },
+    { key: "ensuite", emoji: "shower", label: "Ensuite" },
+    { key: "shared", emoji: "key", label: "Shared" },
     { key: "pod", emoji: "🛸", label: "Pod" },
   ];
 
   const lockerOptions: { key: LockerSize; emoji: string; label: string }[] = [
-    { key: "small", emoji: "📦", label: "Small" },
-    { key: "laptop", emoji: "💻", label: "Laptop" },
-    { key: "large", emoji: "🧳", label: "Large" },
+    { key: "small", emoji: "gloves", label: "Small" },
+    { key: "laptop", emoji: "coworking", label: "Laptop" },
+    { key: "large", emoji: "luggage", label: "Large" },
   ];
 
   return (
@@ -83,8 +87,8 @@ export default function StepDormBedConfig() {
         value={unit.unitName}
         onChangeText={(v) => updateUnit({ unitName: v })}
         placeholder='e.g. "Mountain View 6-Bed Mixed Dorm"'
-        placeholderTextColor="#94a3b8"
-        className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[13px] text-slate-900 text-[15px] mb-[16px]"
+        placeholderTextColor={C.faint}
+        className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[13px] text-day-text dark:text-night-text text-[15px] mb-[16px]"
       />
 
       {/* Bed Count + Dorm Count */}
@@ -94,11 +98,11 @@ export default function StepDormBedConfig() {
           <View className="flex-row items-center gap-[10px]">
             <TouchableOpacity
               onPress={() => updateUnit({ bedCount: Math.max(2, unit.bedCount - 1) })}
-              className="w-[38px] h-[38px] bg-white border border-slate-200 rounded-full items-center justify-center"
+              className="w-[38px] h-[38px] bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-full items-center justify-center"
             >
-              <Text className="text-slate-700 text-[18px]">−</Text>
+              <Text className="text-day-text dark:text-night-text text-[18px]">−</Text>
             </TouchableOpacity>
-            <Text className="text-slate-900 text-[20px] font-bold w-[32px] text-center">
+            <Text className="text-day-text dark:text-night-text text-[20px] font-bold w-[32px] text-center">
               {unit.bedCount}
             </Text>
             <TouchableOpacity
@@ -116,11 +120,11 @@ export default function StepDormBedConfig() {
           <View className="flex-row items-center gap-[10px]">
             <TouchableOpacity
               onPress={() => updateUnit({ dormCount: Math.max(1, unit.dormCount - 1) })}
-              className="w-[38px] h-[38px] bg-white border border-slate-200 rounded-full items-center justify-center"
+              className="w-[38px] h-[38px] bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-full items-center justify-center"
             >
-              <Text className="text-slate-700 text-[18px]">−</Text>
+              <Text className="text-day-text dark:text-night-text text-[18px]">−</Text>
             </TouchableOpacity>
-            <Text className="text-slate-900 text-[20px] font-bold w-[32px] text-center">
+            <Text className="text-day-text dark:text-night-text text-[20px] font-bold w-[32px] text-center">
               {unit.dormCount}
             </Text>
             <TouchableOpacity
@@ -139,7 +143,7 @@ export default function StepDormBedConfig() {
         className="rounded-[10px] px-[12px] py-[8px] mb-[16px] flex-row items-center gap-[8px]"
         style={{ backgroundColor: TEAL_LIGHT }}
       >
-        <Text style={{ fontSize: 14 }}>✅</Text>
+        <Icon name="done" size={15} color={C.green} weight="bold" />
         <Text className="text-[13px] font-semibold" style={{ color: TEAL }}>
           Total beds: {unit.dormCount * unit.bedCount} (
           {unit.dormCount} dorm{unit.dormCount !== 1 ? "s" : ""} × {unit.bedCount}{" "}
@@ -159,14 +163,14 @@ export default function StepDormBedConfig() {
               className="flex-1 rounded-[10px] py-[10px] items-center justify-center"
               style={{
                 borderWidth: 1.5,
-                borderColor: active ? TEAL : "#cbd5e1",
-                backgroundColor: active ? TEAL : "#fff",
+                borderColor: active ? TEAL : C.border,
+                backgroundColor: active ? TEAL : C.surface,
               }}
             >
-              <Text style={{ fontSize: 18 }}>{opt.emoji}</Text>
+              <DataIcon glyph={opt.emoji} size={18} color={C.blue} />
               <Text
                 className="text-[11px] font-bold mt-[4px]"
-                style={{ color: active ? "#fff" : "#334155" }}
+                style={{ color: active ? "#fff" : C.text }}
               >
                 {opt.label}
               </Text>
@@ -177,17 +181,17 @@ export default function StepDormBedConfig() {
 
       {/* Price per bed */}
       <FieldLabel label="Price per Bed / Night" required />
-      <View className="bg-white border border-slate-200 rounded-[12px] flex-row items-center px-[14px] mb-[16px]">
-        <Text className="text-slate-400 mr-[6px] text-[15px]">₹</Text>
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] flex-row items-center px-[14px] mb-[16px]">
+        <Text className="text-day-faint dark:text-night-faint mr-[6px] text-[15px]">₹</Text>
         <TextInput
           value={unit.pricePerBed}
           onChangeText={(v) => updateUnit({ pricePerBed: v })}
           placeholder="599"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={C.faint}
           keyboardType="numeric"
-          className="flex-1 text-slate-900 text-[16px] font-bold py-[13px]"
+          className="flex-1 text-day-text dark:text-night-text text-[16px] font-bold py-[13px]"
         />
-        <Text className="text-slate-400 text-[13px]">/ bed / night</Text>
+        <Text className="text-day-faint dark:text-night-faint text-[13px]">/ bed / night</Text>
       </View>
 
       {/* Bed Type */}
@@ -201,11 +205,11 @@ export default function StepDormBedConfig() {
               onPress={() => updateUnit({ bedType: bt })}
               className="px-[12px] py-[8px] rounded-full border"
               style={{
-                backgroundColor: active ? TEAL : "#fff",
-                borderColor: active ? TEAL : "#cbd5e1",
+                backgroundColor: active ? TEAL : C.surface,
+                borderColor: active ? TEAL : C.border,
               }}
             >
-              <Text className="text-[13px] font-semibold" style={{ color: active ? "#fff" : "#334155" }}>
+              <Text className="text-[13px] font-semibold" style={{ color: active ? "#fff" : C.text }}>
                 {bt}
               </Text>
             </TouchableOpacity>
@@ -225,12 +229,12 @@ export default function StepDormBedConfig() {
               className="flex-1 rounded-[10px] py-[10px] items-center justify-center"
               style={{
                 borderWidth: 1.5,
-                borderColor: active ? TEAL : "#cbd5e1",
-                backgroundColor: active ? TEAL : "#fff",
+                borderColor: active ? TEAL : C.border,
+                backgroundColor: active ? TEAL : C.surface,
               }}
             >
-              <Text style={{ fontSize: 18 }}>{opt.emoji}</Text>
-              <Text className="text-[11px] font-bold mt-[4px]" style={{ color: active ? "#fff" : "#334155" }}>
+              <DataIcon glyph={opt.emoji} size={18} color={C.blue} />
+              <Text className="text-[11px] font-bold mt-[4px]" style={{ color: active ? "#fff" : C.text }}>
                 {opt.label}
               </Text>
             </TouchableOpacity>
@@ -245,31 +249,31 @@ export default function StepDormBedConfig() {
             value={unit.sharedBathroomCount}
             onChangeText={(v) => updateUnit({ sharedBathroomCount: v })}
             placeholder="2"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={C.faint}
             keyboardType="numeric"
-            className="bg-white border border-slate-200 rounded-[12px] px-[14px] py-[12px] text-slate-900 text-[15px] mb-[12px]"
+            className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[12px] px-[14px] py-[12px] text-day-text dark:text-night-text text-[15px] mb-[12px]"
           />
         </>
       )}
 
       {/* Per-bed Features */}
       <SectionLabel label="Per-bed Features" />
-      <View className="bg-white border border-slate-200 rounded-[14px] overflow-hidden mb-[16px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[14px] overflow-hidden mb-[16px]">
         {[
-          { key: "powerOutlet" as keyof AccommodationUnit, icon: "🔌", label: "Power outlet / USB at bunk" },
-          { key: "privacyCurtain" as keyof AccommodationUnit, icon: "🪟", label: "Privacy curtain" },
-          { key: "readingLight" as keyof AccommodationUnit, icon: "📖", label: "Individual reading light" },
-          { key: "underBedStorage" as keyof AccommodationUnit, icon: "📦", label: "Under-bed storage" },
+          { key: "powerOutlet" as keyof AccommodationUnit, icon: "bolt", label: "Power outlet / USB at bunk" },
+          { key: "privacyCurtain" as keyof AccommodationUnit, icon: "tv", label: "Privacy curtain" },
+          { key: "readingLight" as keyof AccommodationUnit, icon: "file", label: "Individual reading light" },
+          { key: "underBedStorage" as keyof AccommodationUnit, icon: "gloves", label: "Under-bed storage" },
         ].map((feat, i) => (
           <View key={feat.key}
             className={`flex-row items-center gap-[12px] px-[16px] py-[13px] ${i > 0 ? "border-t border-slate-100" : ""}`}
           >
-            <Text style={{ fontSize: 18 }}>{feat.icon}</Text>
-            <Text className="flex-1 text-slate-800 text-[14px] font-semibold">{feat.label}</Text>
+            <DataIcon glyph={feat.icon} size={18} color={C.blue} />
+            <Text className="flex-1 text-day-text dark:text-night-text text-[14px] font-semibold">{feat.label}</Text>
             <Switch
               value={unit[feat.key] as boolean}
               onValueChange={(v) => updateUnit({ [feat.key]: v })}
-              trackColor={{ false: "#e2e8f0", true: TEAL }}
+              trackColor={{ false: C.border, true: TEAL }}
               thumbColor="#ffffff"
             />
           </View>
@@ -278,19 +282,19 @@ export default function StepDormBedConfig() {
 
       {/* Locker */}
       <SectionLabel label="Locker" />
-      <View className="bg-white border border-slate-200 rounded-[14px] overflow-hidden mb-[16px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[14px] overflow-hidden mb-[16px]">
         <View className="flex-row items-center gap-[12px] px-[16px] py-[13px]">
           <Text style={{ fontSize: 18 }}>🔒</Text>
-          <Text className="flex-1 text-slate-800 text-[14px] font-semibold">Individual locker</Text>
+          <Text className="flex-1 text-day-text dark:text-night-text text-[14px] font-semibold">Individual locker</Text>
           <Switch
             value={unit.individualLocker}
             onValueChange={(v) => updateUnit({ individualLocker: v })}
-            trackColor={{ false: "#e2e8f0", true: TEAL }}
+            trackColor={{ false: C.border, true: TEAL }}
             thumbColor="#ffffff"
           />
         </View>
         {unit.individualLocker && (
-          <View className="border-t border-slate-100 px-[16px] py-[12px]">
+          <View className="border-t border-day-line dark:border-night-line px-[16px] py-[12px]">
             <FieldLabel label="Locker size" />
             <View className="flex-row gap-[8px]">
               {lockerOptions.map((opt) => {
@@ -302,12 +306,12 @@ export default function StepDormBedConfig() {
                     className="flex-1 rounded-[10px] py-[10px] items-center justify-center"
                     style={{
                       borderWidth: 1.5,
-                      borderColor: active ? TEAL : "#cbd5e1",
-                      backgroundColor: active ? TEAL_LIGHT : "#fff",
+                      borderColor: active ? TEAL : C.border,
+                      backgroundColor: active ? TEAL_LIGHT : C.surface,
                     }}
                   >
-                    <Text style={{ fontSize: 16 }}>{opt.emoji}</Text>
-                    <Text className="text-[11px] font-bold mt-[3px]" style={{ color: active ? TEAL : "#334155" }}>
+                    <DataIcon glyph={opt.emoji} size={16} color={C.blue} />
+                    <Text className="text-[11px] font-bold mt-[3px]" style={{ color: active ? TEAL : C.text }}>
                       {opt.label}
                     </Text>
                   </TouchableOpacity>
@@ -320,21 +324,21 @@ export default function StepDormBedConfig() {
 
       {/* Comfort Features */}
       <SectionLabel label="Comfort" />
-      <View className="bg-white border border-slate-200 rounded-[14px] overflow-hidden mb-[16px]">
+      <View className="bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-[14px] overflow-hidden mb-[16px]">
         {[
-          { key: "hotWater" as keyof AccommodationUnit, icon: "🚿", label: "Hot water" },
-          { key: "acInDorm" as keyof AccommodationUnit, icon: "❄️", label: "AC in dorm" },
-          { key: "lightsOutPolicy" as keyof AccommodationUnit, icon: "💡", label: "Lights-out policy" },
+          { key: "hotWater" as keyof AccommodationUnit, icon: "shower", label: "Hot water" },
+          { key: "acInDorm" as keyof AccommodationUnit, icon: "ac", label: "AC in dorm" },
+          { key: "lightsOutPolicy" as keyof AccommodationUnit, icon: "bulb", label: "Lights-out policy" },
         ].map((feat, i) => (
           <View key={feat.key}
             className={`flex-row items-center gap-[12px] px-[16px] py-[13px] ${i > 0 ? "border-t border-slate-100" : ""}`}
           >
-            <Text style={{ fontSize: 18 }}>{feat.icon}</Text>
-            <Text className="flex-1 text-slate-800 text-[14px] font-semibold">{feat.label}</Text>
+            <DataIcon glyph={feat.icon} size={18} color={C.blue} />
+            <Text className="flex-1 text-day-text dark:text-night-text text-[14px] font-semibold">{feat.label}</Text>
             <Switch
               value={unit[feat.key] as boolean}
               onValueChange={(v) => updateUnit({ [feat.key]: v })}
-              trackColor={{ false: "#e2e8f0", true: TEAL }}
+              trackColor={{ false: C.border, true: TEAL }}
               thumbColor="#ffffff"
             />
           </View>
@@ -355,11 +359,11 @@ export default function StepDormBedConfig() {
                   onPress={() => updateUnit({ ageRestriction: opt })}
                   className="px-[12px] py-[8px] rounded-[8px] border"
                   style={{
-                    borderColor: active ? TEAL : "#cbd5e1",
-                    backgroundColor: active ? TEAL_LIGHT : "#fff",
+                    borderColor: active ? TEAL : C.border,
+                    backgroundColor: active ? TEAL_LIGHT : C.surface,
                   }}
                 >
-                  <Text className="text-[13px] font-semibold" style={{ color: active ? TEAL : "#334155" }}>
+                  <Text className="text-[13px] font-semibold" style={{ color: active ? TEAL : C.text }}>
                     {opt}
                   </Text>
                 </TouchableOpacity>
@@ -372,11 +376,11 @@ export default function StepDormBedConfig() {
           <View className="flex-row items-center gap-[10px]">
             <TouchableOpacity
               onPress={() => updateUnit({ maxStayNights: String(Math.max(0, parseInt(unit.maxStayNights) - 1)) })}
-              className="w-[38px] h-[38px] bg-white border border-slate-200 rounded-full items-center justify-center"
+              className="w-[38px] h-[38px] bg-day-surface dark:bg-night-surface border border-day-line dark:border-night-line rounded-full items-center justify-center"
             >
-              <Text className="text-slate-700 text-[18px]">−</Text>
+              <Text className="text-day-text dark:text-night-text text-[18px]">−</Text>
             </TouchableOpacity>
-            <Text className="text-slate-900 text-[20px] font-bold w-[32px] text-center">
+            <Text className="text-day-text dark:text-night-text text-[20px] font-bold w-[32px] text-center">
               {unit.maxStayNights}
             </Text>
             <TouchableOpacity
@@ -387,7 +391,7 @@ export default function StepDormBedConfig() {
               <Text className="text-white text-[18px]">+</Text>
             </TouchableOpacity>
           </View>
-          <Text className="text-slate-400 text-[11px] mt-[6px]">nights max</Text>
+          <Text className="text-day-faint dark:text-night-faint text-[11px] mt-[6px]">nights max</Text>
         </View>
       </View>
 
@@ -407,7 +411,7 @@ export default function StepDormBedConfig() {
 
 function SectionLabel({ label }: { label: string }) {
   return (
-    <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest mb-[10px]">
+    <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest mb-[10px]">
       {label}
     </Text>
   );
@@ -416,8 +420,8 @@ function SectionLabel({ label }: { label: string }) {
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
   return (
     <View className="flex-row items-center gap-[4px] mb-[6px]">
-      <Text className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">{label}</Text>
-      {required && <Text className="text-red-500 text-[11px] font-bold">*</Text>}
+      <Text className="text-day-muted dark:text-night-muted text-[11px] font-bold uppercase tracking-widest">{label}</Text>
+      {required && <Text className="text-day-bad dark:text-night-bad text-[11px] font-bold">*</Text>}
     </View>
   );
 }

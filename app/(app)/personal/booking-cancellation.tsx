@@ -1,27 +1,63 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { useCancelMyBookingMutation } from "@/store/apiSlice";
+import { Icon } from "@/components/ui/Icon";
+import { useFieldColors } from "./tokens";
 
-const REFUND_ROWS = [
-  { key: "Total booking value", val: "₹4,500", color: P.text },
-  { key: "Advance paid (25%)", val: "₹1,125", color: P.text },
-  { key: "Cancellation policy", val: "8 days before trip", color: P.text },
-  { key: "Your refund", val: "₹843 (75% of advance)", color: P.green },
-  { key: "Platform fee (non-refundable)", val: "₹56 retained", color: P.red },
-  { key: "Refund timeline", val: "5 business days · UPI", color: P.text },
-];
-
-const CANCEL_WINDOWS = [
-  { dot: P.green, label: "Cancel 15+ days before", val: "100% refund", valColor: P.green },
-  { dot: P.amberDark, label: "Cancel 8–14 days before", val: "75% refund", valColor: P.amberDark },
-  { dot: P.red, label: "Cancel 0–7 days before", val: "No refund", valColor: P.red },
-  { dot: P.muted, label: "Weather cancellation", val: "Full refund", valColor: P.green },
-];
 
 export default function BookingCancellationScreen() {
+  const C = useFieldColors();
+  const { bookingId, listingName } = useLocalSearchParams<{ bookingId?: string; listingName?: string }>();
+  const [cancelBooking, { isLoading: cancelling }] = useCancelMyBookingMutation();
+
+  // "Confirm Cancel" had no handler, so the screen's whole purpose was inert
+  // even though /bookings/:id/cancel already exists.
+  const confirmCancel = () => {
+    if (!bookingId) {
+      Alert.alert("Booking not found", "Open this from the booking you want to cancel.");
+      return;
+    }
+    Alert.alert(
+      "Cancel booking",
+      `Cancel ${listingName || "this booking"}? Your refund will be processed to the original payment method.`,
+      [
+        { text: "Keep booking", style: "cancel" },
+        {
+          text: "Cancel booking",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await cancelBooking({ id: bookingId }).unwrap();
+              router.back();
+            } catch (e: any) {
+              Alert.alert("Couldn't cancel", e?.data?.error ?? "Please try again.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+  const REFUND_ROWS = [
+    { key: "Total booking value", val: "₹4,500", color: C.text },
+    { key: "Advance paid (25%)", val: "₹1,125", color: C.text },
+    { key: "Cancellation policy", val: "8 days before trip", color: C.text },
+    { key: "Your refund", val: "₹843 (75% of advance)", color: C.green },
+    { key: "Platform fee (non-refundable)", val: "₹56 retained", color: C.red },
+    { key: "Refund timeline", val: "5 business days · UPI", color: C.text },
+  ];
+  const CANCEL_WINDOWS = [
+    { dot: C.green, label: "Cancel 15+ days before", val: "100% refund", valColor: C.green },
+    { dot: C.amberDark, label: "Cancel 8–14 days before", val: "75% refund", valColor: C.amberDark },
+    { dot: C.red, label: "Cancel 0–7 days before", val: "No refund", valColor: C.red },
+    { dot: C.muted, label: "Weather cancellation", val: "Full refund", valColor: C.green },
+  ];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
       <StatusBar style="light" backgroundColor="#8B3A0F" />
@@ -29,7 +65,6 @@ export default function BookingCancellationScreen() {
       {/* Header */}
       <View
         style={{
-          background: undefined,
           backgroundColor: "#8B3A0F",
           paddingHorizontal: 16,
           paddingVertical: 14,
@@ -37,7 +72,7 @@ export default function BookingCancellationScreen() {
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 }}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+            <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
           </TouchableOpacity>
           <Text style={{ fontSize: 15, fontWeight: "700", color: "#fff" }}>
             Cancel Booking
@@ -49,7 +84,7 @@ export default function BookingCancellationScreen() {
       </View>
 
       <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
+        style={{ flex: 1, backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
       >
         {/* Refund summary card */}
@@ -58,7 +93,7 @@ export default function BookingCancellationScreen() {
             margin: 14,
             backgroundColor: "#fff",
             borderWidth: 1.5,
-            borderColor: P.border,
+            borderColor: C.border,
             borderRadius: 14,
             overflow: "hidden",
           }}
@@ -66,16 +101,16 @@ export default function BookingCancellationScreen() {
           {/* Card header */}
           <View
             style={{
-              backgroundColor: P.redBg,
+              backgroundColor: C.redBg,
               padding: 12,
               borderBottomWidth: 1,
               borderBottomColor: "#F5C6C0",
             }}
           >
-            <Text style={{ fontSize: 12, fontWeight: "700", color: P.red }}>
-              Booking #TRK-7821 · Kedarkantha Trek
+            <Text style={{ fontSize: 12, fontWeight: "700", color: C.red }}>
+              {[bookingId ? `Booking #${bookingId}` : "This booking", listingName].filter(Boolean).join(" · ")}
             </Text>
-            <Text style={{ fontSize: 10, color: P.muted, marginTop: 2 }}>
+            <Text style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>
               Trek date: Dec 20 · Cancelling today: Dec 12
             </Text>
           </View>
@@ -91,10 +126,10 @@ export default function BookingCancellationScreen() {
                   alignItems: "center",
                   paddingVertical: 6,
                   borderBottomWidth: i < REFUND_ROWS.length - 1 ? 1 : 0,
-                  borderBottomColor: P.cream2,
+                  borderBottomColor: C.cream2,
                 }}
               >
-                <Text style={{ fontSize: 10, color: P.muted, flex: 1 }}>{row.key}</Text>
+                <Text style={{ fontSize: 10, color: C.muted, flex: 1 }}>{row.key}</Text>
                 <Text
                   style={{
                     fontSize: 10,
@@ -116,7 +151,7 @@ export default function BookingCancellationScreen() {
           style={{
             fontSize: 10,
             fontWeight: "700",
-            color: P.muted,
+            color: C.muted,
             textTransform: "uppercase",
             letterSpacing: 0.6,
             marginHorizontal: 16,
@@ -133,7 +168,7 @@ export default function BookingCancellationScreen() {
             marginBottom: 10,
             backgroundColor: "#fff",
             borderWidth: 1.5,
-            borderColor: P.border,
+            borderColor: C.border,
             borderRadius: 14,
             padding: 12,
           }}
@@ -146,7 +181,7 @@ export default function BookingCancellationScreen() {
                 alignItems: "center",
                 paddingVertical: 7,
                 borderBottomWidth: i < CANCEL_WINDOWS.length - 1 ? 1 : 0,
-                borderBottomColor: P.cream2,
+                borderBottomColor: C.cream2,
                 gap: 10,
               }}
             >
@@ -158,7 +193,7 @@ export default function BookingCancellationScreen() {
                   backgroundColor: w.dot,
                 }}
               />
-              <Text style={{ fontSize: 11, color: P.text, flex: 1 }}>{w.label}</Text>
+              <Text style={{ fontSize: 11, color: C.text, flex: 1 }}>{w.label}</Text>
               <Text style={{ fontSize: 11, fontWeight: "700", color: w.valColor }}>
                 {w.val}
               </Text>
@@ -171,7 +206,7 @@ export default function BookingCancellationScreen() {
           style={{
             marginHorizontal: 14,
             marginBottom: 16,
-            backgroundColor: P.amberLight,
+            backgroundColor: C.amberLight,
             borderWidth: 1,
             borderColor: "#FFE082",
             borderRadius: 10,
@@ -180,8 +215,8 @@ export default function BookingCancellationScreen() {
             gap: 8,
           }}
         >
-          <Text style={{ fontSize: 14 }}>💡</Text>
-          <Text style={{ fontSize: 10, color: P.amberDark, lineHeight: 15, flex: 1 }}>
+          <Icon name="bulb" size={14} color={C.amberDark} weight="fill" />
+          <Text style={{ fontSize: 10, color: C.amberDark, lineHeight: 15, flex: 1 }}>
             You&apos;re cancelling in the{" "}
             <Text style={{ fontWeight: "700" }}>75% refund window.</Text> Waiting until
             Dec 13 or later will forfeit the entire advance payment.
@@ -194,7 +229,7 @@ export default function BookingCancellationScreen() {
         style={{
           padding: 14,
           borderTopWidth: 1,
-          borderTopColor: P.border,
+          borderTopColor: C.border,
           backgroundColor: "#fff",
           flexDirection: "row",
           gap: 10,
@@ -205,29 +240,36 @@ export default function BookingCancellationScreen() {
           style={{
             flex: 1,
             borderWidth: 1.5,
-            borderColor: P.border,
+            borderColor: C.border,
             borderRadius: 10,
             padding: 12,
             alignItems: "center",
           }}
           activeOpacity={0.8}
         >
-          <Text style={{ fontSize: 12, fontWeight: "600", color: P.text }}>
+          <Text style={{ fontSize: 12, fontWeight: "600", color: C.text }}>
             Keep Booking
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={confirmCancel}
+          disabled={cancelling}
           style={{
             flex: 1,
-            backgroundColor: P.red,
+            backgroundColor: C.red,
             borderRadius: 10,
             padding: 12,
             alignItems: "center",
+            flexDirection: "row",
+            justifyContent: "center",
+            gap: 7,
+            opacity: cancelling ? 0.6 : 1,
           }}
           activeOpacity={0.85}
         >
+          {cancelling && <ActivityIndicator size="small" color="#fff" />}
           <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>
-            Confirm Cancel · Get ₹843
+            {cancelling ? "Cancelling…" : "Confirm Cancel · Get ₹843"}
           </Text>
         </TouchableOpacity>
       </View>

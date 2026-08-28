@@ -1,3 +1,4 @@
+import { makeListingId } from "../../constants/listingId";
 import type { RideRentalFormValues } from "../types";
 
 export const initialRideRentalValues: RideRentalFormValues = {
@@ -6,7 +7,7 @@ export const initialRideRentalValues: RideRentalFormValues = {
   fleetSize: "1",
   vehicleTypes: [],
   yearsExperience: "",
-  ownerId: `RNT-IN-${Math.floor(10000 + Math.random() * 90000)}-VK`,
+  ownerId: makeListingId("RNT"),
 
   // Step 2
   profilePhoto: "",

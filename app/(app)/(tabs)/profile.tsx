@@ -3,12 +3,11 @@ import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ProfileScreen from "../dashboard/screens/ProfileScreen";
-import { C } from "../dashboard/tokens";
 
 export default function ProfileTab() {
   const router = useRouter();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top"]}>
       <StatusBar style="light" backgroundColor="#fff" />
       <ProfileScreen
         onNavigate={(screen: string) => {

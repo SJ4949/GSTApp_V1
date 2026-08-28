@@ -3,194 +3,105 @@ import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import {
+  useGetNotificationsQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+} from "@/store/apiSlice";
+import { useFieldColors } from "./tokens";
+import { FieldHeader, HeaderAction } from "@/components/ui/FieldHeader";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
+import { font, radius, space, useTheme } from "@/theme";
 
-const GROUP_NOTIF_IDS = new Set(["n0a", "n0b", "n0c", "n3", "n5b", "n5c"]);
-
-const FILTER_TABS = ["All", "Trips ✈️", "Social", "Bookings", "Mango 🐒"];
+const FILTER_TABS = ["All", "Trips", "Social", "Bookings", "Mango"];
 type NotifCategory = "trips" | "social" | "bookings" | "mango";
 
 type Notif = {
   id: string;
-  icon: string;
+  icon: IconName;
   iconBg: string;
+  iconColor: string;
   title: string;
   desc: string;
   time: string;
   action?: string;
   unread: boolean;
   category: NotifCategory;
+  isGroup: boolean;
+  /** Set when the payload identifies a group, so the card can open that chat. */
+  groupId?: string;
 };
 
-const TODAY_NOTIFS: Notif[] = [
-  {
-    id: "n0a",
-    icon: "👥",
-    iconBg: P.greenBg,
-    title: "Aarav joined Manali Trekkers!",
-    desc: "You joined Manali Trekkers. Say hello — the group chat is now open for you.",
-    time: "7:45 AM",
-    action: "Open group chat →",
-    unread: true,
-    category: "social",
-  },
-  {
-    id: "n0b",
-    icon: "🔔",
-    iconBg: P.lilacBg,
-    title: "New member in Spiti Adventure Crew",
-    desc: "priya_explorers just joined your group Spiti Adventure Crew. Welcome her to the team!",
-    time: "7:50 AM",
-    action: "Open group →",
-    unread: true,
-    category: "social",
-  },
-  {
-    id: "n0c",
-    icon: "⏳",
-    iconBg: P.amberMid,
-    title: "Join Request · Senior Mountain Club",
-    desc: "Your request to join Senior Mountain Club is pending group approval. You'll be notified once members vote.",
-    time: "7:55 AM",
-    unread: true,
-    category: "social",
-  },
-  {
-    id: "n1",
-    icon: "⏳",
-    iconBg: "#FEF3C7",
-    title: "Trip Countdown · Manali in 7 days!",
-    desc: "Your Manali trip starts Jun 14. Check if everything is ready — hotels, transport, guides.",
-    time: "8:00 AM",
-    action: "View trip →",
-    unread: true,
-    category: "trips",
-  },
-  {
-    id: "n2",
-    icon: "🎒",
-    iconBg: P.coralBg,
-    title: "Mango's Packing List Ready",
-    desc: "For Manali (Jun 14): Warm layers, waterproof jacket, sunscreen SPF50, trekking poles… 18 items total.",
-    time: "8:05 AM",
-    action: "View full list →",
-    unread: true,
-    category: "mango",
-  },
-  {
-    id: "n3",
-    icon: "👥",
-    iconBg: P.lilacBg,
-    title: "Group Chat Nudge",
-    desc: "Your Spiti Adventure group hasn't been active for 48 hours. Trip is in 7 days — time to coordinate!",
-    time: "9:00 AM",
-    action: "Open group →",
-    unread: true,
-    category: "social",
-  },
-  {
-    id: "n4",
-    icon: "⛈️",
-    iconBg: P.skyBg,
-    title: "Weather Alert – Manali",
-    desc: "Heavy rainfall expected Jun 16–17 at your destination. Consider adjusting your Rohtang Pass day.",
-    time: "10:30 AM",
-    action: "Update itinerary →",
-    unread: true,
-    category: "trips",
-  },
-];
+// Map backend notification types onto this screen's categories and visuals.
 
-const YESTERDAY_NOTIFS: Notif[] = [
-  {
-    id: "n5",
-    icon: "✅",
-    iconBg: P.greenBg,
-    title: "Booking Confirmed!",
-    desc: "Himalayan Ventures confirmed your Spiti Trek · Jun 14–20 · ₹8,400",
-    time: "Yesterday, 3:00 PM",
-    action: "View booking →",
-    unread: false,
-    category: "bookings",
-  },
-  {
-    id: "n5b",
-    icon: "✅",
-    iconBg: P.greenBg,
-    title: "Join Request Accepted · Spiti Adventure Crew",
-    desc: "The group voted to accept saurav_m. He is now a member of Spiti Adventure Crew — say hi!",
-    time: "Yesterday, 2:30 PM",
-    action: "Open group →",
-    unread: false,
-    category: "social",
-  },
-  {
-    id: "n5c",
-    icon: "🚫",
-    iconBg: P.redBg,
-    title: "Group Full · Himalayan Wanderers",
-    desc: "Himalayan Wanderers has reached its 6-member limit. You cannot join until the creator increases the group size.",
-    time: "Yesterday, 1:45 PM",
-    unread: false,
-    category: "social",
-  },
-  {
-    id: "n6",
-    icon: "👤",
-    iconBg: P.lilacBg,
-    title: "rohan_adventures started following you",
-    desc: "You have 2 mutual trips and similar travel style.",
-    time: "Yesterday, 1:00 PM",
-    action: "View profile →",
-    unread: false,
-    category: "social",
-  },
-  {
-    id: "n7",
-    icon: "🌸",
-    iconBg: P.amberMid,
-    title: "Season Alert · Coorg Bloom!",
-    desc: "Your Wishlisted destination Coorg enters peak bloom season in 3 weeks. Don't miss it!",
-    time: "Yesterday, 10:00 AM",
-    action: "Plan trip →",
-    unread: false,
-    category: "trips",
-  },
-];
 
-function NotifCard({ n }: { n: Notif }) {
-  const isGroupNotif = GROUP_NOTIF_IDS.has(n.id);
-  const handlePress = () => {
-    if (isGroupNotif && n.action && n.action.includes("group")) {
-      router.push("/(app)/personal/group-chat");
-    }
-  };
+
+function sameDay(a: Date, b: Date) {
+  return a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+}
+function fmtTime(d: string) {
+  const date = new Date(d);
+  const now = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(now.getDate() - 1);
+  const hm = date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  if (sameDay(date, now)) return hm;
+  if (sameDay(date, yesterday)) return `Yesterday, ${hm}`;
+  return date.toLocaleDateString("en-IN", { month: "short", day: "numeric" }) + `, ${hm}`;
+}
+
+function NotifCard({ n, onPress }: { n: Notif; onPress: (n: Notif) => void }) {
+  const C = useFieldColors();
+  const { t } = useTheme();
+  const handlePress = () => onPress(n);
   return (
     <TouchableOpacity
       onPress={handlePress}
       style={{
-        marginHorizontal: 16,
-        marginBottom: 7,
-        backgroundColor: n.unread ? P.coralBg : "#fff",
-        borderWidth: 1.5,
-        borderColor: n.unread ? P.coralLight : P.border,
-        borderRadius: 12,
+        marginHorizontal: space.lg,
+        marginBottom: 8,
+        backgroundColor: C.white,
+        borderWidth: 1,
+        borderColor: n.unread ? C.coral : C.border,
+        // unread reads as a marigold rail, the same signal the Chats list uses
+        borderLeftWidth: n.unread ? 3 : 1,
+        borderRadius: radius.xl,
         padding: 11,
         flexDirection: "row",
-        gap: 9,
+        gap: 10,
         alignItems: "flex-start",
       }}
       activeOpacity={0.75}
     >
-      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: n.iconBg, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 17 }}>{n.icon}</Text>
+      <View
+        style={{
+          width: 36, height: 36, borderRadius: radius.sm, backgroundColor: n.iconBg,
+          alignItems: "center", justifyContent: "center",
+        }}
+      >
+        <Icon name={n.icon} size={18} color={n.iconColor} weight="fill" />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 11, fontWeight: "600", color: P.text, marginBottom: 2 }}>{n.title}</Text>
-        <Text style={{ fontSize: 10, color: P.muted, lineHeight: 14 }}>{n.desc}</Text>
-        <Text style={{ fontSize: 9, color: P.muted, marginTop: 3 }}>{n.time}</Text>
+        <Text
+          style={{
+            fontSize: 12, marginBottom: 2,
+            fontFamily: n.unread ? font.bodyBold : font.bodySemi, color: C.text,
+          }}
+        >
+          {n.title}
+        </Text>
+        <Text style={{ fontSize: 11, lineHeight: 16, fontFamily: font.bodyMedium, color: C.muted }}>
+          {n.desc}
+        </Text>
+        <Text style={{ fontSize: 9.5, fontFamily: font.bodyMedium, color: t.faint, marginTop: 4 }}>
+          {n.time}
+        </Text>
         {n.action && (
-          <Text style={{ fontSize: 10, color: P.coral, fontWeight: "500", marginTop: 3 }}>{n.action}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 5 }}>
+            <Text style={{ fontSize: 10.5, fontFamily: font.bodyBold, color: C.coralDark }}>{n.action}</Text>
+            <Icon name="forward" size={11} color={C.coralDark} weight="bold" />
+          </View>
         )}
       </View>
     </TouchableOpacity>
@@ -198,9 +109,10 @@ function NotifCard({ n }: { n: Notif }) {
 }
 
 function GroupLabel({ label }: { label: string }) {
+  const C = useFieldColors();
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 }}>
-      <Text style={{ fontSize: 10, fontWeight: "600", color: P.muted, textTransform: "uppercase", letterSpacing: 0.6 }}>{label}</Text>
+    <View style={{ paddingHorizontal: space.lg, paddingTop: 12, paddingBottom: 5 }}>
+      <Text style={{ fontSize: 10, fontFamily: font.bodyBold, color: C.coralDark, textTransform: "uppercase", letterSpacing: 1.3 }}>{label}</Text>
     </View>
   );
 }
@@ -214,71 +126,179 @@ const TAB_CATEGORY_MAP: Record<number, NotifCategory | null> = {
 };
 
 export default function NotificationsScreen() {
+  const C = useFieldColors();
+  const { t } = useTheme();
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+  type Meta = { icon: IconName; iconBg: string; iconColor: string; category: NotifCategory; action?: string };
+  const TYPE_META: Record<string, Meta> = {
+    booking_confirmed:   { icon: "done",          iconBg: C.greenBg, iconColor: C.green,     category: "bookings", action: "View booking" },
+    booking_cancelled:   { icon: "prohibit",      iconBg: C.redBg,   iconColor: C.red,       category: "bookings", action: "View details" },
+    booking_reminder:    { icon: "clock",         iconBg: C.amberMid,iconColor: C.amberDark, category: "bookings", action: "View booking" },
+    payment_received:    { icon: "money",         iconBg: C.greenBg, iconColor: C.green,     category: "bookings", action: "View payment" },
+    new_message:         { icon: "messages",      iconBg: C.skyBg,   iconColor: C.sky,       category: "social",   action: "Reply now" },
+    new_review:          { icon: "reviews",       iconBg: C.amberMid,iconColor: C.amberDark, category: "social" },
+    group_update:        { icon: "groups",        iconBg: C.skyBg,   iconColor: C.sky,       category: "social",   action: "Open group" },
+    ai_update:           { icon: "sparkle",       iconBg: C.coralBg, iconColor: C.coral,     category: "mango",    action: "View full list" },
+    system_announcement: { icon: "bulb",          iconBg: C.skyBg,   iconColor: C.sky,       category: "trips" },
+    listing_approved:    { icon: "done",          iconBg: C.greenBg, iconColor: C.green,     category: "trips" },
+  };
+
+  function toNotif(n: any): Notif {
+    const type: string = n.type ?? "";
+    const meta =
+      TYPE_META[type] ??
+      (type.includes("group")
+        ? TYPE_META.group_update
+        : type.includes("ai") || type.includes("mango")
+          ? TYPE_META.ai_update
+          : { icon: "notifications" as IconName, iconBg: C.cream2, iconColor: C.muted, category: "trips" as NotifCategory });
+    return {
+      id: n.id,
+      icon: meta.icon,
+      iconBg: meta.iconBg,
+      iconColor: meta.iconColor,
+      title: n.title ?? "Notification",
+      desc: n.body ?? "",
+      time: fmtTime(n.createdAt),
+      action: meta.action,
+      unread: !n.isRead,
+      category: meta.category,
+      isGroup: type.includes("group"),
+      // The API has settled on a few names for the related entity over time;
+      // take whichever is present rather than opening a group-less chat.
+      groupId: n.groupId ?? n.data?.groupId ?? n.metadata?.groupId ?? n.entityId ?? undefined,
+    };
+  }
+
   const [activeTab, setActiveTab] = useState(0);
+  const { data } = useGetNotificationsQuery(undefined, { pollingInterval: 60_000 });
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
+
+  const all: Notif[] = ((data?.data?.notifications ?? []) as any[]).map(toNotif);
+  const unreadCount = all.filter((n) => n.unread).length;
 
   const filterNotifs = (notifs: Notif[]) => {
     const cat = TAB_CATEGORY_MAP[activeTab];
     return cat === null ? notifs : notifs.filter((n) => n.category === cat);
   };
 
-  const todayFiltered = filterNotifs(TODAY_NOTIFS);
-  const yesterdayFiltered = filterNotifs(YESTERDAY_NOTIFS);
+  const now = new Date();
+  const yest = new Date();
+  yest.setDate(now.getDate() - 1);
+  const raw: any[] = data?.data?.notifications ?? [];
+  const idsToday = new Set(raw.filter((n) => sameDay(new Date(n.createdAt), now)).map((n) => n.id));
+  const idsYesterday = new Set(raw.filter((n) => sameDay(new Date(n.createdAt), yest)).map((n) => n.id));
+
+  const filtered = filterNotifs(all);
+  const todayFiltered = filtered.filter((n) => idsToday.has(n.id));
+  const yesterdayFiltered = filtered.filter((n) => idsYesterday.has(n.id));
+  const earlierFiltered = filtered.filter((n) => !idsToday.has(n.id) && !idsYesterday.has(n.id));
+
+  const handleCardPress = (n: Notif) => {
+    if (n.unread) markRead(n.id);
+    if (!n.isGroup) return;
+    // A blank group-chat is a dead end, so unidentified group notifications
+    // land on the Groups list instead.
+    if (n.groupId) {
+      router.push({
+        pathname: "/(app)/personal/group-chat" as any,
+        params: { groupId: n.groupId, groupName: n.title },
+      });
+    } else {
+      router.push("/(app)/(personal-tabs)/groups" as any);
+    }
+  };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: P.cream }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor="#fff" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.cream }} edges={["top", "bottom"]}>
+      <StatusBar style="auto" />
 
-      {/* Header */}
-      <View style={{ backgroundColor: "#fff" }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontFamily: "serif", fontSize: 17, color: P.navy }}>Notifications</Text>
-          <TouchableOpacity>
-            <Text style={{ fontSize: 11, color: P.coral }}>Mark all read</Text>
-          </TouchableOpacity>
-        </View>
+      <FieldHeader
+        title="Notifications"
+        sub={unreadCount > 0 ? `${unreadCount} unread` : "You are all caught up"}
+        right={unreadCount > 0 ? <HeaderAction icon="done" label="Mark all" onPress={() => markAllRead()} /> : undefined}
+      />
 
-        {/* Filter tabs */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 8, gap: 7 }}>
-          {FILTER_TABS.map((tab, i) => (
+      {/* Filters, each with its own count */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: 10, gap: 7 }}
+      >
+        {FILTER_TABS.map((tab, i) => {
+          const on = i === activeTab;
+          const cat = TAB_CATEGORY_MAP[i];
+          const count = cat === null ? all.length : all.filter((n) => n.category === cat).length;
+          return (
             <TouchableOpacity
               key={tab}
+              activeOpacity={0.8}
               onPress={() => setActiveTab(i)}
               style={{
-                paddingHorizontal: 12,
-                paddingVertical: 5,
-                borderRadius: 20,
-                backgroundColor: i === activeTab ? P.coral : "#fff",
-                borderWidth: 1,
-                borderColor: i === activeTab ? P.coral : P.border,
+                flexDirection: "row", alignItems: "center", gap: 5,
+                paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill,
+                backgroundColor: on ? C.coralBg : C.white,
+                borderWidth: 1, borderColor: on ? C.coral : C.border,
               }}
             >
-              <Text style={{ fontSize: 10, fontWeight: i === activeTab ? "600" : "400", color: i === activeTab ? "#fff" : P.muted }}>
+              <Text style={{ fontSize: 11, fontFamily: on ? font.bodyBold : font.bodySemi, color: on ? C.coralDark : C.muted }}>
                 {tab}
               </Text>
+              <Text
+                style={{
+                  fontSize: 9.5, fontFamily: font.bodyBold,
+                  color: on ? C.coralDark : t.faint, fontVariant: ["tabular-nums"],
+                }}
+              >
+                {count}
+              </Text>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+          );
+        })}
+      </ScrollView>
 
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         {todayFiltered.length > 0 && (
           <>
             <GroupLabel label="Today" />
-            {todayFiltered.map((n) => <NotifCard key={n.id} n={n} />)}
+            {todayFiltered.map((n) => <NotifCard key={n.id} n={n} onPress={handleCardPress} />)}
           </>
         )}
         {yesterdayFiltered.length > 0 && (
           <>
             <GroupLabel label="Yesterday" />
-            {yesterdayFiltered.map((n) => <NotifCard key={n.id} n={n} />)}
+            {yesterdayFiltered.map((n) => <NotifCard key={n.id} n={n} onPress={handleCardPress} />)}
           </>
         )}
-        {todayFiltered.length === 0 && yesterdayFiltered.length === 0 && (
-          <View style={{ alignItems: "center", paddingTop: 48, paddingBottom: 32 }}>
-            <Text style={{ fontSize: 32, marginBottom: 10 }}>🔔</Text>
-            <Text style={{ fontSize: 14, fontWeight: "700", color: P.navy, marginBottom: 4 }}>No notifications here</Text>
-            <Text style={{ fontSize: 11, color: P.muted }}>Nothing in this category yet</Text>
-          </View>
+        {earlierFiltered.length > 0 && (
+          <>
+            <GroupLabel label="Earlier" />
+            {earlierFiltered.map((n) => <NotifCard key={n.id} n={n} onPress={handleCardPress} />)}
+          </>
+        )}
+        {filtered.length === 0 && (
+          <Reveal>
+            <View style={{ alignItems: "center", paddingTop: 54, paddingHorizontal: 32 }}>
+              <View
+                style={{
+                  width: 56, height: 56, borderRadius: 28, backgroundColor: C.coralBg,
+                  alignItems: "center", justifyContent: "center", marginBottom: 13,
+                }}
+              >
+                <Icon name="notifications" size={26} color={C.coral} />
+              </View>
+              <Text style={{ fontSize: 15, fontFamily: font.bodyBold, color: C.navy, marginBottom: 4 }}>
+                Nothing here
+              </Text>
+              <Text style={{ fontSize: 12, fontFamily: font.bodyMedium, color: C.muted, textAlign: "center" }}>
+                {activeTab === 0 ? "You have no notifications yet." : "Nothing in this category yet."}
+              </Text>
+            </View>
+          </Reveal>
         )}
         <View style={{ height: 16 }} />
       </ScrollView>

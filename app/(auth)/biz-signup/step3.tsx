@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { useStepColors } from "@/theme/stepColors";
 
 const PLANS = [
   {
@@ -48,6 +48,7 @@ const PLANS = [
 ];
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -75,17 +76,18 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupStep3() {
+  const C = useStepColors();
   const router = useRouter();
   const { bizName, categories } = useLocalSearchParams<{ bizName: string; categories: string }>();
   const [selectedPlan, setSelectedPlan] = useState("free");
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 20,
             paddingTop: 30,
             paddingBottom: 24,
@@ -131,7 +133,7 @@ export default function BizSignupStep3() {
                 key={plan.id}
                 onPress={() => setSelectedPlan(plan.id)}
                 style={{
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderRadius: 14,
                   borderWidth: sel ? 2 : 1.5,
                   borderColor: sel ? C.amber : C.border,
@@ -147,7 +149,7 @@ export default function BizSignupStep3() {
                     padding: 12,
                     borderBottomWidth: 1,
                     borderBottomColor: C.border,
-                    backgroundColor: sel ? C.amberLight : "#fff",
+                    backgroundColor: sel ? C.amberLight : C.surface,
                   }}
                 >
                   <Text
@@ -174,7 +176,7 @@ export default function BizSignupStep3() {
                     >
                       <Text
                         style={{
-                          color: f.yes ? C.green : "#B8AFA6",
+                          color: f.yes ? C.green : C.faint,
                           fontWeight: "700",
                         }}
                       >
@@ -214,7 +216,7 @@ export default function BizSignupStep3() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>

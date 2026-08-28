@@ -1,668 +1,364 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { ActivityIndicator, Alert, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import {
+  useApproveMemberMutation,
+  useGetGroupByIdQuery,
+  useLeaveGroupMutation,
+  useRejectMemberMutation,
+  useRemoveGroupMemberMutation,
+  useUpdateMemberRoleMutation,
+} from "@/store/apiSlice";
+import { useAppSelector } from "@/store/hooks";
+import { selectCurrentUser } from "@/store/authSlice";
+import { Icon } from "@/components/ui/Icon";
+import { font } from "@/theme";
+import { useFieldColors } from "./tokens";
+import CachedImage from "@/components/CachedImage";
 
-const MEMBERS_LIST = [
-  {
-    initials: "AM",
-    bg: P.coralBg,
-    color: P.coral,
-    name: "aarav_travels (You)",
-    city: "Delhi",
-    joined: "Jun 10",
-    isYou: true,
-    voteActive: false,
-  },
-  {
-    initials: "RS",
-    bg: P.lilacBg,
-    color: P.lilac,
-    name: "rohan_adventures",
-    city: "Delhi",
-    joined: "Jun 10",
-    isYou: false,
-    voteActive: false,
-  },
-  {
-    initials: "NK",
-    bg: P.blueBg,
-    color: P.blue,
-    name: "neha_k_travels",
-    city: "Mumbai",
-    joined: "Jun 11",
-    isYou: false,
-    voteActive: false,
-  },
-  {
-    initials: "KP",
-    bg: P.redBg,
-    color: P.red,
-    name: "karan.peaks",
-    city: "Bangalore",
-    joined: "Jun 12",
-    isYou: false,
-    voteActive: true,
-  },
-];
 
-const PENDING_REQUESTS = [
-  {
-    initials: "SM",
-    bg: P.blueBg,
-    color: P.blue,
-    name: "saurav_m",
-    city: "Pune · 42 yrs",
-    mismatch: "⚠ Age 42 (criteria: 25–35)",
-    note: "Group can vote to accept",
-  },
-];
+const initialsOf = (name?: string) =>
+  (name ?? "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+
+const fmtJoined = (d?: string) => {
+  if (!d) return "";
+  try {
+    return new Date(d).toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+  } catch {
+    return "";
+  }
+};
+
+function Avatar({ name, url, idx, ring }: { name?: string; url?: string; idx: number; ring?: boolean }) {
+  const C = useFieldColors();
+  const AV_PALETTE = [
+    { bg: C.coralBg, color: C.coral },
+    { bg: C.lilacBg, color: C.lilac },
+    { bg: C.blueBg, color: C.blue },
+    { bg: C.greenBg, color: C.green },
+    { bg: C.amberMid, color: C.amberDark },
+  ];
+  const pal = AV_PALETTE[idx % AV_PALETTE.length];
+  return (
+    <View
+      style={{
+        width: 36, height: 36, borderRadius: 18, backgroundColor: pal.bg,
+        alignItems: "center", justifyContent: "center", overflow: "hidden",
+        borderWidth: ring ? 2 : 0, borderColor: C.coral,
+      }}
+    >
+      {url ? (
+        <CachedImage uri={url} style={{ width: 36, height: 36, borderRadius: 18 }} />
+      ) : (
+        <Text style={{ fontSize: 12, fontWeight: "700", color: pal.color }}>{initialsOf(name)}</Text>
+      )}
+    </View>
+  );
+}
 
 export default function GroupMembersScreen() {
-  const [subView, setSubView] = useState<"members" | "vote">("members");
-  const [voteChoice, setVoteChoice] = useState<"yes" | "no" | null>(null);
+  const C = useFieldColors();
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+
+  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
+  const me = useAppSelector(selectCurrentUser);
+  const myUserId = me?.id ?? "";
+
+  const { data, isLoading, refetch } = useGetGroupByIdQuery(groupId ?? "", { skip: !groupId });
+  const group = data?.data ?? data;
+
+  const [approveMember] = useApproveMemberMutation();
+  const [rejectMember] = useRejectMemberMutation();
+  const [removeMember] = useRemoveGroupMemberMutation();
+  const [updateRole] = useUpdateMemberRoleMutation();
+  const [leaveGroup] = useLeaveGroupMutation();
+
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const [menuFor, setMenuFor] = useState<any | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const allMembers: any[] = Array.isArray(group?.members) ? group.members : [];
+  const activeMembers = useMemo(() => allMembers.filter((m) => m.status === "active"), [allMembers]);
+  const pendingMembers = useMemo(() => allMembers.filter((m) => m.status === "pending"), [allMembers]);
+
+  const iAmCreator = group?.creatorId === myUserId;
+  const myMembership = activeMembers.find((m) => m.userId === myUserId);
+  const iAmAdmin = iAmCreator || myMembership?.role === "admin";
+
+  const tags: string[] = Array.isArray(group?.tags) ? group.tags.filter(Boolean) : [];
+  const groupName = group?.name ?? "Group";
+
+  const run = async (fn: () => Promise<any>, okMsg?: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+      refetch();
+      if (okMsg) Alert.alert("Done", okMsg);
+    } catch (e: any) {
+      Alert.alert("Action failed", e?.data?.error ?? e?.data?.message ?? "Please try again.");
+    } finally {
+      setBusy(false);
+      setMenuFor(null);
+    }
+  };
+
+  const onApprove = (m: any) =>
+    run(() => approveMember({ groupId: groupId!, userId: m.userId }).unwrap());
+  const onReject = (m: any) =>
+    run(() => rejectMember({ groupId: groupId!, userId: m.userId }).unwrap());
+  const onRemove = (m: any) => {
+    Alert.alert("Remove member", `Remove ${m.user?.name ?? "this member"} from the group?`, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: () => run(() => removeMember({ groupId: groupId!, userId: m.userId }).unwrap()) },
+    ]);
+  };
+  const onToggleRole = (m: any) => {
+    const nextRole = m.role === "admin" ? "member" : "admin";
+    run(() => updateRole({ groupId: groupId!, userId: m.userId, role: nextRole }).unwrap());
+  };
+
+  const onLeave = () =>
+    run(async () => {
+      await leaveGroup(groupId!).unwrap();
+      setShowLeaveConfirm(false);
+      // dismiss group-members + group-chat, landing back on the Groups tab
+      router.dismiss(2);
+    });
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.navy} />
+      <StatusBar style="dark" backgroundColor={C.navy} />
       {/* Header */}
-      <View
-        style={{
-          backgroundColor: P.lilac,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
+      <View style={{ backgroundColor: C.lilac, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+          <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-            Group Members
-          </Text>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>Group Members</Text>
           <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.65)" }}>
-            Manali Explorers · {MEMBERS_LIST.length} members
+            {groupName} · {activeMembers.length} members
           </Text>
         </View>
       </View>
 
-      <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Equal membership notice */}
-        <View
-          style={{
-            margin: 14,
-            backgroundColor: P.lilacBg,
-            borderWidth: 1,
-            borderColor: P.lilacLight,
-            borderRadius: 12,
-            padding: 10,
-            flexDirection: "row",
-            gap: 8,
-          }}
-        >
-          <Text style={{ fontSize: 14 }}>⚖️</Text>
-          <Text
-            style={{ fontSize: 10, color: P.lilac, lineHeight: 15, flex: 1 }}
-          >
-            <Text style={{ fontWeight: "700" }}>No admin in this group.</Text>{" "}
-            All members are equal. Removing a member requires a vote — if
-            &gt;50% agree, the member is removed.
-          </Text>
+      {isLoading ? (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.cream }}>
+          <ActivityIndicator color={C.lilac} />
         </View>
+      ) : (
+        <ScrollView style={{ flex: 1, backgroundColor: C.cream }} showsVerticalScrollIndicator={false}>
+          {/* Membership notice */}
+          <View style={{ margin: 14, backgroundColor: C.lilacBg, borderWidth: 1, borderColor: C.lilacLight, borderRadius: 12, padding: 10, flexDirection: "row", gap: 8 }}>
+            <Icon name={iAmAdmin ? "shield" : "reviews"} size={14} color={C.amberDark} weight="fill" />
+            <Text style={{ fontSize: 10, color: C.lilac, lineHeight: 15, flex: 1 }}>
+              {iAmAdmin ? (
+                <>
+                  <Text style={{ fontWeight: "700" }}>You manage this group.</Text> Approve or decline join requests, promote members to admin, and remove members.
+                </>
+              ) : (
+                <>
+                  <Text style={{ fontWeight: "700" }}>You&apos;re a member.</Text> Only group admins can approve requests or remove members.
+                </>
+              )}
+            </Text>
+          </View>
 
-        {/* Auto-joined notice */}
-        <View
-          style={{
-            marginHorizontal: 14,
-            marginBottom: 10,
-            backgroundColor: P.greenBg,
-            borderWidth: 1,
-            borderColor: "#B8E0CF",
-            borderRadius: 12,
-            padding: 10,
-            flexDirection: "row",
-            gap: 8,
-          }}
-        >
-          <Text style={{ fontSize: 14 }}>✅</Text>
-          <Text
-            style={{ fontSize: 10, color: P.green, lineHeight: 15, flex: 1 }}
-          >
-            <Text style={{ fontWeight: "700" }}>3 members auto-joined</Text> —
-            matched criteria (Co-ed · 25–35 · Jun 14–20 · Manali). No approval
-            needed.
-          </Text>
-        </View>
+          {/* Group size notice */}
+          <View style={{ marginHorizontal: 14, marginBottom: 10, backgroundColor: C.amberMid, borderWidth: 1, borderColor: "#E8D5A3", borderRadius: 12, padding: 10, flexDirection: "row", gap: 8 }}>
+            <Icon name="info" size={14} color={C.sky} weight="fill" />
+            <Text style={{ fontSize: 10, color: C.amberDark, lineHeight: 15, flex: 1 }}>
+              <Text style={{ fontWeight: "700" }}>Group size: {activeMembers.length} of {group?.maxMembers ?? 10} members.</Text>{" "}
+              When the group is full, no new members can join unless an admin increases the max size.
+            </Text>
+          </View>
 
-        {/* Group size notice */}
-        <View
-          style={{
-            marginHorizontal: 14,
-            marginBottom: 10,
-            backgroundColor: P.amberMid,
-            borderWidth: 1,
-            borderColor: "#E8D5A3",
-            borderRadius: 12,
-            padding: 10,
-            flexDirection: "row",
-            gap: 8,
-          }}
-        >
-          <Text style={{ fontSize: 14 }}>ℹ️</Text>
-          <Text
-            style={{ fontSize: 10, color: P.amberDark, lineHeight: 15, flex: 1 }}
-          >
-            <Text style={{ fontWeight: "700" }}>Group size: {MEMBERS_LIST.length} of 6 members.</Text>{" "}
-            If the group reaches its limit, no new members can join unless the
-            creator increases the max group size.
-          </Text>
-        </View>
+          {/* Pending join requests */}
+          {pendingMembers.length > 0 && (
+            <View style={{ marginHorizontal: 14, marginBottom: 12 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: C.navy }}>Join Requests</Text>
+                <View style={{ backgroundColor: C.amber, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 9, color: "#fff", fontWeight: "700" }}>{pendingMembers.length}</Text>
+                </View>
+              </View>
+              {pendingMembers.map((req, i) => (
+                <View key={req.id} style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 11, flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <Avatar name={req.user?.name} url={req.user?.avatarUrl} idx={i} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 11, fontWeight: "600", color: C.text }}>{req.user?.username || req.user?.name || "Traveler"}</Text>
+                    <Text style={{ fontSize: 10, color: C.muted }}>{req.user?.city || "India"}</Text>
+                    <Text style={{ fontSize: 9, color: C.muted, marginTop: 2 }}>
+                      {iAmAdmin ? "Approve to add them to the group" : "Waiting for an admin to review"}
+                    </Text>
+                  </View>
+                  {iAmAdmin && (
+                    <View style={{ gap: 6 }}>
+                      <TouchableOpacity disabled={busy} onPress={() => onApprove(req)} style={{ backgroundColor: C.greenBg, borderRadius: 8, padding: 6 }}>
+                        <Icon name="check" size={12} color={C.green} weight="bold" />
+                      </TouchableOpacity>
+                      <TouchableOpacity disabled={busy} onPress={() => onReject(req)} style={{ backgroundColor: C.redBg, borderRadius: 8, padding: 6 }}>
+                        <Icon name="close" size={12} color={C.red} weight="bold" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
 
-        {/* Pending join requests */}
-        {PENDING_REQUESTS.length > 0 && (
+          {/* Members list */}
           <View style={{ marginHorizontal: 14, marginBottom: 12 }}>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginBottom: 8,
-              }}
+            <Text style={{ fontSize: 12, fontWeight: "700", color: C.navy, marginBottom: 8 }}>Members ({activeMembers.length})</Text>
+            <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 14, overflow: "hidden" }}>
+              {activeMembers.map((m, i) => {
+                const isYou = m.userId === myUserId;
+                const isCreator = m.userId === group?.creatorId;
+                const isAdmin = isCreator || m.role === "admin";
+                const canManage = iAmAdmin && !isYou && !isCreator;
+                return (
+                  <View key={m.id} style={{ flexDirection: "row", alignItems: "center", padding: 11, gap: 10, borderBottomWidth: i < activeMembers.length - 1 ? 1 : 0, borderBottomColor: C.cream2 }}>
+                    <Avatar name={m.user?.name} url={m.user?.avatarUrl} idx={i} ring={isCreator} />
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                        <Text style={{ fontSize: 11, fontWeight: "600", color: C.text }}>{m.user?.username || m.user?.name || "Traveler"}</Text>
+                        {isCreator ? (
+                          <View style={{ backgroundColor: C.coralBg, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 }}>
+                            <Text style={{ fontSize: 8, fontWeight: "700", color: C.coral }}>OWNER</Text>
+                          </View>
+                        ) : isAdmin ? (
+                          <View style={{ backgroundColor: C.lilacBg, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 }}>
+                            <Text style={{ fontSize: 8, fontWeight: "700", color: C.lilac }}>ADMIN</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                      <Text style={{ fontSize: 10, color: C.muted }}>
+                        {(m.user?.city || "India")} · Joined {fmtJoined(m.joinedAt)}
+                      </Text>
+                    </View>
+                    {isYou ? (
+                      <View style={{ backgroundColor: C.cream2, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 }}>
+                        <Text style={{ fontSize: 9, color: C.muted }}>You</Text>
+                      </View>
+                    ) : (
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            router.push({
+                              pathname: "/(app)/personal/p2p-chat" as any,
+                              params: { userId: m.userId, name: m.user?.name || m.user?.username || "Traveller" },
+                            })
+                          }
+                          style={{ backgroundColor: C.cream2, borderRadius: 8, padding: 5 }}
+                        >
+                          <Icon name="chats" size={13} color={C.muted} weight="fill" />
+                        </TouchableOpacity>
+                        {canManage ? (
+                          <TouchableOpacity onPress={() => setMenuFor(m)} style={{ backgroundColor: C.cream2, borderRadius: 8, padding: 5 }}>
+                            <Text style={{ fontSize: 10, color: C.muted }}>⋯</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+              {activeMembers.length === 0 && (
+                <View style={{ padding: 16, alignItems: "center" }}>
+                  <Text style={{ fontSize: 11, color: C.muted }}>No members yet.</Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Group criteria */}
+          {tags.length > 0 && (
+            <View style={{ marginHorizontal: 14, marginBottom: 8 }}>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: C.navy, marginBottom: 6 }}>Group Criteria</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                {tags.map((c) => (
+                  <View key={c} style={{ backgroundColor: C.lilacBg, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: C.lilacLight }}>
+                    <Text style={{ fontSize: 10, color: C.lilac }}>{c}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Invite + Leave */}
+          <View style={{ marginHorizontal: 14, marginBottom: 8, gap: 8, marginTop: 6 }}>
+            <TouchableOpacity
+              onPress={() => router.push({ pathname: "/(app)/personal/group-invite" as any, params: { groupId } })}
+              style={{ backgroundColor: C.lilacBg, borderWidth: 1.5, borderColor: C.lilacLight, borderRadius: 12, padding: 11, alignItems: "center" }}
             >
-              <Text style={{ fontSize: 12, fontWeight: "700", color: P.navy }}>
-                Join Requests
+              <Text style={{ fontSize: 12, fontWeight: "600", color: C.lilac }}>+ Invite Friends</Text>
+            </TouchableOpacity>
+            {!iAmCreator && (
+              <TouchableOpacity onPress={() => setShowLeaveConfirm(true)} style={{ backgroundColor: C.redBg, borderRadius: 12, padding: 11, alignItems: "center" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Icon name="signout" size={13} color={C.red} weight="fill" />
+                  <Text style={{ fontSize: 12.5, fontFamily: font.bodyBold, color: C.red }}>Leave group</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+            {iAmCreator && (
+              <Text style={{ fontSize: 9, color: C.muted, textAlign: "center" }}>
+                You&apos;re the group owner. Transfer ownership by promoting another member, then you can leave.
               </Text>
-              <View
-                style={{
-                  backgroundColor: P.amber,
-                  borderRadius: 20,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2,
-                }}
-              >
-                <Text style={{ fontSize: 9, color: "#fff", fontWeight: "700" }}>
-                  {PENDING_REQUESTS.length}
-                </Text>
-              </View>
-            </View>
-            {PENDING_REQUESTS.map((req) => (
-              <View
-                key={req.name}
-                style={{
-                  backgroundColor: "#fff",
-                  borderWidth: 1.5,
-                  borderColor: P.border,
-                  borderRadius: 12,
-                  padding: 11,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 10,
-                }}
-              >
-                <View
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 18,
-                    backgroundColor: req.bg,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: "700",
-                      color: req.color,
-                    }}
-                  >
-                    {req.initials}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{ fontSize: 11, fontWeight: "600", color: P.text }}
-                  >
-                    {req.name}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: P.muted }}>
-                    {req.city}
-                  </Text>
-                  <View
-                    style={{
-                      backgroundColor: P.redBg,
-                      borderRadius: 6,
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                      alignSelf: "flex-start",
-                      marginTop: 3,
-                    }}
-                  >
-                    <Text style={{ fontSize: 9, color: P.red }}>
-                      {req.mismatch}
-                    </Text>
-                  </View>
-                  <Text style={{ fontSize: 9, color: P.muted, marginTop: 2 }}>
-                    {req.note}
-                  </Text>
-                </View>
-                <View style={{ gap: 6 }}>
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: P.greenBg,
-                      borderRadius: 8,
-                      padding: 6,
-                    }}
-                  >
-                    <Text style={{ fontSize: 12, color: P.green }}>✓</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: P.redBg,
-                      borderRadius: 8,
-                      padding: 6,
-                    }}
-                  >
-                    <Text style={{ fontSize: 12, color: P.red }}>✕</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ))}
+            )}
           </View>
-        )}
+          <View style={{ height: 20 }} />
+        </ScrollView>
+      )}
 
-        {/* Members list */}
-        <View style={{ marginHorizontal: 14, marginBottom: 12 }}>
-          <Text
-            style={{
-              fontSize: 12,
-              fontWeight: "700",
-              color: P.navy,
-              marginBottom: 8,
-            }}
-          >
-            Members ({MEMBERS_LIST.length})
-          </Text>
-          <View
-            style={{
-              backgroundColor: "#fff",
-              borderWidth: 1.5,
-              borderColor: P.border,
-              borderRadius: 14,
-              overflow: "hidden",
-            }}
-          >
-            {MEMBERS_LIST.map((m, i) => (
-              <View
-                key={m.name}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  padding: 11,
-                  gap: 10,
-                  borderBottomWidth: i < MEMBERS_LIST.length - 1 ? 1 : 0,
-                  borderBottomColor: P.cream2,
-                  backgroundColor: m.voteActive ? P.redBg : "#fff",
-                }}
-              >
-                <View
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 18,
-                    backgroundColor: m.bg,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderWidth: m.voteActive ? 2 : 0,
-                    borderColor: P.red,
-                  }}
-                >
-                  <Text
-                    style={{ fontSize: 12, fontWeight: "700", color: m.color }}
-                  >
-                    {m.initials}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{ fontSize: 11, fontWeight: "600", color: P.text }}
-                  >
-                    {m.name}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      color: m.voteActive ? P.red : P.muted,
-                    }}
-                  >
-                    {m.voteActive
-                      ? "⚠ Vote to remove active (3 of 4 voted)"
-                      : `${m.city} · Joined ${m.joined}`}
-                  </Text>
-                </View>
-                {m.isYou ? (
-                  <View
-                    style={{
-                      backgroundColor: P.cream2,
-                      borderRadius: 20,
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                    }}
-                  >
-                    <Text style={{ fontSize: 9, color: P.muted }}>You</Text>
-                  </View>
-                ) : m.voteActive ? (
-                  <TouchableOpacity
-                    onPress={() => setSubView("vote")}
-                    style={{
-                      backgroundColor: P.redBg,
-                      borderWidth: 1,
-                      borderColor: P.red,
-                      borderRadius: 8,
-                      paddingHorizontal: 8,
-                      paddingVertical: 4,
-                    }}
-                  >
-                    <Text
-                      style={{ fontSize: 9, color: P.red, fontWeight: "600" }}
-                    >
-                      View vote
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View style={{ flexDirection: "row", gap: 5 }}>
-                    <TouchableOpacity
-                      style={{
-                        backgroundColor: P.blueBg,
-                        borderRadius: 8,
-                        padding: 5,
-                      }}
-                    >
-                      <Text style={{ fontSize: 10, color: P.blue }}>💬</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={{
-                        backgroundColor: P.cream2,
-                        borderRadius: 8,
-                        padding: 5,
-                      }}
-                    >
-                      <Text style={{ fontSize: 10, color: P.muted }}>⋯</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Vote sub-view (secondary flow inlined) */}
-        {subView === "vote" && (
-          <View
-            style={{
-              marginHorizontal: 14,
-              marginBottom: 12,
-              backgroundColor: "#fff",
-              borderWidth: 1.5,
-              borderColor: P.redBg,
-              borderRadius: 14,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                backgroundColor: P.redBg,
-                padding: 10,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <Text style={{ fontSize: 16 }}>🗳️</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, fontWeight: "700", color: P.red }}>
-                  Vote to remove karan.peaks
-                </Text>
-                <Text style={{ fontSize: 9, color: P.muted }}>
-                  Raised by rohan_adventures
-                </Text>
-              </View>
-            </View>
-            <View style={{ padding: 12 }}>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "600",
-                  color: P.text,
-                  marginBottom: 6,
-                }}
-              >
-                Vote progress
-              </Text>
-              <View
-                style={{
-                  height: 6,
-                  backgroundColor: P.cream2,
-                  borderRadius: 3,
-                  overflow: "hidden",
-                  marginBottom: 4,
-                }}
-              >
-                <View
-                  style={{
-                    width: "50%",
-                    height: "100%",
-                    backgroundColor: P.red,
-                    borderRadius: 3,
-                  }}
-                />
-              </View>
-              <Text style={{ fontSize: 10, color: P.muted, marginBottom: 10 }}>
-                3 of 6 members voted · 1 more needed
-              </Text>
-              <Text
-                style={{
-                  fontSize: 9,
-                  color: P.muted,
-                  marginBottom: 8,
-                  fontStyle: "italic",
-                  textAlign: "center",
-                }}
-              >
-                🔒 Votes are anonymous
-              </Text>
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "700",
-                  color: P.navy,
-                  marginBottom: 8,
-                }}
-              >
-                Your vote
-              </Text>
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                <TouchableOpacity
-                  onPress={() => setVoteChoice("yes")}
-                  style={{
-                    flex: 1,
-                    padding: 10,
-                    borderRadius: 10,
-                    alignItems: "center",
-                    backgroundColor: voteChoice === "yes" ? P.red : P.redBg,
-                    borderWidth: 1.5,
-                    borderColor: P.red,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontWeight: "700",
-                      color: voteChoice === "yes" ? "#fff" : P.red,
-                    }}
-                  >
-                    ✕ Remove
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setVoteChoice("no")}
-                  style={{
-                    flex: 1,
-                    padding: 10,
-                    borderRadius: 10,
-                    alignItems: "center",
-                    backgroundColor: voteChoice === "no" ? P.green : P.greenBg,
-                    borderWidth: 1.5,
-                    borderColor: P.green,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontWeight: "700",
-                      color: voteChoice === "no" ? "#fff" : P.green,
-                    }}
-                  >
-                    ✓ Keep
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* Group criteria */}
-        <View style={{ marginHorizontal: 14, marginBottom: 8 }}>
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: "700",
-              color: P.navy,
-              marginBottom: 6,
-            }}
-          >
-            Group Criteria
-          </Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            {["Co-ed", "25–35", "🏔️ Manali", "Max 6", "Jun 14–20"].map((c) => (
-              <View
-                key={c}
-                style={{
-                  backgroundColor: P.lilacBg,
-                  borderRadius: 20,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  borderWidth: 1,
-                  borderColor: P.lilacLight,
-                }}
-              >
-                <Text style={{ fontSize: 10, color: P.lilac }}>{c}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Invite + Leave */}
-        <View style={{ marginHorizontal: 14, marginBottom: 8, gap: 8 }}>
-          <TouchableOpacity
-            onPress={() => router.push("/(app)/personal/group-invite")}
-            style={{
-              backgroundColor: P.lilacBg,
-              borderWidth: 1.5,
-              borderColor: P.lilacLight,
-              borderRadius: 12,
-              padding: 11,
-              alignItems: "center",
-            }}
-          >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: P.lilac }}>
-              + Invite Friends
+      {/* Per-member admin action sheet */}
+      <Modal visible={!!menuFor} transparent animationType="fade" onRequestClose={() => setMenuFor(null)}>
+        <TouchableOpacity activeOpacity={1} onPress={() => setMenuFor(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
+          <View style={{ backgroundColor: "#fff", borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, paddingBottom: 28 }}>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: C.navy, marginBottom: 4 }}>
+              {menuFor?.user?.username || menuFor?.user?.name}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setShowLeaveConfirm(true)}
-            style={{
-              backgroundColor: P.redBg,
-              borderRadius: 12,
-              padding: 11,
-              alignItems: "center",
-            }}
-          >
-            <Text style={{ fontSize: 12, fontWeight: "600", color: P.red }}>
-              🚪 Leave Group
-            </Text>
-          </TouchableOpacity>
-          <Text style={{ fontSize: 9, color: P.muted, textAlign: "center" }}>
-            Removal of a member requires &gt;50% group vote.
-          </Text>
-        </View>
-        <View style={{ height: 20 }} />
-      </ScrollView>
+            <Text style={{ fontSize: 11, color: C.muted, marginBottom: 14 }}>Manage this member</Text>
+            <TouchableOpacity disabled={busy} onPress={() => onToggleRole(menuFor)} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.cream2 }}>
+              <Text style={{ fontSize: 13, color: C.lilac, fontWeight: "600" }}>
+                {menuFor?.role === "admin" ? "Demote to member" : "Promote to admin"}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity disabled={busy} onPress={() => onRemove(menuFor)} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.cream2 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+                <Icon name="signout" size={13} color={C.red} weight="fill" />
+                <Text style={{ fontSize: 13, fontFamily: font.bodyBold, color: C.red }}>Remove from group</Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setMenuFor(null)} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.cream2, alignItems: "center" }}>
+              <Text style={{ fontSize: 13, color: C.muted }}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
-      {/* Leave group confirmation + re-join options modal */}
+      {/* Leave group confirmation modal */}
       <Modal visible={showLeaveConfirm} transparent animationType="fade" onRequestClose={() => setShowLeaveConfirm(false)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <View style={{ backgroundColor: "#fff", borderRadius: 18, padding: 20, width: "100%" }}>
-            <Text style={{ fontSize: 20, textAlign: "center", marginBottom: 8 }}>🚪</Text>
-            <Text style={{ fontSize: 14, fontWeight: "700", color: P.navy, marginBottom: 6, textAlign: "center" }}>
-              Leave Manali Explorers?
-            </Text>
-            <Text style={{ fontSize: 12, color: P.muted, marginBottom: 14, lineHeight: 17, textAlign: "center" }}>
-              You will lose access to the group chat, shared expenses, and photos.
-            </Text>
-
-            {/* Re-join options info */}
-            <View style={{ backgroundColor: P.lilacBg, borderRadius: 12, padding: 12, marginBottom: 16, gap: 8 }}>
-              <Text style={{ fontSize: 11, fontWeight: "700", color: P.lilac, marginBottom: 2 }}>Want to re-join later?</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: P.lilac, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 12, color: "#fff" }}>⚡</Text>
-                </View>
-                <Text style={{ fontSize: 11, color: P.navy, flex: 1 }}>
-                  <Text style={{ fontWeight: "600" }}>Auto-join</Text> — re-join from Groups tab if your criteria still match
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: P.navy, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 11, color: "#fff" }}>🔒</Text>
-                </View>
-                <Text style={{ fontSize: 11, color: P.navy, flex: 1 }}>
-                  <Text style={{ fontWeight: "600" }}>Enter Group ID</Text> — ask a member for the group ID and re-join directly
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: P.amber, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 12, color: "#fff" }}>✋</Text>
-                </View>
-                <Text style={{ fontSize: 11, color: P.navy, flex: 1 }}>
-                  <Text style={{ fontWeight: "600" }}>Request to join</Text> — if the group settings change, request and the group votes
-                </Text>
-              </View>
+            <View style={{ alignSelf: "center", width: 44, height: 44, borderRadius: 22, backgroundColor: C.redBg, alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+              <Icon name="signout" size={20} color={C.red} weight="fill" />
             </View>
-
+            <Text style={{ fontSize: 14, fontWeight: "700", color: C.navy, marginBottom: 6, textAlign: "center" }}>
+              Leave {groupName}?
+            </Text>
+            <Text style={{ fontSize: 12, color: C.muted, marginBottom: 16, lineHeight: 17, textAlign: "center" }}>
+              You will lose access to the group chat, shared expenses, and photos. You can re-join later from the Groups tab or with the group ID.
+            </Text>
             <View style={{ flexDirection: "row", gap: 10 }}>
-              <TouchableOpacity
-                onPress={() => setShowLeaveConfirm(false)}
-                style={{ flex: 1, padding: 11, borderRadius: 10, backgroundColor: P.cream2, alignItems: "center" }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: "600", color: P.muted }}>Stay</Text>
+              <TouchableOpacity onPress={() => setShowLeaveConfirm(false)} style={{ flex: 1, padding: 11, borderRadius: 10, backgroundColor: C.cream2, alignItems: "center" }}>
+                <Text style={{ fontSize: 12, fontWeight: "600", color: C.muted }}>Stay</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  setShowLeaveConfirm(false);
-                  // dismiss group-members + group-chat, landing back on the Groups tab
-                  router.dismiss(2);
-                }}
-                style={{ flex: 1, padding: 11, borderRadius: 10, backgroundColor: P.red, alignItems: "center" }}
-              >
+              <TouchableOpacity disabled={busy} onPress={onLeave} style={{ flex: 1, padding: 11, borderRadius: 10, backgroundColor: C.red, alignItems: "center" }}>
                 <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>Leave Group</Text>
               </TouchableOpacity>
             </View>

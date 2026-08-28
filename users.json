@@ -1,0 +1,27 @@
+[
+  {
+    "id": "uuid-1a2b-3c4d",
+    "name": "Aarav Sharma",
+    "email": "aarav@gst.com",
+    "phone": "+91 98100 11111",
+    "type": "personal",
+    "deviceId": "expo-device-token-abc123",
+    "isActive": true,
+    "avatarUrl": "https://cdn.example.com/avatars/aarav.jpg",
+    "businessName": "",
+    "createdAt": "2025-01-10T08:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  },
+  {
+    "id": "uuid-biz-001",
+    "name": "Rajiv Thakur",
+    "email": "himalayan@gst.com",
+    "phone": "+91 94100 10001",
+    "type": "business",
+    "isActive": true,
+    "avatarUrl": "",
+    "businessName": "Himalayan Ventures",
+    "createdAt": "2025-01-10T08:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  }
+]

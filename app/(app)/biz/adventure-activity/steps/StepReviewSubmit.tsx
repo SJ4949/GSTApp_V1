@@ -1,23 +1,20 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { Switch } from "react-native";
+import { PLACEHOLDER_LISTING_ID } from "../../constants/listingId";
 import { ScrollView, Text, View } from "react-native";
 import { LEGAL_AGREEMENTS_ADV, OPERATOR_DOCS } from "../constants";
 import { useAAForm } from "../form/AdventureActivityFormik";
+import { useStepColors } from "@/theme/stepColors";
 
-const C = {
-  violetMid: "#5B2D9E", violetLight: "#EEE8FA", violetPale: "#D4C2F0",
-  border: "#DDD5EE", muted: "#6E6880", text: "#1C2B3A", cream2: "#EDE8F5",
-  blue: "#1565C0", blueBg: "#E8F1FB",
-  amber: "#E8A04A", amberLight: "#FDF8F1",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-};
-
-const OPERATOR_ID = "ADV-IN-07231-SK";
+const OPERATOR_ID = PLACEHOLDER_LISTING_ID.adventure;
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginTop: 14, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border }}>{label}</Text>;
 }
 
 function SummaryRow({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
       <Text style={{ fontSize: 11, color: C.muted }}>{label}</Text>
@@ -27,6 +24,7 @@ function SummaryRow({ label, value, valueColor }: { label: string; value: string
 }
 
 export default function StepReviewSubmit() {
+  const C = useStepColors();
   const { values, setFieldValue, setField } = useAAForm();
 
   const mandatory = OPERATOR_DOCS.filter((d) => d.mandatory);
@@ -45,15 +43,15 @@ export default function StepReviewSubmit() {
     <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
 
       {/* Operator preview card */}
-      <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 14 }}>
-        <View style={{ height: 90, backgroundColor: "#C8C8E8", alignItems: "center", justifyContent: "center", position: "relative" }}>
+      <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 14 }}>
+        <View style={{ height: 90, backgroundColor: C.glass, alignItems: "center", justifyContent: "center", position: "relative" }}>
           <Text style={{ fontSize: 36 }}>🪂</Text>
           <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.violetMid, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 3 }}>
             <Text style={{ color: "#fff", fontSize: 9, fontWeight: "700" }}>✓ VERIFIED READY</Text>
           </View>
         </View>
         {/* Avatar */}
-        <View style={{ position: "absolute", top: 60, left: 16, width: 60, height: 60, borderRadius: 30, backgroundColor: C.violetMid, borderWidth: 3, borderColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+        <View style={{ position: "absolute", top: 60, left: 16, width: 60, height: 60, borderRadius: 30, backgroundColor: C.violetMid, borderWidth: 3, borderColor: C.surface, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontSize: 22 }}>🧗</Text>
         </View>
         <View style={{ paddingTop: 38, paddingHorizontal: 14, paddingBottom: 14 }}>
@@ -92,8 +90,8 @@ export default function StepReviewSubmit() {
           <SectionLabel label={`Activities listed (${values.activities.length})`} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             {values.activities.map((act) => (
-              <View key={act.id} style={{ flex: 1, minWidth: "28%", backgroundColor: "#fff", borderWidth: 1.5, borderColor: act.status === "draft" ? C.amber : C.green, borderRadius: 12, padding: 8, alignItems: "center" }}>
-                <Text style={{ fontSize: 18, marginBottom: 2 }}>{act.emoji}</Text>
+              <View key={act.id} style={{ flex: 1, minWidth: "28%", backgroundColor: C.surface, borderWidth: 1.5, borderColor: act.status === "draft" ? C.amber : C.green, borderRadius: 12, padding: 8, alignItems: "center" }}>
+                <DataIcon glyph={act.emoji} size={18} color={C.blue} />
                 <Text style={{ fontSize: 10, fontWeight: "600", color: C.text }}>{act.name.split("—")[0].trim()}</Text>
                 <Text style={{ fontSize: 9, fontWeight: "600", color: act.status === "draft" ? C.amber : C.green, marginTop: 2 }}>{act.status === "draft" ? "⚠️ Draft" : "🟢 Ready"}</Text>
               </View>
@@ -104,7 +102,7 @@ export default function StepReviewSubmit() {
 
       {/* Summary checklist */}
       <SectionLabel label="Onboarding summary" />
-      <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 14, padding: 14, marginBottom: 12 }}>
+      <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 14, padding: 14, marginBottom: 12 }}>
         <SummaryRow label="Operator ID" value={OPERATOR_ID} valueColor={C.violetMid} />
         <SummaryRow label="Brand name" value={values.brandName || "—"} />
         <SummaryRow label="Operator type" value={values.operatorType} />
@@ -128,12 +126,12 @@ export default function StepReviewSubmit() {
       {/* Legal agreements — 6 toggles */}
       <SectionLabel label="Legal agreements *" />
       {LEGAL_AGREEMENTS_ADV.map((agreement) => (
-        <View key={agreement.key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+        <View key={agreement.key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
           <View style={{ flex: 1, marginRight: 10 }}>
             <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{agreement.label}</Text>
             <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{agreement.desc}</Text>
           </View>
-          <Switch value={legalValues[agreement.key] ?? false} onValueChange={(v) => setField(agreement.key, v)} trackColor={{ false: "#C4BDD8", true: C.violetMid }} thumbColor="#fff" />
+          <Switch value={legalValues[agreement.key] ?? false} onValueChange={(v) => setField(agreement.key, v)} trackColor={{ false: C.border, true: C.violetMid }} thumbColor="#fff" />
         </View>
       ))}
 

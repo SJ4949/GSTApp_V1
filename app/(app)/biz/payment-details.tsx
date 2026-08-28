@@ -1,75 +1,68 @@
+import { Field, LinkRow, NoteCard, SectionLabel } from "@/components/ui/FormKit";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Icon } from "@/components/ui/Icon";
+import { NeonButton } from "@/components/ui/NeonButton";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
 export default function PaymentDetailsScreen() {
   const router = useRouter();
-  const [gst, setGst] = useState("29ABCDE1234F1Z5");
-  const [pan, setPan] = useState("ABCDE1234F");
+  const { t } = useTheme();
+  const [gst, setGst] = useState("");
+  const [pan, setPan] = useState("");
+  const [upi, setUpi] = useState("");
+  const { data: profileData } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
+
+  // Hydrate saved values from settings.paymentDetails.
+  useEffect(() => {
+    const pd = profileData?.data?.settings?.paymentDetails;
+    if (!pd) return;
+    if (pd.gst != null) setGst(pd.gst);
+    if (pd.pan != null) setPan(pd.pan);
+    if (pd.upi != null) setUpi(pd.upi);
+  }, [profileData]);
+
+  // The GST/PAN inputs have no Save button — persist when editing ends.
+  function persist() {
+    updateProfile({ settings: { paymentDetails: { gst, pan, upi } } });
+  }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View
-          style={{
-            backgroundColor: C.navy,
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            paddingBottom: 18,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-            </TouchableOpacity>
-            <View>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-                Payment Details
-              </Text>
-              <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-                UPI, bank account & GST
-              </Text>
-            </View>
-          </View>
-        </View>
+        <ScreenHeader
+          title="Payment Details"
+          subtitle="UPI, bank account & GST"
+          onBack={() => router.back()}
+        />
 
-        <View
-          style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 14 }}
-        >
-          {/* Bank Account section */}
-          <Text style={secDiv}>Bank Account</Text>
-          <View style={{ borderRadius: 16, padding: 0, marginBottom: 0 }}>
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24, paddingTop: 14 }}>
+          {/* ── Bank account card — stays slate in both modes, like a real card ── */}
+          <Reveal>
+            <SectionLabel>Bank Account</SectionLabel>
             <View
               style={{
-                backgroundColor: C.navy,
-                borderRadius: 16,
+                backgroundColor: "#121A2E",
+                borderWidth: 1,
+                borderColor: "rgba(151,178,255,0.14)",
+                borderRadius: radius.xl,
                 padding: 16,
                 marginBottom: 12,
+                overflow: "hidden",
               }}
             >
               <View
@@ -77,269 +70,149 @@ export default function PaymentDetailsScreen() {
                   position: "absolute",
                   top: -20,
                   right: -20,
-                  width: 80,
-                  height: 80,
-                  borderRadius: 40,
-                  backgroundColor: "rgba(232,160,74,0.1)",
+                  width: 90,
+                  height: 90,
+                  borderRadius: 45,
+                  backgroundColor: "rgba(79,217,232,0.1)",
                 }}
               />
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "600",
-                  color: "rgba(255,255,255,0.5)",
-                  marginBottom: 4,
-                }}
-              >
-                State Bank of India
+              <Text style={{ fontSize: 10, fontFamily: font.bodySemi, color: "#8EA0BE", marginBottom: 4 }}>
+                {profileData?.data?.settings?.paymentDetails?.bankName || "Bank Account"}
               </Text>
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: "600",
-                  color: "#fff",
-                  marginBottom: 8,
-                }}
-              >
-                Himalayan Ventures Pvt Ltd
+              <Text style={{ fontSize: 14, fontFamily: font.displaySemi, color: "#E9EEF9", marginBottom: 8 }}>
+                {profileData?.data?.businessName || profileData?.data?.name || "Add bank account"}
               </Text>
               <Text
                 style={{
                   fontSize: 12,
-                  color: "rgba(255,255,255,0.7)",
+                  fontFamily: font.bodyMedium,
+                  color: "rgba(233,238,249,0.75)",
                   letterSpacing: 2,
                   marginBottom: 8,
+                  fontVariant: ["tabular-nums"],
                 }}
               >
-                •••• •••• •••• 8823
+                {profileData?.data?.settings?.paymentDetails?.accountLast4 ? `•••• •••• •••• ${profileData.data.settings.paymentDetails.accountLast4}` : "•••• •••• •••• ••••"}
               </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                }}
-              >
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <View>
-                  <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>
-                    IFSC
-                  </Text>
-                  <Text
-                    style={{ fontSize: 11, color: "#fff", fontWeight: "500" }}
-                  >
-                    SBIN0001234
+                  <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: "#5C6B88" }}>IFSC</Text>
+                  <Text style={{ fontSize: 11, fontFamily: font.bodySemi, color: "#E9EEF9" }}>
+                    {profileData?.data?.settings?.paymentDetails?.ifsc || "—"}
                   </Text>
                 </View>
                 <View>
-                  <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.4)" }}>
+                  <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: "#5C6B88" }}>
                     Account Type
                   </Text>
-                  <Text
-                    style={{ fontSize: 11, color: "#fff", fontWeight: "500" }}
-                  >
+                  <Text style={{ fontSize: 11, fontFamily: font.bodySemi, color: "#E9EEF9" }}>
                     Current
                   </Text>
                 </View>
               </View>
             </View>
-          </View>
 
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
-            <TouchableOpacity
-              onPress={() =>
-                Alert.alert("OTP Required", "Enter OTP to edit bank details.")
-              }
-              style={{
-                flex: 1,
-                borderWidth: 1.5,
-                borderColor: C.border,
-                borderRadius: 10,
-                padding: 10,
-                alignItems: "center",
-              }}
-            >
-              <Text
-                style={{ fontSize: 10, fontWeight: "500", color: "#5A5050" }}
-              >
-                Edit Account
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() =>
-                Alert.alert(
-                  "Remove",
-                  "Are you sure you want to remove this account?",
-                  [
-                    { text: "Cancel" },
-                    { text: "Remove", style: "destructive" },
-                  ],
-                )
-              }
-              style={{
-                flex: 1,
-                backgroundColor: C.redBg,
-                borderWidth: 1,
-                borderColor: "#F0B8B4",
-                borderRadius: 10,
-                padding: 10,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontSize: 10, fontWeight: "600", color: C.red }}>
-                Remove
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View
-            style={{
-              backgroundColor: C.amberLight,
-              borderLeftWidth: 3,
-              borderLeftColor: C.amber,
-              borderRadius: 8,
-              padding: 10,
-              flexDirection: "row",
-              gap: 8,
-              marginBottom: 14,
-            }}
-          >
-            <Text style={{ fontSize: 13 }}>🔒</Text>
-            <Text
-              style={{
-                fontSize: 10,
-                color: "#8B6A3A",
-                flex: 1,
-                lineHeight: 15,
-              }}
-            >
-              Editing bank details requires OTP verification. Changes apply to
-              future payouts only.
-            </Text>
-          </View>
-
-          {/* UPI */}
-          <Text style={secDiv}>UPI</Text>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              backgroundColor: "#fff",
-              borderWidth: 1.5,
-              borderColor: C.border,
-              borderRadius: 10,
-              padding: 11,
-              marginBottom: 14,
-            }}
-          >
-            <Text style={{ fontSize: 18 }}>📲</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>
-                himalayanventures@okaxis
-              </Text>
-              <Text style={{ fontSize: 10, color: C.muted }}>
-                Primary UPI ID
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() =>
-                Alert.alert("Edit UPI", "Enter your new UPI ID.", [
-                  { text: "OK" },
-                ])
-              }
-            >
-              <Text style={{ fontSize: 11, color: C.amber, fontWeight: "600" }}>
-                Edit
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* GST / Tax */}
-          <Text style={secDiv}>GST / Tax Info</Text>
-          <View style={{ marginBottom: 11 }}>
-            <Text style={lblStyle}>
-              GST Number{" "}
-              <Text
+            <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+              <TouchableOpacity
+                onPress={() => Alert.alert("OTP Required", "Enter OTP to edit bank details.")}
                 style={{
-                  color: "#B8AFA6",
-                  fontWeight: "400",
-                  textTransform: "none",
+                  flex: 1,
+                  borderWidth: 1.5,
+                  borderColor: t.line,
+                  borderRadius: radius.md,
+                  padding: 10,
+                  alignItems: "center",
                 }}
               >
-                (if applicable)
-              </Text>
-            </Text>
-            <TextInput
+                <Text style={{ fontSize: 10.5, fontFamily: font.bodySemi, color: t.muted }}>
+                  Edit Account
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() =>
+                  Alert.alert("Remove", "Are you sure you want to remove this account?", [
+                    { text: "Cancel" },
+                    { text: "Remove", style: "destructive" },
+                  ])
+                }
+                style={{
+                  flex: 1,
+                  backgroundColor: t.badDim,
+                  borderWidth: 1,
+                  borderColor: t.bad,
+                  borderRadius: radius.md,
+                  padding: 10,
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontSize: 10.5, fontFamily: font.bodyBold, color: t.bad }}>
+                  Remove
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <NoteCard tone="warm" icon="lock">
+              Editing bank details requires OTP verification. Changes apply to future payouts only.
+            </NoteCard>
+          </Reveal>
+
+          {/* ── UPI ── */}
+          <Reveal delay={motion.stagger}>
+            <SectionLabel>UPI</SectionLabel>
+            <LinkRow
+              icon="phone"
+              label="Primary UPI ID"
+              value={upi}
+              actionLabel="Edit"
+              onPress={() => Alert.alert("Edit UPI", "Enter your new UPI ID.", [{ text: "OK" }])}
+            />
+          </Reveal>
+
+          {/* ── GST / Tax ── */}
+          <Reveal delay={motion.stagger * 1.5}>
+            <SectionLabel>GST / Tax Info</SectionLabel>
+            <Field
+              label="GST Number"
+              hint="Optional — only if your business is GST-registered"
               value={gst}
               onChangeText={setGst}
-              style={inpStyle}
+              onEndEditing={persist}
               autoCapitalize="characters"
             />
-          </View>
-          <View style={{ marginBottom: 14 }}>
-            <Text style={lblStyle}>
-              PAN Number <Text style={{ color: C.amber }}>*</Text>
-            </Text>
-            <TextInput
+            <Field
+              label="PAN Number"
+              required
               value={pan}
               onChangeText={setPan}
-              style={inpStyle}
+              onEndEditing={persist}
               autoCapitalize="characters"
             />
-          </View>
 
-          <TouchableOpacity
-            style={{
-              backgroundColor: C.navy,
-              borderRadius: 10,
-              padding: 12,
-              alignItems: "center",
-              marginBottom: 8,
-            }}
-            onPress={() =>
-              Alert.alert(
-                "Download",
-                "TDS Certificate for FY 2025–26 will be downloaded.",
-              )
-            }
-          >
-            <Text style={{ fontSize: 11, fontWeight: "600", color: "#fff" }}>
-              📄 Download TDS Certificate (FY 2025–26)
-            </Text>
-          </TouchableOpacity>
+            <PressableScale
+              onPress={() =>
+                Alert.alert("Download", "TDS Certificate for FY 2025–26 will be downloaded.")
+              }
+            >
+              <GlassCard
+                padded={false}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  padding: 12,
+                  marginTop: 4,
+                }}
+              >
+                <Icon name="file" size={15} color={t.accent} />
+                <Text style={{ fontSize: 11, fontFamily: font.bodyBold, color: t.accent }}>
+                  Download TDS Certificate (FY 2025–26)
+                </Text>
+              </GlassCard>
+            </PressableScale>
+          </Reveal>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const secDiv = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 8,
-  marginTop: 4,
-  paddingBottom: 4,
-  borderBottomWidth: 1,
-  borderBottomColor: C.border,
-} as any;
-const lblStyle = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 4,
-};
-const inpStyle = {
-  backgroundColor: "#fff",
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  paddingHorizontal: 12,
-  paddingVertical: 9,
-  fontSize: 12,
-  color: C.text,
-  minHeight: 36,
-};

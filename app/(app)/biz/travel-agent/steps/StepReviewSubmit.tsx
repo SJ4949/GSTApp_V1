@@ -1,23 +1,19 @@
 import { Switch } from "react-native";
+import { PLACEHOLDER_LISTING_ID } from "../../constants/listingId";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { AGENT_DOCS, LEGAL_AGREEMENTS } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
+import { useStepColors } from "@/theme/stepColors";
 
-const C = {
-  teal: "#0D7377", tealBg: "#E0F4F4", tealAccent: "#4DD9DC",
-  border: "#E8E0D5", muted: "#8B8078", text: "#1C2B3A",
-  cream2: "#F4EFE8", blue: "#1565C0", blueBg: "#E8F1FB",
-  amber: "#E8A04A", amberLight: "#FDF8F1", amberMid: "#FDF0DC",
-  green: "#1B7A55", greenBg: "#EAF6F1", red: "#C0392B",
-};
-
-const AGENT_ID = "AGT-IN-20489-RK";
+const AGENT_ID = PLACEHOLDER_LISTING_ID.agent;
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginTop: 14, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border }}>{label}</Text>;
 }
 
 function SummaryRow({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
       <Text style={{ fontSize: 11, color: C.muted }}>{label}</Text>
@@ -27,6 +23,7 @@ function SummaryRow({ label, value, valueColor }: { label: string; value: string
 }
 
 export default function StepReviewSubmit() {
+  const C = useStepColors();
   const { values, setFieldValue, errors } = useTravelAgentForm();
 
   const mandatory = AGENT_DOCS.filter((d) => d.mandatory);
@@ -44,7 +41,7 @@ export default function StepReviewSubmit() {
     <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
 
       {/* Agent preview card */}
-      <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 14 }}>
+      <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 14 }}>
         <View style={{ height: 90, backgroundColor: "#C8D9EA", alignItems: "center", justifyContent: "center", position: "relative" }}>
           <Text style={{ fontSize: 36 }}>🌍</Text>
           <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.teal, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 3 }}>
@@ -53,7 +50,7 @@ export default function StepReviewSubmit() {
         </View>
 
         {/* Avatar */}
-        <View style={{ position: "absolute", top: 60, left: 16, width: 60, height: 60, borderRadius: 30, backgroundColor: C.teal, borderWidth: 3, borderColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+        <View style={{ position: "absolute", top: 60, left: 16, width: 60, height: 60, borderRadius: 30, backgroundColor: C.teal, borderWidth: 3, borderColor: C.surface, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontSize: 22 }}>🧑‍💼</Text>
         </View>
 
@@ -92,7 +89,7 @@ export default function StepReviewSubmit() {
 
       {/* Summary checklist */}
       <SectionLabel label="Listing summary" />
-      <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 14, padding: 14, marginBottom: 10 }}>
+      <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 14, padding: 14, marginBottom: 10 }}>
         <SummaryRow label="Agent ID" value={AGENT_ID} valueColor={C.teal} />
         <SummaryRow label="Display name" value={values.agencyName || "—"} />
         <SummaryRow label="Legal name" value={values.legalName || "—"} />
@@ -116,7 +113,7 @@ export default function StepReviewSubmit() {
       {/* Action required */}
       {missingDocs.length > 0 && (
         <View style={{ backgroundColor: C.amberLight, borderWidth: 1.5, borderColor: C.amber, borderRadius: 14, padding: 12, marginBottom: 12 }}>
-          <Text style={{ fontSize: 12, fontWeight: "700", color: "#C47E2A", marginBottom: 8 }}>⚠️ Complete before submitting</Text>
+          <Text style={{ fontSize: 12, fontWeight: "700", color: C.amber, marginBottom: 8 }}>⚠️ Complete before submitting</Text>
           <View style={{ gap: 4 }}>
             {missingDocs.slice(0, 3).map((d) => (
               <Text key={d.key} style={{ fontSize: 11, color: C.muted, lineHeight: 18 }}>• Upload <Text style={{ color: C.text, fontWeight: "600" }}>{d.label}</Text> (mandatory)</Text>
@@ -130,12 +127,12 @@ export default function StepReviewSubmit() {
       {LEGAL_AGREEMENTS.map((agreement) => {
         const val = agreementValues[agreement.key];
         return (
-          <View key={agreement.key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+          <View key={agreement.key} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
             <View style={{ flex: 1, marginRight: 10 }}>
               <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{agreement.label}</Text>
               <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{agreement.desc}</Text>
             </View>
-            <Switch value={val} onValueChange={(v) => { setFieldValue(agreement.key, v); }} trackColor={{ false: "#D4C9BE", true: C.teal }} thumbColor="#fff" />
+            <Switch value={val} onValueChange={(v) => { setFieldValue(agreement.key, v); }} trackColor={{ false: C.border, true: C.teal }} thumbColor="#fff" />
           </View>
         );
       })}

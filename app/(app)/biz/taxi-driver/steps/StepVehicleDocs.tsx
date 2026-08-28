@@ -1,24 +1,8 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { VEHICLE_DOCS } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  cream: "#F7F6F2",
-  cream2: "#EEEAE0",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  red: "#C0392B",
-  redBg: "#FDECEA",
-  amber: "#E8A04A",
-  amberMid: "#FDF0DC",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({
   label,
@@ -27,6 +11,7 @@ function SectionLabel({
   label: string;
   badge?: string;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -82,6 +67,7 @@ function groupDocsBySection(docs: typeof VEHICLE_DOCS) {
 }
 
 export default function StepVehicleDocs() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTaxiDriverForm();
 
   const sections = groupDocsBySection(VEHICLE_DOCS);
@@ -147,7 +133,7 @@ export default function StepVehicleDocs() {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 10,
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: C.border,
                   borderRadius: 10,
@@ -165,7 +151,7 @@ export default function StepVehicleDocs() {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 17 }}>{doc.icon}</Text>
+                  <DataIcon glyph={doc.icon} size={17} color={C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
@@ -195,7 +181,7 @@ export default function StepVehicleDocs() {
                     ✓ Done
                   </Text>
                 ) : (
-                  <Text style={{ fontSize: 10, color: "#B0ABA0" }}>
+                  <Text style={{ fontSize: 10, color: C.faint }}>
                     Upload
                   </Text>
                 )}
@@ -208,7 +194,7 @@ export default function StepVehicleDocs() {
       {/* Progress bar */}
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderRadius: 12,
           padding: 12,
           borderWidth: 1.5,

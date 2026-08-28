@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx eslint *)",
+      "Bash(echo \"ESLINT=$?\")",
+      "Bash(npx tsc *)",
+      "Bash(node -e ' *)",
+      "Bash(export SP=\"C:/Users/GMSSS28/AppData/Local/Temp/claude/c--Users-GMSSS28-Downloads-GST-V1-GST-V1-GSTApp-main/d959bd96-8b22-43c5-b01d-329e48ac33f7/scratchpad\")",
+      "Bash(python __TRACKED_VAR__/itin.py)",
+      "Bash(python -)",
+      "Bash(SNAP=__TRACKED_VAR__/snap-batch4.json node __TRACKED_VAR__/verify.js check)",
+      "Bash(node \"C:/Users/GMSSS28/AppData/Local/Temp/claude/c--Users-GMSSS28-Downloads-GST-V1-GST-V1-GSTApp-main/d959bd96-8b22-43c5-b01d-329e48ac33f7/scratchpad/audit.js\")",
+      "Bash(sed -n 278,305p __TRACKED_VAR__/safety-actions.tsx)",
+      "Bash(sed -n 70,100p __TRACKED_VAR__/travel-diary.tsx)",
+      "Bash(sed -n 150,165p __TRACKED_VAR__/booking-payment.tsx)",
+      "Bash(sed -n 260,275p __TRACKED_VAR__/booking-status.tsx)",
+      "Bash(grep -n group-chat -B4 -A4 __TRACKED_VAR__/group-discovery.tsx)",
+      "Bash(sed -n 190,205p __TRACKED_VAR__/notifications.tsx)"
+    ]
+  }
+}

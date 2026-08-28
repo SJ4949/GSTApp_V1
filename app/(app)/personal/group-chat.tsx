@@ -1,685 +1,442 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import {
+  useGetGroupByIdQuery,
+  useGetGroupMessagesQuery,
+  useSendGroupMessageMutation,
+  useGetGroupExpensesQuery,
+  useLeaveGroupMutation,
+} from "../../../store/apiSlice";
+import { useAppSelector } from "../../../store/hooks";
+import { useFieldColors } from "./tokens";
+import { AttachmentSheet, ChatHeader, QuickChips } from "@/components/ui/chat";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { font, radius, space, useTheme } from "@/theme";
 
-// ─── Attachment Sheet ─────────────────────────────────────────────────────────────────
-function AttachmentSheet({ visible, onClose, accentColor = P.lilac }: { visible: boolean; onClose: () => void; accentColor?: string }) {
-  const options = [
-    { emoji: "📷", label: "Camera",       sub: "Take a photo or video" },
-    { emoji: "🖼️", label: "Photo Library", sub: "Share from your gallery" },
-    { emoji: "📄", label: "Document",      sub: "Share a PDF, doc or file" },
-    { emoji: "📍", label: "Location",      sub: "Share your current location" },
-  ];
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }} onPress={onClose} />
-      <View style={{ backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 28 }}>
-        <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 4 }}>
-          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "#E0E0E0" }} />
-        </View>
-        <Text style={{ fontSize: 13, fontWeight: "700", color: P.navy, textAlign: "center", paddingVertical: 10 }}>Share attachment</Text>
-        {options.map((opt, i) => (
-          <TouchableOpacity
-            key={opt.label}
-            onPress={() => { onClose(); Alert.alert(opt.label, `${opt.label} picker coming soon`); }}
-            activeOpacity={0.75}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              paddingHorizontal: 20,
-              paddingVertical: 13,
-              borderTopWidth: i === 0 ? 1 : 0,
-              borderTopColor: "#F0F0F0",
-              borderBottomWidth: 1,
-              borderBottomColor: "#F0F0F0",
-            }}
-          >
-            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: P.cream2, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 20 }}>{opt.emoji}</Text>
-            </View>
-            <View>
-              <Text style={{ fontSize: 13, fontWeight: "600", color: P.text }}>{opt.label}</Text>
-              <Text style={{ fontSize: 11, color: P.muted }}>{opt.sub}</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-        <TouchableOpacity onPress={onClose} style={{ margin: 16, backgroundColor: P.cream2, borderRadius: 12, padding: 13, alignItems: "center" }}>
-          <Text style={{ fontSize: 13, fontWeight: "600", color: P.muted }}>Cancel</Text>
-        </TouchableOpacity>
+// ── helpers ────────────────────────────────────────────────────────────────────
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+function initials(name: string): string {
+  return (name ?? "?")
+    .split(" ")
+    .map((w: string) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+
+
+// ── Expenses sub-view ──────────────────────────────────────────────────────────
+function ExpensesView({ groupId, myUserId }: { groupId: string; myUserId: string }) {
+  const C = useFieldColors();
+  const { data, isLoading } = useGetGroupExpensesQuery(groupId);
+  const expenses: any[] = data?.data?.expenses ?? data?.data ?? [];
+
+  const total = expenses.reduce((sum: number, e: any) => sum + (e.amount ?? 0), 0);
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator color={C.lilac} />
       </View>
-    </Modal>
+    );
+  }
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.cream }} showsVerticalScrollIndicator={false}>
+      {/* Total */}
+      <View style={{ margin: 14, backgroundColor: C.ink, borderRadius: 14, padding: 14 }}>
+        <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>Total group spend</Text>
+        <Text style={{ fontSize: 24, fontWeight: "800", color: "#fff" }}>
+          ₹{total.toLocaleString("en-IN")}
+        </Text>
+        {expenses.length > 0 && (
+          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
+            {expenses.length} expense{expenses.length !== 1 ? "s" : ""}
+          </Text>
+        )}
+      </View>
+
+      {/* Expense log */}
+      <View style={{ marginHorizontal: 14, marginBottom: 16 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
+          <Text style={{ fontSize: 12, fontWeight: "700", color: C.navy }}>Expenses</Text>
+          <TouchableOpacity onPress={() => router.push({ pathname: "/(app)/personal/group-expenses" as any, params: { groupId } })}>
+            <Text style={{ fontSize: 11, color: C.coral, fontWeight: "600" }}>+ Add</Text>
+          </TouchableOpacity>
+        </View>
+
+        {expenses.length === 0 ? (
+          <View style={{ alignItems: "center", paddingTop: 32 }}>
+            <Icon name="money" size={26} color={C.muted} />
+            <Text style={{ fontSize: 12, color: C.muted, textAlign: "center" }}>
+              No expenses yet. Add the first one!
+            </Text>
+          </View>
+        ) : (
+          expenses.map((ex: any, idx: number) => {
+            const paidByMe = ex.paidBy === myUserId;
+            const cats: Record<string, IconName> = {
+              accommodation: "homestay",
+              food: "restaurant",
+              transport: "taxi_driver",
+              activity: "adventure_activity",
+              other: "money",
+            };
+            const catIcon: IconName = cats[ex.category] ?? "money";
+            return (
+              <View key={ex.id ?? idx}
+                style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 10,
+                  flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <View
+                  style={{
+                    width: 36, height: 36, borderRadius: radius.sm, backgroundColor: C.coralBg,
+                    alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  <Icon name={catIcon} size={18} color={C.coral} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "600", color: C.text }}>{ex.title}</Text>
+                  <Text style={{ fontSize: 9, color: C.muted }}>
+                    {paidByMe ? "You paid" : "Someone paid"} · {ex.category ?? "expense"} ·{" "}
+                    {ex.createdAt ? new Date(ex.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : ""}
+                  </Text>
+                </View>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: C.text }}>
+                  ₹{Number(ex.amount).toLocaleString("en-IN")}
+                </Text>
+              </View>
+            );
+          })
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
-const MESSAGES = [
-  {
-    id: "m0",
-    from: "system",
-    text: "Aarav joined the group · Jun 10",
-  },
-  {
-    id: "m1",
-    from: "system",
-    text: "priya_explorers joined the group · Just now 🔔",
-  },
-  {
-    id: "m2",
-    from: "NK",
-    sender: "Neha K.",
-    bg: P.blueBg,
-    color: P.blue,
-    text: "Hey everyone! Super excited for Manali 🏔️ Has anyone booked the Solang Valley cable car yet?",
-    time: "10:30 AM",
-  },
-  {
-    id: "m3",
-    from: "KP",
-    sender: "Karan P.",
-    bg: P.greenBg,
-    color: P.green,
-    text: "Not yet! Should we book it together via the business chat? Might get a group discount 💡",
-    time: "10:32 AM",
-  },
-  {
-    id: "m4",
-    from: "user",
-    text: "Great idea! I'll message Himalayan Ventures in the sub-chat 👍",
-    time: "10:34 AM",
-  },
-];
-
-const QUICK_SHARES = [
-  "📋 Share itinerary",
-  "📍 Share location",
-  "💸 Group expense",
-  "🗳️ Poll",
-];
-
+// ── Main screen ────────────────────────────────────────────────────────────────
 export default function GroupChatScreen() {
-  const [subView, setSubView] = useState<
-    "chat" | "expenses" | "members" | "vote"
-  >("chat");
-  const [inputText, setInputText] = useState("");
-  const [chatMsgs, setChatMsgs] = useState(MESSAGES);
-  const [attachVisible, setAttachVisible] = useState(false);
+  const C = useFieldColors();
+  const { t } = useTheme();
+  function avatarColors(idx: number) {
+    return { bg: AVATAR_BG[idx % AVATAR_BG.length], fg: AVATAR_FG[idx % AVATAR_FG.length] };
+  }
 
-  const handleSend = () => {
-    const text = inputText.trim();
-    if (!text) return;
-    setChatMsgs((prev) => [...prev, { id: `u_${Date.now()}`, from: "user", text, time: "Now" }]);
-    setInputText("");
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+  const AVATAR_BG = [C.blueBg, C.greenBg, C.lilacBg, C.coralBg, C.amberMid, C.tealBg];
+  const AVATAR_FG = [C.blue,   C.green,   C.lilac,   C.coral,   C.amberDark, C.teal];
+
+  const { groupId, groupName: nameParam } = useLocalSearchParams<{ groupId?: string; groupName?: string }>();
+  const myUserId: string = useAppSelector((s: any) => s.auth?.user?.id ?? "");
+
+  const [subView, setSubView] = useState<"chat" | "expenses">("chat");
+  const [inputText, setInputText] = useState("");
+  const [attachVisible, setAttachVisible] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+
+  const { data: groupData } = useGetGroupByIdQuery(groupId!, { skip: !groupId });
+  const { data: messagesData, refetch } = useGetGroupMessagesQuery(
+    groupId!,
+    { skip: !groupId, pollingInterval: 4000 }
+  );
+  const [sendGroupMessage, { isLoading: isSending }] = useSendGroupMessageMutation();
+  const [leaveGroup] = useLeaveGroupMutation();
+
+  const group = groupData?.data ?? groupData;
+  const groupName = nameParam ?? group?.name ?? "Group";
+  const memberCount: number = (group?.members ?? []).filter((m: any) => m.status === "active").length;
+  // Backend paginates group messages under data.items.
+  const messages: any[] = messagesData?.data?.items ?? messagesData?.data?.messages ?? [];
+
+  // Build a stable color map for member initials
+  const memberColorMap = useRef<Record<string, number>>({});
+  const getColorIdx = (userId: string) => {
+    if (memberColorMap.current[userId] === undefined) {
+      memberColorMap.current[userId] = Object.keys(memberColorMap.current).length;
+    }
+    return memberColorMap.current[userId];
   };
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    }
+  }, [messages.length]);
+
+  const handleSend = async () => {
+    const text = inputText.trim();
+    if (!text || !groupId) return;
+    setInputText("");
+    try {
+      await sendGroupMessage({ groupId, content: text }).unwrap();
+      refetch();
+    } catch {
+      Alert.alert("Error", "Could not send message. Please try again.");
+      setInputText(text);
+    }
+  };
+
+  const handleLeave = () => {
+    Alert.alert(
+      "Leave Group",
+      `Are you sure you want to leave "${groupName}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Leave", style: "destructive",
+          onPress: async () => {
+            try {
+              await leaveGroup(groupId!).unwrap();
+              router.back();
+            } catch {
+              Alert.alert("Error", "Could not leave group. Please try again.");
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  if (!groupId) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top"]}>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24 }}>
+          <Icon name="warning" size={28} color={C.muted} weight="fill" />
+          <Text style={{ fontSize: 13, color: C.muted, textAlign: "center" }}>
+            No group selected. Go back and open a group from the Groups tab.
+          </Text>
+          <TouchableOpacity onPress={() => router.back()}
+            style={{ marginTop: 16, backgroundColor: C.lilac, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: "#fff" }}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.lilac} />
+      <StatusBar style="dark" backgroundColor={C.lilac} />
+
       {/* Header */}
-      <View
-        style={{
-          backgroundColor: P.lilac,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        }}
+      <ChatHeader
+        title={groupName}
+        sub={`${memberCount > 0 ? `${memberCount} member${memberCount !== 1 ? "s" : ""}` : "Group"}${
+          group?.destination ?? group?.coverDest ? ` · ${group?.destination ?? group?.coverDest}` : ""
+        }`}
+        icon="groups"
+        actions={[
+          {
+            icon: "users",
+            onPress: () => router.push({ pathname: "/(app)/personal/group-members" as any, params: { groupId } }),
+          },
+          { icon: "signout", onPress: handleLeave },
+        ]}
+      />
+
+      {/* Where in the group you are */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, backgroundColor: C.cream }}
+        contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: 9, gap: 6 }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 10,
-            marginBottom: 8,
-          }}
-        >
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
-          </TouchableOpacity>
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: "rgba(255,255,255,0.25)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontSize: 20 }}>🏔️</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-              Manali Explorers
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#4ADE80" }} />
-              <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.6)" }}>
-                3 members · Jun 14–20
-              </Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-            <TouchableOpacity onPress={() => router.push("/(app)/personal/group-members")}>
-              <Text style={{ fontSize: 18, color: "rgba(255,255,255,0.8)" }}>👥</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/(app)/personal/safety-actions?type=group&name=Manali+Explorers")}>
-              <Text style={{ fontSize: 18, color: "rgba(255,255,255,0.8)" }}>⋯</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        {/* Sub-view tabs */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={{ flexDirection: "row", gap: 6 }}>
-            {(
-              [
-                ["chat", "💬 Chat"],
-                ["expenses", "💸 Expenses"],
-                ["members", "👥 Members"],
-                ["photos", "📷 Photos"],
-              ] as const
-            ).map(([key, label]) => (
-              <TouchableOpacity
-                key={key}
-                onPress={() => {
-                  if (key === "members")
-                    router.push("/(app)/personal/group-members");
-                  else if (key === "photos")
-                    router.push("/(app)/personal/group-photos");
-                  else setSubView(key);
-                }}
+        {([
+          ["chat", "Chat", "chats"],
+          ["expenses", "Expenses", "money"],
+        ] as const).map(([key, label, icon]) => {
+          const on = subView === key;
+          return (
+            <TouchableOpacity
+              key={key}
+              activeOpacity={0.8}
+              onPress={() => setSubView(key)}
+              style={{
+                flexDirection: "row", alignItems: "center", gap: 5,
+                paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill,
+                backgroundColor: on ? C.coralBg : C.white,
+                borderWidth: 1, borderColor: on ? C.coral : C.border,
+              }}
+            >
+              <Icon name={icon as IconName} size={11} color={on ? C.coralDark : C.muted} weight="fill" />
+              <Text
                 style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 4,
-                  borderRadius: 20,
-                  backgroundColor:
-                    subView === key ? "#fff" : "rgba(255,255,255,0.18)",
+                  fontSize: 10.5,
+                  fontFamily: on ? font.bodyBold : font.bodySemi,
+                  color: on ? C.coralDark : C.muted,
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontWeight: "600",
-                    color: subView === key ? P.lilac : "#fff",
-                  }}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </ScrollView>
-      </View>
-
-      {/* Business sub-chat shortcut */}
-      <TouchableOpacity
-        onPress={() => router.push("/(app)/personal/booking-chat")}
-        style={{
-          flexDirection: "row", alignItems: "center", gap: 10,
-          backgroundColor: "rgba(124,111,255,0.12)", borderRadius: 10,
-          padding: 10, marginHorizontal: 10, marginTop: 6, marginBottom: 2,
-          borderWidth: 1, borderColor: "rgba(124,111,255,0.2)",
-        }}
-      >
-        <Text style={{ fontSize: 18 }}>🏡</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 11, fontWeight: "600", color: "#fff" }}>Snow Peak Lodge</Text>
-          <Text style={{ fontSize: 9, color: "rgba(255,255,255,0.6)" }}>Group business chat · All members + business</Text>
-        </View>
-        <Text style={{ fontSize: 14, color: "rgba(255,255,255,0.5)" }}>›</Text>
-      </TouchableOpacity>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+        {([
+          ["Members", "users", "/(app)/personal/group-members"],
+          ["Photos", "camera", "/(app)/personal/group-photos"],
+        ] as const).map(([label, icon, path]) => (
+          <TouchableOpacity
+            key={label}
+            activeOpacity={0.8}
+            onPress={() => router.push({ pathname: path as any, params: { groupId } })}
+            style={{
+              flexDirection: "row", alignItems: "center", gap: 5,
+              paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill,
+              backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
+            }}
+          >
+            <Icon name={icon as IconName} size={11} color={C.muted} weight="fill" />
+            <Text style={{ fontSize: 10.5, fontFamily: font.bodySemi, color: C.muted }}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       {subView === "expenses" ? (
-        <ExpenseSubView />
+        <ExpensesView groupId={groupId} myUserId={myUserId} />
       ) : (
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           {/* Messages */}
-          <ScrollView
-            style={{ flex: 1, backgroundColor: P.cream }}
-            contentContainerStyle={{ padding: 12, gap: 10 }}
-          >
-            {chatMsgs.map((msg) => {
-              if (msg.from === "system")
+          <ScrollView ref={scrollRef} style={{ flex: 1, backgroundColor: C.cream }}
+            contentContainerStyle={{ padding: 12, gap: 8 }}
+            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}>
+
+            {messages.length === 0 ? (
+              <View style={{ alignItems: "center", paddingTop: 48 }}>
+                <Icon name="chats" size={28} color={C.muted} />
+                <Text style={{ fontSize: 13, fontWeight: "600", color: C.navy, marginBottom: 4 }}>
+                  Start the conversation!
+                </Text>
+                <Text style={{ fontSize: 11, color: C.muted, textAlign: "center" }}>
+                  Be the first to say something to the group.
+                </Text>
+              </View>
+            ) : (
+              messages.map((msg: any) => {
+                const isMe = msg.senderId === myUserId;
+                const senderName: string = msg.sender?.name ?? "Member";
+                const colorIdx = getColorIdx(msg.senderId ?? "?");
+                const { bg, fg } = avatarColors(colorIdx);
+                const inits = initials(senderName);
+                const time = msg.createdAt ? formatTime(msg.createdAt) : "";
+
                 return (
-                  <View key={msg.id} style={{ alignItems: "center" }}>
-                    <View
-                      style={{
-                        backgroundColor: P.cream2,
-                        borderRadius: 20,
-                        paddingHorizontal: 12,
-                        paddingVertical: 4,
-                      }}
-                    >
-                      <Text style={{ fontSize: 9, color: P.muted }}>
-                        {msg.text}
-                      </Text>
+                  <View key={msg.id} style={{ flexDirection: isMe ? "row-reverse" : "row", gap: 8, alignItems: "flex-end", marginBottom: 2 }}>
+                    {!isMe && (
+                      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ fontSize: 10, fontWeight: "700", color: fg }}>{inits}</Text>
+                      </View>
+                    )}
+                    <View style={{ maxWidth: "72%" }}>
+                      {!isMe && (
+                        <Text style={{ fontSize: 9, fontWeight: "600", color: C.lilac, marginBottom: 3 }}>
+                          {senderName}
+                        </Text>
+                      )}
+                      <View style={{ backgroundColor: isMe ? C.lilac : "#fff", borderRadius: 14,
+                        borderBottomRightRadius: isMe ? 4 : 14, borderBottomLeftRadius: isMe ? 14 : 4,
+                        padding: 10, borderWidth: isMe ? 0 : 1.5, borderColor: C.border }}>
+                        <Text style={{ fontSize: 11, color: isMe ? "#fff" : C.text, lineHeight: 16 }}>
+                          {msg.content}
+                        </Text>
+                        {time ? (
+                          <Text style={{ fontSize: 8, color: isMe ? "rgba(255,255,255,0.6)" : C.muted, marginTop: 3 }}>
+                            {time}
+                          </Text>
+                        ) : null}
+                      </View>
                     </View>
                   </View>
                 );
-              const isMe = msg.from === "user";
-              return (
-                <View
-                  key={msg.id}
-                  style={{
-                    flexDirection: isMe ? "row-reverse" : "row",
-                    gap: 8,
-                    alignItems: "flex-end",
-                  }}
-                >
-                  {!isMe && (
-                    <View
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 14,
-                        backgroundColor: (msg as any).bg,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 10,
-                          fontWeight: "700",
-                          color: (msg as any).color,
-                        }}
-                      >
-                        {msg.from}
-                      </Text>
-                    </View>
-                  )}
-                  <View style={{ maxWidth: "72%" }}>
-                    {!isMe && (msg as any).sender && (
-                      <Text style={{ fontSize: 9, fontWeight: "600", color: P.lilac, marginBottom: 3 }}>
-                        {(msg as any).sender}
-                      </Text>
-                    )}
-                    <View
-                      style={{
-                        backgroundColor: isMe ? P.lilac : "#fff",
-                        borderRadius: 14,
-                        borderBottomRightRadius: isMe ? 4 : 14,
-                        borderBottomLeftRadius: isMe ? 14 : 4,
-                        padding: 10,
-                        borderWidth: isMe ? 0 : 1.5,
-                        borderColor: P.border,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11, color: isMe ? "#fff" : P.text, lineHeight: 16 }}>
-                        {msg.text}
-                      </Text>
-                      <Text style={{ fontSize: 8, color: isMe ? "rgba(255,255,255,0.6)" : P.muted, marginTop: 3 }}>
-                        {msg.time}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              );
-            })}
-
-            {/* Poll card */}
-            <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: P.border, borderRadius: 12, padding: 10, maxWidth: "82%" }}>
-              <Text style={{ fontSize: 10, fontWeight: "600", color: P.text, marginBottom: 6 }}>
-                📊 Karan P. · What time to leave for Rohtang?
-              </Text>
-              {[
-                { label: "🕕 6:00 AM", votes: 2, winner: true },
-                { label: "🕖 7:00 AM", votes: 1, winner: false },
-                { label: "🕗 8:00 AM", votes: 0, winner: false },
-              ].map((opt) => (
-                <View key={opt.label} style={{
-                  backgroundColor: opt.winner ? P.lilacBg : P.cream2,
-                  borderRadius: 20, padding: 6, paddingHorizontal: 10,
-                  flexDirection: "row", justifyContent: "space-between", marginBottom: 5,
-                }}>
-                  <Text style={{ fontSize: 10, color: opt.winner ? P.lilac : P.text }}>{opt.label}</Text>
-                  <Text style={{ fontSize: 9, fontWeight: "700", color: opt.winner ? P.lilac : P.muted }}>
-                    {opt.votes} vote{opt.votes !== 1 ? "s" : ""}
-                  </Text>
-                </View>
-              ))}
-              <Text style={{ fontSize: 9, color: P.muted, marginTop: 3 }}>3 votes · Tap to vote</Text>
-            </View>
+              })
+            )}
+            <View style={{ height: 10 }} />
           </ScrollView>
 
-          {/* Quick shares */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: 10,
-              gap: 6,
-              paddingVertical: 5,
-              alignItems: "center",
-            }}
-            style={{ borderTopWidth: 1, borderTopColor: P.border, maxHeight: 36 }}
-          >
-            {QUICK_SHARES.map((chip) => (
-              <TouchableOpacity
-                key={chip}
-                style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  borderRadius: 20,
-                  backgroundColor: "#fff",
-                  borderWidth: 1.5,
-                  borderColor: P.border,
-                }}
-              >
-                <Text style={{ fontSize: 10, color: P.muted }}>{chip}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          {/* Quick actions */}
+          <QuickChips
+            chips={[
+              { icon: "map", label: "Itinerary", onPress: () => Alert.alert("Coming soon", "Sharing an itinerary here is coming soon.") },
+              { icon: "mappin", label: "Location", onPress: () => Alert.alert("Coming soon", "Sharing your location here is coming soon.") },
+              { icon: "money", label: "Add expense", onPress: () => setSubView("expenses") },
+              { icon: "events", label: "Start poll", onPress: () => Alert.alert("Coming soon", "Polls are coming soon.") },
+            ]}
+          />
 
           {/* Input */}
           <View
             style={{
-              flexDirection: "row",
-              paddingHorizontal: 10,
-              paddingVertical: 8,
-              gap: 8,
-              alignItems: "center",
-              borderTopWidth: 1,
-              borderTopColor: P.border,
-              backgroundColor: "#fff",
+              flexDirection: "row", alignItems: "center", gap: 8,
+              paddingHorizontal: 10, paddingVertical: 8,
+              borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.white,
             }}
           >
             <TouchableOpacity
               onPress={() => setAttachVisible(true)}
               activeOpacity={0.75}
               style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: P.cream2,
-                alignItems: "center",
-                justifyContent: "center",
+                width: 36, height: 36, borderRadius: 18, backgroundColor: C.cream2,
+                alignItems: "center", justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 16 }}>📎</Text>
+              <Icon name="attach" size={17} color={C.muted} />
             </TouchableOpacity>
             <TextInput
               placeholder="Message group…"
-              placeholderTextColor={P.muted}
+              placeholderTextColor={t.faint}
               value={inputText}
               onChangeText={setInputText}
               onSubmitEditing={handleSend}
               returnKeyType="send"
               style={{
-                flex: 1,
-                backgroundColor: P.cream2,
-                borderRadius: 22,
-                paddingHorizontal: 14,
-                paddingVertical: 8,
-                fontSize: 12,
-                color: P.text,
+                flex: 1, backgroundColor: C.cream, borderRadius: radius.pill,
+                borderWidth: 1, borderColor: C.border,
+                paddingHorizontal: 14, paddingVertical: 9,
+                fontSize: 12.5, fontFamily: font.body, color: C.text,
               }}
             />
-            <TouchableOpacity style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: P.cream2, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 16 }}>🎙️</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            <PressableScale
               onPress={handleSend}
+              disabled={isSending || !inputText.trim()}
               style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: P.lilac,
-                alignItems: "center",
-                justifyContent: "center",
+                width: 36, height: 36, borderRadius: 18,
+                backgroundColor: inputText.trim() && !isSending ? C.coral : C.cream2,
+                alignItems: "center", justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 16, color: "#fff" }}>➤</Text>
-            </TouchableOpacity>
+              {isSending ? (
+                <ActivityIndicator size="small" color={C.coral} />
+              ) : (
+                <Icon name="send" size={16} color={inputText.trim() ? t.onAccent : t.faint} weight="fill" />
+              )}
+            </PressableScale>
           </View>
-          <AttachmentSheet visible={attachVisible} onClose={() => setAttachVisible(false)} accentColor={P.lilac} />
+          <AttachmentSheet
+            visible={attachVisible}
+            onClose={() => setAttachVisible(false)}
+            onPick={(label) => Alert.alert(label, `${label} coming soon`)}
+          />
         </KeyboardAvoidingView>
       )}
     </SafeAreaView>
-  );
-}
-
-/* ── Expense sub-view (Screen 12 inlined) ── */
-function ExpenseSubView() {
-  const MEMBERS = [
-    {
-      name: "Aarav (You)",
-      initials: "AM",
-      bg: P.coralBg,
-      color: P.coral,
-      paid: 3200,
-      owes: 0,
-      balance: +1066,
-      isYou: true,
-    },
-    {
-      name: "Neha",
-      initials: "NK",
-      bg: P.blueBg,
-      color: P.blue,
-      paid: 800,
-      owes: 1066,
-      balance: -266,
-      isYou: false,
-    },
-    {
-      name: "Rohan",
-      initials: "RS",
-      bg: P.lilacBg,
-      color: P.lilac,
-      paid: 1600,
-      owes: 1066,
-      balance: +534,
-      isYou: false,
-    },
-  ];
-  const EXPENSES = [
-    {
-      emoji: "🏡",
-      label: "Snow Peak Lodge",
-      amount: "₹3,500",
-      split: "Aarav paid · ÷3",
-      date: "Jun 14",
-    },
-    {
-      emoji: "🍛",
-      label: "Group dinner · Old Manali",
-      amount: "₹1,200",
-      split: "Neha paid · ÷3",
-      date: "Jun 14",
-    },
-    {
-      emoji: "🏔️",
-      label: "Rohtang permit × 3",
-      amount: "₹1,500",
-      split: "Rohan paid · ÷3",
-      date: "Jun 16",
-    },
-  ];
-
-  return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: P.cream }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Total */}
-      <View
-        style={{
-          margin: 14,
-          backgroundColor: P.navy,
-          borderRadius: 14,
-          padding: 14,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 10,
-            color: "rgba(255,255,255,0.5)",
-            marginBottom: 4,
-          }}
-        >
-          Total group spend
-        </Text>
-        <Text style={{ fontSize: 24, fontWeight: "800", color: "#fff" }}>
-          ₹5,300
-        </Text>
-        <Text
-          style={{ fontSize: 10, color: "rgba(255,255,255,0.5)", marginTop: 2 }}
-        >
-          ÷ 3 members · ₹1,766 each
-        </Text>
-      </View>
-
-      {/* Balances */}
-      <View
-        style={{
-          marginHorizontal: 14,
-          marginBottom: 12,
-          backgroundColor: "#fff",
-          borderWidth: 1.5,
-          borderColor: P.border,
-          borderRadius: 14,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            padding: 10,
-            borderBottomWidth: 1,
-            borderBottomColor: P.cream2,
-          }}
-        >
-          <Text style={{ fontSize: 11, fontWeight: "700", color: P.navy }}>
-            Balances
-          </Text>
-        </View>
-        {MEMBERS.map((m, i) => (
-          <View
-            key={m.name}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              padding: 10,
-              gap: 10,
-              borderBottomWidth: i < MEMBERS.length - 1 ? 1 : 0,
-              borderBottomColor: P.cream2,
-            }}
-          >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: m.bg,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 11, fontWeight: "700", color: m.color }}>
-                {m.initials}
-              </Text>
-            </View>
-            <Text
-              style={{
-                flex: 1,
-                fontSize: 11,
-                fontWeight: m.isYou ? "700" : "500",
-                color: P.text,
-              }}
-            >
-              {m.name}
-            </Text>
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: "700",
-                color: m.balance >= 0 ? P.green : P.red,
-              }}
-            >
-              {m.balance >= 0 ? "+" : ""}₹{Math.abs(m.balance)}
-            </Text>
-            {!m.isYou && m.balance < 0 && (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: P.greenBg,
-                  borderRadius: 8,
-                  paddingHorizontal: 8,
-                  paddingVertical: 4,
-                }}
-              >
-                <Text
-                  style={{ fontSize: 9, color: P.green, fontWeight: "600" }}
-                >
-                  Remind
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
-      </View>
-
-      {/* Expense log */}
-      <View style={{ marginHorizontal: 14, marginBottom: 16 }}>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: 8,
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: "700", color: P.navy }}>
-            Expenses
-          </Text>
-          <TouchableOpacity>
-            <Text style={{ fontSize: 11, color: P.coral, fontWeight: "600" }}>
-              + Add
-            </Text>
-          </TouchableOpacity>
-        </View>
-        {EXPENSES.map((ex) => (
-          <View
-            key={ex.label}
-            style={{
-              backgroundColor: "#fff",
-              borderWidth: 1.5,
-              borderColor: P.border,
-              borderRadius: 12,
-              padding: 10,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: 8,
-            }}
-          >
-            <Text style={{ fontSize: 22 }}>{ex.emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 11, fontWeight: "600", color: P.text }}>
-                {ex.label}
-              </Text>
-              <Text style={{ fontSize: 9, color: P.muted }}>
-                {ex.split} · {ex.date}
-              </Text>
-            </View>
-            <Text style={{ fontSize: 12, fontWeight: "700", color: P.text }}>
-              {ex.amount}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </ScrollView>
   );
 }

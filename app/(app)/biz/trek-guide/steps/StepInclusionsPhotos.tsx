@@ -8,19 +8,10 @@ import {
 } from "react-native";
 import { EQUIPMENT_OPTIONS, QUICK_INCLUSIONS } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  red: "#C0392B",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -38,7 +29,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
     >
       {label}{" "}
       {note && (
-        <Text style={{ fontSize: 9, color: "#B0A898", fontWeight: "400" }}>
+        <Text style={{ fontSize: 9, color: C.faint, fontWeight: "400" }}>
           {note}
         </Text>
       )}
@@ -63,13 +54,14 @@ function IncExcColumn({
   onRemove: (item: string) => void;
   onAdd: (item: string) => void;
 }) {
+  const C = useStepColors();
   const [input, setInput] = useState("");
 
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderRadius: 12,
         borderWidth: 1.5,
         borderColor: C.border,
@@ -125,7 +117,7 @@ function IncExcColumn({
           value={input}
           onChangeText={setInput}
           placeholder="Add item…"
-          placeholderTextColor="#B0A898"
+          placeholderTextColor={C.faint}
           style={{
             flex: 1,
             fontSize: 10,
@@ -158,6 +150,7 @@ function IncExcColumn({
 }
 
 export default function StepInclusionsPhotos() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTrekGuideForm();
 
   const toggleQuickInclusion = (label: string) => {
@@ -219,7 +212,7 @@ export default function StepInclusionsPhotos() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.forest : "#fff",
+                backgroundColor: active ? C.forest : C.surface,
                 borderColor: active ? C.forest : C.border,
               }}
             >
@@ -272,7 +265,7 @@ export default function StepInclusionsPhotos() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.forest : "#fff",
+                backgroundColor: active ? C.forest : C.surface,
                 borderColor: active ? C.forest : C.border,
               }}
             >
@@ -300,7 +293,7 @@ export default function StepInclusionsPhotos() {
           borderRadius: 14,
           padding: 16,
           alignItems: "center",
-          backgroundColor: "#F8F6F2",
+          backgroundColor: C.glass,
           marginBottom: 12,
         }}
       >
@@ -383,14 +376,14 @@ export default function StepInclusionsPhotos() {
               borderWidth: 1.5,
               borderStyle: "dashed",
               borderColor: C.border,
-              backgroundColor: "#F8F6F2",
+              backgroundColor: C.glass,
               alignItems: "center",
               justifyContent: "center",
               gap: 4,
             }}
           >
             <Text style={{ fontSize: 18 }}>+</Text>
-            <Text style={{ fontSize: 10, color: "#B0A898" }}>Add</Text>
+            <Text style={{ fontSize: 10, color: C.faint }}>Add</Text>
           </TouchableOpacity>
         </View>
       ) : null}

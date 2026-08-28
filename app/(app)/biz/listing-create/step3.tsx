@@ -1,28 +1,29 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const REQUIRED_DOCS = [
   {
     id: "pan",
-    icon: "🪪",
+    icon: "idcard",
     name: "PAN Card / Business PAN",
     status: "uploaded",
     size: "2.1 MB",
   },
   {
     id: "gst",
-    icon: "📄",
+    icon: "gst",
     name: "GST Registration Certificate",
     status: "uploaded",
     size: "1.8 MB",
   },
   {
     id: "fssai",
-    icon: "🍽️",
+    icon: "restaurant",
     name: "FSSAI License",
     status: "pending",
     size: "",
@@ -30,6 +31,7 @@ const REQUIRED_DOCS = [
 ];
 
 export default function ListingCreateStep3() {
+  const C = useStepColors();
   const router = useRouter();
   const [docs, setDocs] = useState(REQUIRED_DOCS);
 
@@ -47,7 +49,7 @@ export default function ListingCreateStep3() {
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: 18,
@@ -129,7 +131,7 @@ export default function ListingCreateStep3() {
             <Text
               style={{
                 fontSize: 10,
-                color: "#8B6A3A",
+                color: C.amber,
                 flex: 1,
                 lineHeight: 15,
               }}
@@ -149,7 +151,7 @@ export default function ListingCreateStep3() {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 9,
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: uploaded ? C.green : C.border,
                   borderRadius: 10,
@@ -167,7 +169,7 @@ export default function ListingCreateStep3() {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 17 }}>{doc.icon}</Text>
+                  <DataIcon glyph={doc.icon} size={17} color={C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
@@ -245,7 +247,7 @@ export default function ListingCreateStep3() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>

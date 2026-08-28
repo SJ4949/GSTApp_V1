@@ -2,20 +2,7 @@ import { ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "rea
 import { ADVANCE_PERCENT_OPTIONS, GST_OPTIONS } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
 import type { DepartureSlot } from "../types";
-
-const C = {
-  teal: "#0D7377",
-  border: "#E8E0D5",
-  muted: "#8B8078",
-  text: "#1C2B3A",
-  cream2: "#F4EFE8",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  amber: "#E8A04A",
-  amberMid: "#FDF0DC",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function ToggleRow({
   label,
@@ -28,18 +15,20 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
       <View style={{ flex: 1, marginRight: 10 }}>
         <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{label}</Text>
         <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{sub}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ false: "#D4C9BE", true: C.teal }} thumbColor="#fff" />
+      <Switch value={value} onValueChange={onChange} trackColor={{ false: C.border, true: C.teal }} thumbColor="#fff" />
     </View>
   );
 }
 
 export default function StepPricingAvailability() {
+  const C = useStepColors();
   const { currentPackage, setPackageField } = useTravelAgentForm();
 
   if (!currentPackage) {
@@ -67,7 +56,7 @@ export default function StepPricingAvailability() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 120 }}
     >
-      <View style={{ backgroundColor: "#fff", borderRadius: 12, borderWidth: 1.5, borderColor: C.border, padding: 12, marginBottom: 12 }}>
+      <View style={{ backgroundColor: C.surface, borderRadius: 12, borderWidth: 1.5, borderColor: C.border, padding: 12, marginBottom: 12 }}>
         <Text style={{ fontSize: 11, fontWeight: "600", color: C.text, marginBottom: 10 }}>
           Package rates (per person)
         </Text>
@@ -85,7 +74,7 @@ export default function StepPricingAvailability() {
                 value={value}
                 onChangeText={(val) => setPackageField(field, val)}
                 placeholder="Rs 0"
-                placeholderTextColor="#B8AFA6"
+                placeholderTextColor={C.faint}
               />
             </View>
           ))}
@@ -101,7 +90,7 @@ export default function StepPricingAvailability() {
               <TouchableOpacity
                 key={opt}
                 onPress={() => setPackageField("gstHandling", opt)}
-                style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, backgroundColor: selected ? C.teal : "#fff", borderColor: selected ? C.teal : C.border }}
+                style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, backgroundColor: selected ? C.teal : C.surface, borderColor: selected ? C.teal : C.border }}
               >
                 <Text style={{ fontSize: 11, color: selected ? "#fff" : C.text }}>{opt}</Text>
               </TouchableOpacity>
@@ -111,11 +100,11 @@ export default function StepPricingAvailability() {
       </View>
 
       <TextInput
-        style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text, minHeight: 42, marginBottom: 12 }}
+        style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text, minHeight: 42, marginBottom: 12 }}
         value={pkg.earlyBirdDiscount}
         onChangeText={(v) => setPackageField("earlyBirdDiscount", v)}
         placeholder="Early bird discount, e.g. 10% off if booked 30+ days early"
-        placeholderTextColor="#B8AFA6"
+        placeholderTextColor={C.faint}
       />
 
       <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start", backgroundColor: C.blueBg, borderRadius: 10, padding: 12, marginBottom: 12 }}>
@@ -137,7 +126,7 @@ export default function StepPricingAvailability() {
               <TouchableOpacity
                 key={opt}
                 onPress={() => setPackageField("advancePercent", opt)}
-                style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, backgroundColor: selected ? C.teal : "#fff", borderColor: selected ? C.teal : C.border }}
+                style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, backgroundColor: selected ? C.teal : C.surface, borderColor: selected ? C.teal : C.border }}
               >
                 <Text style={{ fontSize: 11, color: selected ? "#fff" : C.text, fontWeight: selected ? "600" : "400" }}>{opt}</Text>
               </TouchableOpacity>
@@ -150,7 +139,7 @@ export default function StepPricingAvailability() {
         Departure dates & seat inventory
       </Text>
       {pkg.departureDates.map((slot) => (
-        <View key={slot.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
+        <View key={slot.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8 }}>
           <View>
             <Text style={{ fontSize: 12, fontWeight: "500", color: C.text }}>{slot.startDate} - {slot.endDate}</Text>
             <Text style={{ fontSize: 10, color: C.muted }}>{slot.bookedSeats} / {slot.totalSeats} seats - {slot.totalSeats - slot.bookedSeats} remaining</Text>

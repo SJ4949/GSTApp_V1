@@ -12,18 +12,10 @@ import {
   TRIP_TYPES,
 } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  royalPale: "#C5D3F5",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  cream2: "#EEEAE0",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -49,7 +41,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
         {label}
       </Text>
       {note ? (
-        <Text style={{ fontSize: 9, color: "#B0ABA0" }}>{note}</Text>
+        <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text>
       ) : null}
     </View>
   );
@@ -66,13 +58,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -90,7 +83,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C4B8", true: C.royalMid }}
+        trackColor={{ false: C.border, true: C.royalMid }}
         thumbColor="#fff"
       />
     </View>
@@ -98,6 +91,7 @@ function ToggleRow({
 }
 
 export default function StepServiceArea() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTaxiDriverForm();
 
   const toggleTripType = (type: string) => {
@@ -136,11 +130,11 @@ export default function StepServiceArea() {
             marginBottom: 5,
           }}
         >
-          Primary city <Text style={{ color: "#E8A04A" }}>*</Text>
+          Primary city <Text style={{ color: C.amber }}>*</Text>
         </Text>
         <TextInput
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -151,10 +145,10 @@ export default function StepServiceArea() {
           value={values.primaryCity}
           onChangeText={(v) => setFieldValue("primaryCity", v)}
           placeholder="e.g. Pune, Maharashtra"
-          placeholderTextColor="#B0ABA0"
+          placeholderTextColor={C.faint}
         />
         {touched.primaryCity && errors.primaryCity ? (
-          <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 4 }}>
+          <Text style={{ color: C.red, fontSize: 12, marginTop: 4 }}>
             {errors.primaryCity as string}
           </Text>
         ) : null}
@@ -174,7 +168,7 @@ export default function StepServiceArea() {
         </Text>
         <TextInput
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -185,7 +179,7 @@ export default function StepServiceArea() {
           value={values.airportServing}
           onChangeText={(v) => setFieldValue("airportServing", v)}
           placeholder="e.g. Pune Airport (PNQ)"
-          placeholderTextColor="#B0ABA0"
+          placeholderTextColor={C.faint}
         />
       </View>
 
@@ -225,7 +219,7 @@ export default function StepServiceArea() {
                 paddingVertical: 8,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: sel ? C.royalMid : "#fff",
+                backgroundColor: sel ? C.royalMid : C.surface,
                 borderColor: sel ? C.royalMid : C.border,
               }}
             >
@@ -257,7 +251,7 @@ export default function StepServiceArea() {
                 paddingVertical: 6,
                 borderRadius: 20,
                 borderWidth: 1,
-                backgroundColor: active ? C.royalMid : "#fff",
+                backgroundColor: active ? C.royalMid : C.surface,
                 borderColor: active ? C.royalMid : C.border,
               }}
             >
@@ -275,7 +269,7 @@ export default function StepServiceArea() {
         })}
       </View>
       {touched.tripTypes && errors.tripTypes ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.tripTypes as string}
         </Text>
       ) : null}
@@ -297,7 +291,7 @@ export default function StepServiceArea() {
                 paddingVertical: 7,
                 borderRadius: 20,
                 borderWidth: 1.5,
-                backgroundColor: active ? C.royalLight : "#fff",
+                backgroundColor: active ? C.royalLight : C.surface,
                 borderColor: active ? C.royalMid : C.border,
               }}
             >

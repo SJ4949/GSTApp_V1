@@ -1,70 +1,103 @@
-import React, { useState } from "react";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
+import { useGetMessagesQuery, useSendMessageMutation } from "@/store/apiSlice";
+import { selectCurrentUser } from "@/store/authSlice";
+import { useAppSelector } from "@/store/hooks";
+import { actionGradients, font, headerGradient, radius, space, useTheme } from "@/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
+  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { C } from "../tokens";
 
 // ─── Attachment Sheet ────────────────────────────────────────────────────────
 function AttachmentSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const options = [
-    { emoji: "📷", label: "Camera",       sub: "Take a photo or video" },
-    { emoji: "🖼️", label: "Photo Library", sub: "Share from your gallery" },
-    { emoji: "📄", label: "Document",      sub: "Share a PDF, doc or file" },
-    { emoji: "📍", label: "Location",      sub: "Share your current location" },
+  const { t } = useTheme();
+  const options: { icon: IconName; label: string; sub: string }[] = [
+    { icon: "camera", label: "Camera",        sub: "Take a photo or video" },
+    { icon: "image",  label: "Photo Library", sub: "Share from your gallery" },
+    { icon: "file",   label: "Document",      sub: "Share a PDF, doc or file" },
+    { icon: "mappin", label: "Location",      sub: "Share your current location" },
   ];
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }} onPress={onClose} />
-      <View style={{ backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 28 }}>
+      <Pressable style={{ flex: 1, backgroundColor: "rgba(10,15,29,0.55)" }} onPress={onClose} />
+      <View
+        style={{
+          backgroundColor: t.surface,
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          borderWidth: 1,
+          borderColor: t.lineSoft,
+          paddingBottom: 28,
+        }}
+      >
         <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 4 }}>
-          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "#E0E0E0" }} />
+          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: t.line }} />
         </View>
-        <Text style={{ fontSize: 13, fontWeight: "700", color: C.navy, textAlign: "center", paddingVertical: 10 }}>Share attachment</Text>
+        <Text
+          style={{
+            fontSize: 13, fontFamily: font.displaySemi, color: t.text,
+            textAlign: "center", paddingVertical: 10,
+          }}
+        >
+          Share attachment
+        </Text>
         {options.map((opt, i) => (
           <TouchableOpacity
             key={opt.label}
             onPress={() => { onClose(); Alert.alert(opt.label, `${opt.label} picker coming soon`); }}
             activeOpacity={0.75}
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              paddingHorizontal: 20,
-              paddingVertical: 13,
-              borderTopWidth: i === 0 ? 1 : 0,
-              borderTopColor: "#F0F0F0",
-              borderBottomWidth: 1,
-              borderBottomColor: "#F0F0F0",
+              flexDirection: "row", alignItems: "center", gap: 14,
+              paddingHorizontal: 20, paddingVertical: 13,
+              borderTopWidth: i === 0 ? 1 : 0, borderTopColor: t.lineSoft,
+              borderBottomWidth: 1, borderBottomColor: t.lineSoft,
             }}
           >
-            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.cream, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 20 }}>{opt.emoji}</Text>
+            <View
+              style={{
+                width: 42, height: 42, borderRadius: 21,
+                backgroundColor: t.accentDim,
+                alignItems: "center", justifyContent: "center",
+              }}
+            >
+              <Icon name={opt.icon} size={20} color={t.accent} />
             </View>
             <View>
-              <Text style={{ fontSize: 13, fontWeight: "600", color: C.text }}>{opt.label}</Text>
-              <Text style={{ fontSize: 11, color: C.muted }}>{opt.sub}</Text>
+              <Text style={{ fontSize: 13, fontFamily: font.bodySemi, color: t.text }}>{opt.label}</Text>
+              <Text style={{ fontSize: 11, fontFamily: font.bodyMedium, color: t.muted }}>{opt.sub}</Text>
             </View>
           </TouchableOpacity>
         ))}
-        <TouchableOpacity onPress={onClose} style={{ margin: 16, backgroundColor: C.cream, borderRadius: 12, padding: 13, alignItems: "center" }}>
-          <Text style={{ fontSize: 13, fontWeight: "600", color: C.muted }}>Cancel</Text>
+        <TouchableOpacity
+          onPress={onClose}
+          style={{
+            margin: 16, backgroundColor: t.glass, borderWidth: 1, borderColor: t.line,
+            borderRadius: radius.md, padding: 13, alignItems: "center",
+          }}
+        >
+          <Text style={{ fontSize: 13, fontFamily: font.bodySemi, color: t.muted }}>Cancel</Text>
         </TouchableOpacity>
       </View>
     </Modal>
   );
 }
 
+// ─── Types ───────────────────────────────────────────────────────────────────
 export interface ChatThread {
-  id: string;
+  id: string;         // bookingId
   initials: string;
   bg: string;
   color: string;
@@ -82,259 +115,262 @@ interface Props {
   onBack: () => void;
 }
 
+// ─── Message bubble ───────────────────────────────────────────────────────────
+function fmtMsgTime(iso: string) {
+  const d = new Date(iso);
+  if (!iso || iso.startsWith("0001")) return "";
+  return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function Bubble({ msg, isMine }: { msg: any; isMine: boolean }) {
+  const { t } = useTheme();
+  const [from, to] = actionGradients.blue;
+
+  const inner = (
+    <>
+      <Text style={{ fontSize: 12, fontFamily: font.bodyMedium, color: isMine ? "#fff" : t.text, lineHeight: 18 }}>
+        {msg.content}
+      </Text>
+      <Text
+        style={{
+          fontSize: 9,
+          fontFamily: font.bodyMedium,
+          color: isMine ? "rgba(255,255,255,0.55)" : t.faint,
+          marginTop: 3,
+          textAlign: "right",
+        }}
+      >
+        {fmtMsgTime(msg.createdAt)}
+        {isMine && (msg.isRead ? "  ✓✓" : "  ✓")}
+      </Text>
+    </>
+  );
+
+  return (
+    <View
+      style={{
+        alignSelf: isMine ? "flex-end" : "flex-start",
+        maxWidth: "82%",
+        marginBottom: 6,
+      }}
+    >
+      {!isMine && msg.sender?.name && (
+        <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: t.muted, marginBottom: 2, marginLeft: 4 }}>
+          {msg.sender.name}
+        </Text>
+      )}
+      {isMine ? (
+        // my messages ride the glacier-blue gradient — pops in both modes
+        <LinearGradient
+          colors={[from, to]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.7, y: 1 }}
+          style={{
+            borderRadius: 14,
+            borderBottomRightRadius: 3,
+            padding: 10,
+          }}
+        >
+          {inner}
+        </LinearGradient>
+      ) : (
+        <View
+          style={{
+            backgroundColor: t.surface,
+            borderRadius: 14,
+            borderBottomLeftRadius: 3,
+            padding: 10,
+            borderWidth: 1,
+            borderColor: t.line,
+          }}
+        >
+          {inner}
+        </View>
+      )}
+    </View>
+  );
+}
+
+// ─── Main screen ──────────────────────────────────────────────────────────────
 export default function ChatDetailScreen({ thread, onBack }: Props) {
+  const { t } = useTheme();
+  const currentUser = useAppSelector(selectCurrentUser);
   const [replyText, setReplyText] = useState("");
   const [attachVisible, setAttachVisible] = useState(false);
+  const flatListRef = useRef<FlatList>(null);
+
+  const { data, isLoading } = useGetMessagesQuery(thread.id, {
+    pollingInterval: 10_000,   // check for new messages every 10 s
+    skip: !thread.id,
+  });
+  const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
+
+  const messages: any[] = data?.data?.items ?? [];
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
+    }
+  }, [messages.length]);
+
+  async function handleSend() {
+    const text = replyText.trim();
+    if (!text || isSending) return;
+    setReplyText("");
+    try {
+      await sendMessage({ bookingId: thread.id, content: text }).unwrap();
+    } catch {
+      Alert.alert("Error", "Failed to send message. Please try again.");
+      setReplyText(text); // restore on failure
+    }
+  }
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: C.cream }}
+      style={{ flex: 1, backgroundColor: t.ground }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      {/* ── Header ── */}
-      <View
+      {/* ── Header — the constant slate band ── */}
+      <LinearGradient
+        colors={[...headerGradient.colors]}
+        start={headerGradient.start}
+        end={headerGradient.end}
         style={{
-          backgroundColor: C.navy,
-          paddingTop: 16,
-          paddingBottom: 12,
-          paddingHorizontal: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
+          paddingTop: 16, paddingBottom: 12, paddingHorizontal: 12,
+          flexDirection: "row", alignItems: "center", gap: 10,
+          borderBottomWidth: 1, borderBottomColor: headerGradient.hairline,
         }}
       >
-        {/* Back button */}
-        <TouchableOpacity
+        <PressableScale
+          haptic={false}
           onPress={onBack}
           style={{
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: "rgba(255,255,255,0.1)",
-            alignItems: "center",
-            justifyContent: "center",
+            width: 32, height: 32, borderRadius: 16,
+            backgroundColor: "rgba(151,178,255,0.14)",
+            alignItems: "center", justifyContent: "center",
           }}
         >
-          <Text style={{ fontSize: 16, color: "#fff" }}>‹</Text>
-        </TouchableOpacity>
+          <Icon name="back" size={16} color={headerGradient.text} />
+        </PressableScale>
 
-        {/* Avatar */}
         <View
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            backgroundColor: thread.bg,
-            alignItems: "center",
-            justifyContent: "center",
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: "rgba(79,217,232,0.2)",
+            alignItems: "center", justifyContent: "center",
           }}
         >
-          <Text style={{ fontSize: 13, fontWeight: "700", color: thread.color }}>
+          <Text style={{ fontSize: 13, fontFamily: font.bodyBold, color: "#BFEFF7" }}>
             {thread.initials}
           </Text>
         </View>
 
-        {/* Name + sub-label */}
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
+          <Text style={{ fontSize: 14, fontFamily: font.displaySemi, color: headerGradient.text }}>
             {thread.name}
           </Text>
-          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.55)" }}>
+          <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: headerGradient.subText }}>
             {thread.badge}
           </Text>
         </View>
 
-        {/* Online pill */}
         <View
           style={{
-            backgroundColor: C.greenBg,
-            borderRadius: 6,
-            paddingHorizontal: 8,
-            paddingVertical: 3,
+            backgroundColor: "rgba(61,220,151,0.16)",
+            borderWidth: 1,
+            borderColor: "rgba(61,220,151,0.4)",
+            borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3,
           }}
         >
-          <Text style={{ fontSize: 9, fontWeight: "600", color: C.green }}>
-            Online
-          </Text>
+          <Text style={{ fontSize: 9, fontFamily: font.bodyBold, color: "#3DDC97" }}>Online</Text>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* ── Messages ── */}
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 14, gap: 10 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* User message — RIGHT */}
-        <View
-          style={{
-            alignSelf: "flex-end",
-            backgroundColor: C.navy,
-            borderRadius: 14,
-            borderBottomRightRadius: 3,
-            padding: 10,
-            maxWidth: "82%",
-          }}
-        >
-          <Text style={{ fontSize: 12, color: "#fff", lineHeight: 18 }}>
-            {thread.preview}
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: "rgba(255,255,255,0.45)",
-              marginTop: 3,
-              textAlign: "right",
-            }}
-          >
-            10:42 AM
-          </Text>
+      {isLoading && messages.length === 0 ? (
+        <View style={{ flex: 1, padding: space.lg }}>
+          <SkeletonGroup rows={6} height={44} />
         </View>
-
-        {/* AI drafted reply — appears on LEFT */}
-        <View
-          style={{
-            alignSelf: "flex-start",
-            backgroundColor: C.tealBg,
-            borderRadius: 14,
-            borderBottomLeftRadius: 3,
-            padding: 10,
-            maxWidth: "82%",
-            borderWidth: 1,
-            borderColor: "rgba(13,115,119,0.2)",
-          }}
-        >
+      ) : messages.length === 0 ? (
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 8 }}>
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              marginBottom: 5,
+              width: 56, height: 56, borderRadius: radius.pill,
+              backgroundColor: t.accentDim,
+              alignItems: "center", justifyContent: "center",
             }}
           >
-            <View
-              style={{
-                backgroundColor: C.teal,
-                borderRadius: 4,
-                paddingHorizontal: 6,
-                paddingVertical: 2,
-              }}
-            >
-              <Text style={{ fontSize: 8, color: "#fff", fontWeight: "700" }}>
-                ✦ AI
-              </Text>
-            </View>
+            <Icon name="messages" size={26} color={t.accent} />
           </View>
-          <Text style={{ fontSize: 12, color: C.teal, lineHeight: 18 }}>
-            Yes! We have beginner batches with certified guides. It's a 6-day
-            moderate trek with full support.
-          </Text>
-          <Text style={{ fontSize: 9, color: C.muted, marginTop: 4 }}>
-            10:45 AM
+          <Text style={{ fontSize: 12, fontFamily: font.bodyMedium, color: t.muted }}>
+            No messages yet — say hello!
           </Text>
         </View>
-
-        {/* AI suggestion bar */}
-        <View
-          style={{
-            backgroundColor: C.tealBg,
-            padding: 10,
-            borderRadius: 10,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <Text
-            style={{ fontSize: 11, color: C.teal, flex: 1, lineHeight: 16 }}
-          >
-            "Would you like me to share our beginner trek brochure and upcoming
-            dates?"
-          </Text>
-          <TouchableOpacity
-            onPress={() =>
-              setReplyText(
-                "Would you like me to share our beginner trek brochure and upcoming dates?"
-              )
-            }
-          >
-            <Text style={{ fontSize: 11, fontWeight: "700", color: C.teal }}>
-              Use →
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+      ) : (
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ padding: 14 }}
+          renderItem={({ item }) => (
+            <Bubble msg={item} isMine={item.senderId === currentUser?.id} />
+          )}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
 
       {/* ── Input row ── */}
       <View
         style={{
-          flexDirection: "row",
-          gap: 8,
-          paddingHorizontal: 12,
-          paddingVertical: 10,
-          borderTopWidth: 1,
-          borderTopColor: C.border,
-          backgroundColor: "#fff",
-          alignItems: "center",
+          flexDirection: "row", gap: 8,
+          paddingHorizontal: 12, paddingVertical: 10,
+          borderTopWidth: 1, borderTopColor: t.lineSoft,
+          backgroundColor: t.surface, alignItems: "center",
         }}
       >
         <TextInput
           value={replyText}
           onChangeText={setReplyText}
           style={{
-            flex: 1,
-            backgroundColor: C.cream,
-            borderWidth: 1.5,
-            borderColor: C.border,
-            borderRadius: 22,
-            paddingHorizontal: 14,
-            paddingVertical: 8,
-            fontSize: 12,
-            color: C.text,
+            flex: 1, backgroundColor: t.glass,
+            borderWidth: 1, borderColor: t.line,
+            borderRadius: 22, paddingHorizontal: 14, paddingVertical: 8,
+            fontSize: 12, fontFamily: font.bodyMedium, color: t.text,
           }}
           placeholder="Type a reply…"
-          placeholderTextColor={C.muted}
+          placeholderTextColor={t.faint}
           multiline
         />
-        <TouchableOpacity
+        <PressableScale
+          haptic={false}
           onPress={() => setAttachVisible(true)}
-          activeOpacity={0.75}
           style={{
-            width: 34,
-            height: 34,
-            backgroundColor: C.cream2,
-            borderRadius: 17,
-            alignItems: "center",
-            justifyContent: "center",
+            width: 34, height: 34, backgroundColor: t.glass,
+            borderWidth: 1, borderColor: t.line, borderRadius: 17,
+            alignItems: "center", justifyContent: "center",
           }}
         >
-          <Text style={{ fontSize: 16 }}>📎</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+          <Icon name="attach" size={16} color={t.muted} />
+        </PressableScale>
+        <PressableScale
+          onPress={handleSend}
+          disabled={isSending || !replyText.trim()}
           style={{
-            width: 34,
-            height: 34,
-            backgroundColor: C.cream2,
-            borderRadius: 17,
-            alignItems: "center",
-            justifyContent: "center",
+            width: 34, height: 34, backgroundColor: t.accent, borderRadius: 17,
+            alignItems: "center", justifyContent: "center",
+            opacity: isSending || !replyText.trim() ? 0.5 : 1,
           }}
         >
-          <Text style={{ fontSize: 16 }}>📋</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            width: 34,
-            height: 34,
-            backgroundColor: C.amber,
-            borderRadius: 17,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ fontSize: 14, color: "#fff" }}>→</Text>
-        </TouchableOpacity>
+          {isSending ? (
+            <ActivityIndicator size="small" color={t.onAccent} />
+          ) : (
+            <Icon name="send" size={15} color={t.onAccent} weight="fill" />
+          )}
+        </PressableScale>
       </View>
+
       <AttachmentSheet visible={attachVisible} onClose={() => setAttachVisible(false)} />
     </KeyboardAvoidingView>
   );

@@ -1,16 +1,31 @@
 import { router, usePathname } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Dimensions, PanResponder, Text, TouchableOpacity, View } from "react-native";
-import { P } from "../tokens";
+import { Animated, Dimensions, Easing, PanResponder, Text, TouchableOpacity, View } from "react-native";
+import { Icon } from "@/components/ui/Icon";
+import { font, radius, useTheme } from "@/theme";
 
 const { width, height } = Dimensions.get("window");
 
 export default function FloatingMango() {
+  const { t } = useTheme();
   const pathname = usePathname();
   const [open, setOpen] = useState(true);
   const position = useRef(new Animated.ValueXY({ x: width - 76, y: height - 220 })).current;
   const dragStart = useRef({ x: width - 76, y: height - 220 });
+  const bob = useRef(new Animated.Value(0)).current;
   const isDragging = useRef(false);
+
+  // Idle bob — decorative only; if it never runs the bubble simply sits still.
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bob, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(bob, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    try { loop.start(); } catch {}
+    return () => loop.stop();
+  }, [bob]);
 
   // Auto-dismiss the tooltip after 5 seconds
   useEffect(() => {
@@ -62,10 +77,10 @@ export default function FloatingMango() {
             right: 54,
             bottom: 54,
             width: 184,
-            backgroundColor: "#fff",
-            borderWidth: 1.5,
-            borderColor: P.border,
-            borderRadius: 14,
+            backgroundColor: t.surface,
+            borderWidth: 1,
+            borderColor: t.line,
+            borderRadius: radius.lg,
             borderBottomRightRadius: 4,
             padding: 9,
             shadowColor: "#000",
@@ -75,20 +90,30 @@ export default function FloatingMango() {
           }}
         >
           <TouchableOpacity onPress={() => setOpen(false)} style={{ position: "absolute", right: 6, top: 4, zIndex: 2 }}>
-            <Text style={{ fontSize: 12, color: P.muted }}>✕</Text>
+            <Icon name="close" size={12} color={t.muted} weight="bold" />
           </TouchableOpacity>
-          <Text style={{ fontSize: 11, fontWeight: "800", color: P.coral }}>🐒 Mango</Text>
-          <Text style={{ fontSize: 10, color: P.text, lineHeight: 14, marginTop: 2 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <Icon name="sparkle" size={12} color={t.accent} weight="fill" />
+            <Text style={{ fontSize: 11.5, fontFamily: font.bodyBold, color: t.heading }}>Mango</Text>
+          </View>
+          <Text style={{ fontSize: 10.5, fontFamily: font.bodyMedium, color: t.muted, lineHeight: 15, marginTop: 3 }}>
             Ask me to plan, search, book, or jump to any screen.
           </Text>
           <TouchableOpacity
             onPress={() => router.push("/(app)/personal/mango-chat")}
-            style={{ alignSelf: "flex-start", marginTop: 7, backgroundColor: P.coralBg, borderWidth: 1, borderColor: P.coralLight, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 }}
+            style={{ alignSelf: "flex-start", marginTop: 7, backgroundColor: t.accentDim, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}
           >
-            <Text style={{ fontSize: 9, color: P.coral, fontWeight: "700" }}>Open chat</Text>
+            <Text style={{ fontSize: 10, fontFamily: font.bodyBold, color: t.heading }}>Open chat</Text>
           </TouchableOpacity>
         </View>
       )}
+      <Animated.View
+        style={{
+          transform: [
+            { translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [-3, 4] }) },
+          ],
+        }}
+      >
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={() => router.push("/(app)/personal/mango-chat")}
@@ -98,18 +123,19 @@ export default function FloatingMango() {
           height: 52,
           borderRadius: 26,
           borderWidth: 3,
-          borderColor: "#fff",
-          backgroundColor: P.coral,
+          borderColor: t.surface,
+          backgroundColor: t.accent,
           alignItems: "center",
           justifyContent: "center",
-          shadowColor: P.coral,
+          shadowColor: t.accent,
           shadowOpacity: 0.35,
           shadowRadius: 12,
           elevation: 8,
         }}
       >
-        <Text style={{ fontSize: 24 }}>🐒</Text>
+        <Icon name="sparkle" size={24} color={t.onAccent} weight="fill" />
       </TouchableOpacity>
+      </Animated.View>
     </Animated.View>
   );
 }

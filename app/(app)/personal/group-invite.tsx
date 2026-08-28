@@ -1,17 +1,60 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Clipboard, ScrollView, Share, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { useGetGroupByIdQuery } from "@/store/apiSlice";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { font } from "@/theme";
+import { useFieldColors } from "./tokens";
 
 export default function GroupInviteScreen() {
+  const C = useFieldColors();
+  const params = useLocalSearchParams<{ groupId?: string; code?: string; name?: string }>();
+  const { data } = useGetGroupByIdQuery(params.groupId ?? "", { skip: !params.groupId });
+  const group = data?.data ?? data;
+
+  const groupCode = group?.code ?? params.code ?? "MNL-7X4Q";
+  const groupName = group?.name ?? params.name ?? "Manali Explorers";
+  const inviteLink = `https://gst.app/join?code=${groupCode}`;
+
+  // "+ Invite" had no handler at all. There is no invite endpoint, so it sends
+  // the same code/link this screen already shares, addressed to that person,
+  // and remembers who has been asked.
+  const [invited, setInvited] = React.useState<Record<string, boolean>>({});
+  const isInvited = (f: { name: string; invited: boolean }) => f.invited || !!invited[f.name];
+
+  const inviteFriend = async (name: string) => {
+    try {
+      await Share.share({
+        message: `Hey @${name} — join my travel group "${groupName}" on Get Set Travel! Enter code ${groupCode} or tap ${inviteLink}`,
+        title: `Invite ${name} to ${groupName}`,
+      });
+      setInvited((p) => ({ ...p, [name]: true }));
+    } catch {}
+  };
+
+  const handleInviteAction = async (btn: string) => {
+    if (btn.includes("Copy Code")) {
+      Clipboard.setString(groupCode);
+    } else if (btn.includes("Copy Link")) {
+      Clipboard.setString(inviteLink);
+    } else {
+      try {
+        await Share.share({
+          message: `Join my travel group "${groupName}" on Get Set Travel! Enter code ${groupCode} or tap ${inviteLink}`,
+          title: `Join ${groupName} on GST`,
+        });
+      } catch {}
+    }
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.lilac} />
+      <StatusBar style="dark" backgroundColor={C.lilac} />
       <View
         style={{
-          backgroundColor: P.lilac,
+          backgroundColor: C.lilac,
           paddingHorizontal: 16,
           paddingVertical: 12,
           flexDirection: "row",
@@ -20,26 +63,26 @@ export default function GroupInviteScreen() {
         }}
       >
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+          <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>
         <View>
           <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
             Invite to Group
           </Text>
           <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.65)" }}>
-            Manali Explorers
+            {groupName}
           </Text>
         </View>
       </View>
       <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
+        style={{ flex: 1, backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
       >
         {/* Group ID card */}
         <View
           style={{
             margin: 14,
-            backgroundColor: P.navy,
+            backgroundColor: C.ink,
             borderRadius: 14,
             padding: 14,
             alignItems: "center",
@@ -58,12 +101,12 @@ export default function GroupInviteScreen() {
             style={{
               fontSize: 28,
               fontWeight: "900",
-              color: P.amber,
+              color: C.amber,
               letterSpacing: 4,
               marginBottom: 6,
             }}
           >
-            MNL-7X4Q
+            {groupCode}
           </Text>
           <Text
             style={{
@@ -76,9 +119,10 @@ export default function GroupInviteScreen() {
             Share this code — others can enter it to send a join request
           </Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
-            {["📋 Copy Code", "🔗 Copy Link", "↗ Share"].map((btn) => (
+            {([["copy", "Copy Code"], ["link", "Copy Link"], ["send", "Share"]] as [IconName, string][]).map(([icon, btn]) => (
               <TouchableOpacity
                 key={btn}
+                onPress={() => handleInviteAction(btn)}
                 style={{
                   flex: 1,
                   backgroundColor: "rgba(255,255,255,0.15)",
@@ -87,11 +131,12 @@ export default function GroupInviteScreen() {
                   alignItems: "center",
                 }}
               >
-                <Text
-                  style={{ fontSize: 10, color: "#fff", fontWeight: "600" }}
-                >
-                  {btn}
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                  <Icon name={icon} size={11} color="#FFFFFF" weight="fill" />
+                  <Text style={{ fontSize: 10, fontFamily: font.bodyBold, color: "#FFFFFF" }}>
+                    {btn}
+                  </Text>
+                </View>
               </TouchableOpacity>
             ))}
           </View>
@@ -102,7 +147,7 @@ export default function GroupInviteScreen() {
             style={{
               fontSize: 11,
               fontWeight: "700",
-              color: P.navy,
+              color: C.navy,
               marginBottom: 10,
             }}
           >
@@ -111,26 +156,26 @@ export default function GroupInviteScreen() {
           <View
             style={{ flexDirection: "row", justifyContent: "center", gap: 16 }}
           >
-            {[
-              ["💬", "WhatsApp"],
-              ["✈️", "Telegram"],
-              ["📸", "Instagram"],
-              ["📤", "Other"],
-            ].map(([icon, label]) => (
+            {([
+              ["chats", "WhatsApp"],
+              ["send", "Telegram"],
+              ["camera", "Instagram"],
+              ["send", "Other"],
+            ] as [IconName, string][]).map(([icon, label]) => (
               <View key={label} style={{ alignItems: "center", gap: 4 }}>
                 <View
                   style={{
                     width: 48,
                     height: 48,
-                    backgroundColor: P.cream2,
+                    backgroundColor: C.cream2,
                     borderRadius: 14,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 24 }}>{icon}</Text>
+                  <Icon name={icon} size={22} color={C.muted} weight="fill" />
                 </View>
-                <Text style={{ fontSize: 9, color: P.muted }}>{label}</Text>
+                <Text style={{ fontSize: 9, color: C.muted }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -141,7 +186,7 @@ export default function GroupInviteScreen() {
             style={{
               fontSize: 11,
               fontWeight: "700",
-              color: P.navy,
+              color: C.navy,
               marginBottom: 8,
             }}
           >
@@ -149,7 +194,7 @@ export default function GroupInviteScreen() {
           </Text>
           <View
             style={{
-              backgroundColor: P.cream2,
+              backgroundColor: C.cream2,
               borderRadius: 20,
               padding: 9,
               flexDirection: "row",
@@ -158,7 +203,7 @@ export default function GroupInviteScreen() {
               marginBottom: 10,
             }}
           >
-            <Text style={{ fontSize: 12, color: P.muted }}>🔍</Text>
+            <Icon name="search" size={13} color={C.muted} weight="bold" />
             <Text style={{ fontSize: 11, color: "#B8AFA6" }}>
               Search followers…
             </Text>
@@ -166,26 +211,26 @@ export default function GroupInviteScreen() {
           {[
             {
               initials: "RS",
-              bg: P.lilacBg,
-              color: P.lilac,
+              bg: C.lilacBg,
+              color: C.lilac,
               name: "rohan_adventures",
-              sub: "Delhi · 🏔️ Adventure · Mutual follower",
+              sub: "Delhi · Adventure · Mutual follower",
               invited: false,
             },
             {
               initials: "NK",
-              bg: P.coralBg,
-              color: P.coral,
+              bg: C.coralBg,
+              color: C.coral,
               name: "neha_k_travels",
-              sub: "Mumbai · 🏖️ Beach · Following",
+              sub: "Mumbai · Beach · Following",
               invited: false,
             },
             {
               initials: "KP",
-              bg: P.greenBg,
-              color: P.green,
+              bg: C.greenBg,
+              color: C.green,
               name: "karan.peaks",
-              sub: "Bangalore · 🌿 Nature · Follower",
+              sub: "Bangalore · Nature · Follower",
               invited: true,
             },
           ].map((f) => (
@@ -196,7 +241,7 @@ export default function GroupInviteScreen() {
                 alignItems: "center",
                 backgroundColor: "#fff",
                 borderWidth: 1.5,
-                borderColor: P.border,
+                borderColor: C.border,
                 borderRadius: 12,
                 padding: 10,
                 gap: 10,
@@ -221,15 +266,17 @@ export default function GroupInviteScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text
-                  style={{ fontSize: 11, fontWeight: "600", color: P.text }}
+                  style={{ fontSize: 11, fontWeight: "600", color: C.text }}
                 >
                   {f.name}
                 </Text>
-                <Text style={{ fontSize: 10, color: P.muted }}>{f.sub}</Text>
+                <Text style={{ fontSize: 10, color: C.muted }}>{f.sub}</Text>
               </View>
               <TouchableOpacity
+                disabled={isInvited(f)}
+                onPress={() => inviteFriend(f.name)}
                 style={{
-                  backgroundColor: f.invited ? P.cream2 : P.greenBg,
+                  backgroundColor: isInvited(f) ? C.cream2 : C.greenBg,
                   borderRadius: 8,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
@@ -239,10 +286,10 @@ export default function GroupInviteScreen() {
                   style={{
                     fontSize: 10,
                     fontWeight: "600",
-                    color: f.invited ? P.muted : P.green,
+                    color: isInvited(f) ? C.muted : C.green,
                   }}
                 >
-                  {f.invited ? "Invited ✓" : "+ Invite"}
+                  {isInvited(f) ? "Invited" : "+ Invite"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -252,18 +299,18 @@ export default function GroupInviteScreen() {
           style={{
             marginHorizontal: 14,
             marginBottom: 20,
-            backgroundColor: P.lilacBg,
+            backgroundColor: C.lilacBg,
             borderWidth: 1,
-            borderColor: P.lilacLight,
+            borderColor: C.lilacLight,
             borderRadius: 10,
             padding: 10,
             flexDirection: "row",
             gap: 8,
           }}
         >
-          <Text style={{ fontSize: 14 }}>ℹ️</Text>
+          <Icon name="info" size={14} color={C.lilac} weight="fill" />
           <Text
-            style={{ fontSize: 10, color: P.lilac, lineHeight: 15, flex: 1 }}
+            style={{ fontSize: 10, color: C.lilac, lineHeight: 15, flex: 1 }}
           >
             Only users who meet the group criteria (Co-ed · 25–35 · Adventure)
             will be allowed to join.

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "uuid-notif-001",
+    "userId": "uuid-1a2b-3c4d",
+    "type": "booking_confirmed",
+    "title": "Booking Confirmed!",
+    "body": "Your stay at Himalayan Heights Resort is confirmed for Jun 27.",
+    "isRead": false,
+    "metadata": {
+      "bookingId": "uuid-bkg-001",
+      "listingId": "uuid-lst-hotel-01"
+    },
+    "createdAt": "2026-06-20T10:00:00Z"
+  }
+]

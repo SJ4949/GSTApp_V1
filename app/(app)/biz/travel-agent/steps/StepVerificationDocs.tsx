@@ -1,15 +1,8 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { AGENT_DOCS } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
-
-const C = {
-  teal: "#0D7377", tealBg: "#E0F4F4",
-  border: "#E8E0D5", muted: "#8B8078", text: "#1C2B3A",
-  cream2: "#F4EFE8", blue: "#1565C0", blueBg: "#E8F1FB",
-  amber: "#E8A04A", amberMid: "#FDF0DC",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-  red: "#C0392B", redBg: "#FDECEA",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 type DocStatus = "done" | "pending";
 
@@ -23,6 +16,7 @@ function groupBySection(docs: typeof AGENT_DOCS) {
 }
 
 export default function StepVerificationDocs() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTravelAgentForm();
   const sections = groupBySection(AGENT_DOCS);
 
@@ -57,9 +51,9 @@ export default function StepVerificationDocs() {
           {docs.map((doc) => {
             const isDone = values.uploadedDocs[doc.key] === "done";
             return (
-              <TouchableOpacity key={doc.key} onPress={() => toggle(doc.key)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, padding: 12, marginBottom: 8 }}>
+              <TouchableOpacity key={doc.key} onPress={() => toggle(doc.key)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, padding: 12, marginBottom: 8 }}>
                 <View style={{ width: 36, height: 36, borderRadius: 9, backgroundColor: C.cream2, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 17 }}>{doc.icon}</Text>
+                  <DataIcon glyph={doc.icon} size={17} color={C.blue} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 11, fontWeight: "500", color: C.text }}>
@@ -71,7 +65,7 @@ export default function StepVerificationDocs() {
                 {isDone ? (
                   <Text style={{ fontSize: 10, fontWeight: "700", color: C.green }}>✓ Done</Text>
                 ) : (
-                  <Text style={{ fontSize: 10, color: "#B8AFA6" }}>Upload</Text>
+                  <Text style={{ fontSize: 10, color: C.faint }}>Upload</Text>
                 )}
               </TouchableOpacity>
             );
@@ -80,7 +74,7 @@ export default function StepVerificationDocs() {
       ))}
 
       {/* Progress bar */}
-      <View style={{ backgroundColor: "#fff", borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: C.border, marginTop: 8 }}>
+      <View style={{ backgroundColor: C.surface, borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: C.border, marginTop: 8 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 8 }}>
           <Text style={{ fontSize: 11, fontWeight: "500", color: C.text }}>{done.length} of {mandatory.length} mandatory docs uploaded</Text>
           <Text style={{ fontSize: 11, fontWeight: "700", color: pct < 100 ? C.amber : C.green }}>{pct}%</Text>

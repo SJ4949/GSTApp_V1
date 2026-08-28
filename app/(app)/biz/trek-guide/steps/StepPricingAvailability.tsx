@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ScrollView,
@@ -13,26 +14,10 @@ import {
 } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
 import type { DepartureSlot, OtherTrek } from "../types";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  forestPale: "#C8E6D0",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream: "#F7F5F1",
-  cream2: "#EEE8DF",
-  amber: "#E8A04A",
-  amberMid: "#FDF0DC",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -54,6 +39,7 @@ function SectionLabel({ label }: { label: string }) {
 }
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -81,13 +67,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -107,7 +94,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C0B4", true: C.forestMid }}
+        trackColor={{ false: C.faint, true: C.forestMid }}
         thumbColor="#fff"
       />
     </View>
@@ -125,6 +112,7 @@ function ChipSelector({
   onSelect: (v: string) => void;
   single?: boolean;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
       {options.map((opt) => {
@@ -138,7 +126,7 @@ function ChipSelector({
               paddingVertical: 6,
               borderRadius: 20,
               borderWidth: 1,
-              backgroundColor: active ? C.forest : "#fff",
+              backgroundColor: active ? C.forest : C.surface,
               borderColor: active ? C.forest : C.border,
             }}
           >
@@ -159,8 +147,9 @@ function ChipSelector({
 }
 
 function SlotPill({ status }: { status: DepartureSlot["status"] }) {
+  const C = useStepColors();
   const map = {
-    filling: { label: "Filling Fast", bg: C.amberMid, color: "#C47E2A" },
+    filling: { label: "Filling Fast", bg: C.amberMid, color: C.amber },
     open: { label: "Open", bg: C.greenBg, color: C.green },
     blocked: { label: "Blocked", bg: C.cream2, color: C.muted },
   } as const;
@@ -182,10 +171,11 @@ function SlotPill({ status }: { status: DepartureSlot["status"] }) {
 }
 
 function DiffBadge({ difficulty }: { difficulty: string }) {
+  const C = useStepColors();
   const map: Record<string, { bg: string; color: string }> = {
     Easy: { bg: C.greenBg, color: C.green },
-    Moderate: { bg: "#FEF0E7", color: "#D4580A" },
-    Difficult: { bg: "#FDECEA", color: "#C0392B" },
+    Moderate: { bg: C.amberLight, color: C.amber },
+    Difficult: { bg: C.redBg, color: C.red },
     Expert: { bg: "#F3EDF9", color: "#6B3FA0" },
   };
   const s = map[difficulty] ?? { bg: C.cream2, color: C.muted };
@@ -206,6 +196,7 @@ function DiffBadge({ difficulty }: { difficulty: string }) {
 }
 
 export default function StepPricingAvailability() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
   const [showAddSlot, setShowAddSlot] = useState(false);
   const [slotStart, setSlotStart] = useState("");
@@ -255,7 +246,7 @@ export default function StepPricingAvailability() {
       <SectionLabel label="Trek pricing" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 12,
@@ -330,7 +321,7 @@ export default function StepPricingAvailability() {
                 value={val}
                 onChangeText={(v) => setFieldValue(field, v)}
                 placeholder={prefix ? "0" : "e.g. 10% off"}
-                placeholderTextColor="#B0A898"
+                placeholderTextColor={C.faint}
                 keyboardType={prefix ? "numeric" : "default"}
                 style={{
                   fontSize: 13,
@@ -345,7 +336,7 @@ export default function StepPricingAvailability() {
       </View>
 
       {touched.basePrice && errors.basePrice ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.basePrice}
         </Text>
       ) : null}
@@ -390,7 +381,7 @@ export default function StepPricingAvailability() {
         single
       />
       {touched.advancePercent && errors.advancePercent ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>
           {errors.advancePercent}
         </Text>
       ) : null}
@@ -405,7 +396,7 @@ export default function StepPricingAvailability() {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 10,
@@ -436,7 +427,7 @@ export default function StepPricingAvailability() {
       {showAddSlot ? (
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.forestMid,
             borderRadius: 12,
@@ -490,9 +481,9 @@ export default function StepPricingAvailability() {
                 value={val}
                 onChangeText={set}
                 placeholder={ph}
-                placeholderTextColor="#B0A898"
+                placeholderTextColor={C.faint}
                 style={{
-                  backgroundColor: "#F8F6F2",
+                  backgroundColor: C.glass,
                   borderRadius: 8,
                   padding: 10,
                   fontSize: 12,
@@ -579,7 +570,7 @@ export default function StepPricingAvailability() {
         <View
           key={trek.id}
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderColor: C.border,
             borderRadius: 14,
@@ -722,14 +713,14 @@ export default function StepPricingAvailability() {
               onPress={() => removeOtherTrek(trek.id)}
               style={{
                 borderWidth: 1,
-                borderColor: "#FDECEA",
+                borderColor: C.redBg,
                 borderRadius: 8,
                 padding: 6,
                 alignItems: "center",
                 paddingHorizontal: 10,
               }}
             >
-              <Text style={{ fontSize: 10, color: "#C0392B" }}>✕</Text>
+              <Icon name="close" size={11} color={C.red} weight="bold" />
             </TouchableOpacity>
           </View>
         </View>

@@ -16,9 +16,10 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -46,6 +47,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupStep1() {
+  const C = useStepColors();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [register, { isLoading }] = useRegisterMutation();
@@ -77,9 +79,11 @@ export default function BizSignupStep1() {
         deviceId: "app",
       }).unwrap();
 
-      const user = result?.user ?? result;
-      const token = result?.accessToken ?? result?.token;
-      const auth = { user, token, userType: "business" as const };
+      const payload = result?.data ?? result;
+      const user = payload?.user ?? payload;
+      const token = payload?.accessToken ?? payload?.token;
+      const refreshToken = payload?.refreshToken ?? null;
+      const auth = { user, token, userType: "business" as const, refreshToken };
 
       dispatch(setCredentials(auth));
       await AsyncStorage.setItem("gst_auth_user", JSON.stringify(auth));
@@ -89,20 +93,23 @@ export default function BizSignupStep1() {
         params: { bizName: bizName.trim(), email: email.trim().toLowerCase() },
       });
     } catch (err: any) {
-      const msg = err?.data?.message ?? err?.data?.error ?? "Registration failed. Please try again.";
+      const isFetchError = err?.status === "FETCH_ERROR";
+      const msg = isFetchError
+        ? "Cannot reach server. Make sure your phone is on the same Wi-Fi as your laptop and the backend is running."
+        : (err?.data?.message ?? err?.data?.error ?? `Registration failed (${err?.status ?? "unknown error"}). Please try again.`);
       Alert.alert("Error", msg);
     }
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
         {/* Header */}
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 20,
             paddingTop: 30,
             paddingBottom: 24,
@@ -177,13 +184,13 @@ export default function BizSignupStep1() {
             },
           ].map((f) => (
             <View key={f.label} style={{ marginBottom: 11 }}>
-              <Text style={lbl}>
+              <Text style={lbl(C)}>
                 {f.label} <Text style={{ color: C.amber }}>*</Text>
               </Text>
               <TextInput
                 value={f.val}
                 onChangeText={f.set}
-                style={inp}
+                style={inp(C)}
                 placeholder={f.ph}
                 placeholderTextColor={C.muted}
                 keyboardType={(f as any).kb || "default"}
@@ -194,13 +201,13 @@ export default function BizSignupStep1() {
 
           {/* Phone with country code */}
           <View style={{ marginBottom: 11 }}>
-            <Text style={lbl}>
+            <Text style={lbl(C)}>
               Mobile Number <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View
                 style={{
-                  backgroundColor: "#fff",
+                  backgroundColor: C.surface,
                   borderWidth: 1.5,
                   borderColor: C.border,
                   borderRadius: 10,
@@ -218,7 +225,7 @@ export default function BizSignupStep1() {
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
-                style={[inp, { flex: 1 }]}
+                style={[inp(C), { flex: 1 }]}
                 placeholder="10-digit mobile"
                 placeholderTextColor={C.muted}
                 keyboardType="phone-pad"
@@ -274,7 +281,7 @@ export default function BizSignupStep1() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Cancel
               </Text>
@@ -303,16 +310,16 @@ export default function BizSignupStep1() {
   );
 }
 
-const lbl = {
+const lbl = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
   color: C.muted,
   marginBottom: 4,
-};
-const inp = {
-  backgroundColor: "#fff",
+});
+const inp = (C: StepColors) => ({
+  backgroundColor: C.surface,
   borderWidth: 1.5,
   borderColor: C.border,
   borderRadius: 10,
@@ -321,4 +328,4 @@ const inp = {
   fontSize: 12,
   color: C.text,
   minHeight: 36,
-};
+});

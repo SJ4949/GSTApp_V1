@@ -1,22 +1,19 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { LANGUAGES, REGION_GROUPS, SERVICES } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
-
-const C = {
-  teal: "#0D7377", tealBg: "#E0F4F4", tealLight: "#C5ECEC",
-  border: "#E8E0D5", muted: "#8B8078", text: "#1C2B3A",
-  blue: "#1565C0", blueBg: "#E8F1FB", amber: "#E8A04A",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 const SERVICES_INITIAL = 8;
 const LANGS_INITIAL = 8;
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, marginTop: 14, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border, gap: 6 }}>
       <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted }}>{label}</Text>
-      {note ? <Text style={{ fontSize: 9, color: "#B8AFA6" }}>{note}</Text> : null}
+      {note ? <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text> : null}
     </View>
   );
 }
@@ -32,14 +29,15 @@ function CustomInput({
   placeholder: string;
   onAdd: () => void;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#B0A8A0"
-        style={{ flex: 1, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 12, color: C.text }}
+        placeholderTextColor={C.faint}
+        style={{ flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 12, color: C.text }}
       />
       <TouchableOpacity
         onPress={onAdd}
@@ -64,12 +62,13 @@ function Chip({
   custom?: boolean;
   onRemove?: () => void;
 }) {
+  const C = useStepColors();
   if (custom) {
     return (
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: "#FFF8E7", borderColor: "#E8A04A" }}>
         <Text style={{ fontSize: 10, color: "#92600A" }}>{label}</Text>
         <TouchableOpacity onPress={onRemove} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-          <Text style={{ fontSize: 9, color: "#92600A", fontWeight: "700" }}>✕</Text>
+          <Icon name="close" size={10} color={C.muted} weight="bold" />
         </TouchableOpacity>
       </View>
     );
@@ -77,7 +76,7 @@ function Chip({
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: active ? C.teal : "#fff", borderColor: active ? C.teal : C.border }}
+      style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: active ? C.teal : C.surface, borderColor: active ? C.teal : C.border }}
     >
       <Text style={{ fontSize: 10, color: active ? "#fff" : C.text }}>{label}</Text>
     </TouchableOpacity>
@@ -99,6 +98,7 @@ function RegionAccordion({
   onAddCustom: (place: string) => void;
   onRemoveCustom: (place: string) => void;
 }) {
+  const C = useStepColors();
   const [open, setOpen] = useState(group.name === "India");
   const [customInput, setCustomInput] = useState("");
   const allPlaces = group.subGroups.flatMap((sg) => sg.places);
@@ -114,7 +114,7 @@ function RegionAccordion({
   };
 
   return (
-    <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
+    <View style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
       <TouchableOpacity
         style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 14, paddingVertical: 10 }}
         onPress={() => setOpen(!open)}
@@ -129,7 +129,7 @@ function RegionAccordion({
               <Text style={{ fontSize: 10, color: C.teal, fontWeight: "600" }}>{count} selected</Text>
             </View>
           ) : (
-            <Text style={{ fontSize: 10, color: "#B8AFA6" }}>Tap to expand</Text>
+            <Text style={{ fontSize: 10, color: C.faint }}>Tap to expand</Text>
           )}
           <Text style={{ color: C.muted, fontSize: 12 }}>{open ? "▲" : "▼"}</Text>
         </View>
@@ -183,6 +183,7 @@ function RegionAccordion({
 }
 
 export default function StepServicesRegions() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTravelAgentForm();
 
   const [expandServices, setExpandServices] = useState(false);
@@ -234,7 +235,7 @@ export default function StepServicesRegions() {
         {!expandServices && SERVICES.length > SERVICES_INITIAL && (
           <TouchableOpacity
             onPress={() => setExpandServices(true)}
-            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: "#F8F7F5", borderColor: C.border }}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: C.glass, borderColor: C.border }}
           >
             <Text style={{ fontSize: 10, color: C.muted, fontWeight: "600" }}>+{SERVICES.length - SERVICES_INITIAL} More</Text>
           </TouchableOpacity>
@@ -242,7 +243,7 @@ export default function StepServicesRegions() {
         {expandServices && SERVICES.length > SERVICES_INITIAL && (
           <TouchableOpacity
             onPress={() => setExpandServices(false)}
-            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: "#F8F7F5", borderColor: C.border }}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: C.glass, borderColor: C.border }}
           >
             <Text style={{ fontSize: 10, color: C.muted, fontWeight: "600" }}>Show Less</Text>
           </TouchableOpacity>
@@ -264,7 +265,7 @@ export default function StepServicesRegions() {
         onAdd={() => { addCustom("services", customServiceInput); setCustomServiceInput(""); }}
       />
       {touched.services && errors.services ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>{errors.services as string}</Text>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>{errors.services as string}</Text>
       ) : null}
 
       {/* ── Regions ── */}
@@ -290,7 +291,7 @@ export default function StepServicesRegions() {
         />
       ))}
       {touched.regions && errors.regions ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>{errors.regions as string}</Text>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>{errors.regions as string}</Text>
       ) : null}
 
       {/* ── Languages ── */}
@@ -309,7 +310,7 @@ export default function StepServicesRegions() {
         {!expandLangs && LANGUAGES.length > LANGS_INITIAL && (
           <TouchableOpacity
             onPress={() => setExpandLangs(true)}
-            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: "#F8F7F5", borderColor: C.border }}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: C.glass, borderColor: C.border }}
           >
             <Text style={{ fontSize: 10, color: C.muted, fontWeight: "600" }}>+{LANGUAGES.length - LANGS_INITIAL} More</Text>
           </TouchableOpacity>
@@ -317,7 +318,7 @@ export default function StepServicesRegions() {
         {expandLangs && LANGUAGES.length > LANGS_INITIAL && (
           <TouchableOpacity
             onPress={() => setExpandLangs(false)}
-            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: "#F8F7F5", borderColor: C.border }}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: C.glass, borderColor: C.border }}
           >
             <Text style={{ fontSize: 10, color: C.muted, fontWeight: "600" }}>Show Less</Text>
           </TouchableOpacity>
@@ -339,7 +340,7 @@ export default function StepServicesRegions() {
         onAdd={() => { addCustom("languages", customLangInput); setCustomLangInput(""); }}
       />
       {touched.languages && errors.languages ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 6 }}>{errors.languages as string}</Text>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 6 }}>{errors.languages as string}</Text>
       ) : null}
     </ScrollView>
   );

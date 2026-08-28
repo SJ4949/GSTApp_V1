@@ -1,20 +1,15 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { ACTIVITY_CATEGORIES } from "../constants";
 import { useAAForm } from "../form/AdventureActivityFormik";
 import type { ActivityCard } from "../types";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
-const C = {
-  violetMid: "#5B2D9E", violetLight: "#EEE8FA",
-  border: "#DDD5EE", muted: "#6E6880", text: "#1C2B3A", cream: "#F7F5FC",
-  blue: "#1565C0", blueBg: "#E8F1FB",
-  green: "#1B7A55", greenBg: "#EAF6F1",
-  amber: "#E8A04A", amberLight: "#FDF0DC",
-};
-
-const STATUS_COLORS: Record<string, { bg: string; color: string; label: string }> = {
-  live: { bg: C.greenBg, color: C.green, label: "🟢 Live" },
-  draft: { bg: C.amberLight, color: "#C47E2A", label: "Draft" },
-  review: { bg: "#E8F1FB", color: C.blue, label: "In Review" },
+// token names — resolved against the live palette at render time
+const STATUS_COLORS: Record<string, { bg: keyof StepColors; color: keyof StepColors; label: string }> = {
+  live: { bg: "greenBg", color: "green", label: "🟢 Live" },
+  draft: { bg: "amberLight", color: "amber", label: "Draft" },
+  review: { bg: "blueBg", color: "blue", label: "In Review" },
 };
 
 const BANNER_COLORS: Record<string, string> = {
@@ -24,6 +19,7 @@ const BANNER_COLORS: Record<string, string> = {
 };
 
 export default function StepActivityManager() {
+  const C = useStepColors();
   const { values, setFieldValue } = useAAForm();
 
   function addActivity() {
@@ -64,9 +60,9 @@ export default function StepActivityManager() {
             const st = STATUS_COLORS[act.status] ?? STATUS_COLORS.draft;
             const bannerColor = BANNER_COLORS[act.category] ?? "#C8C8E8";
             return (
-              <View key={act.id} style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 12 }}>
+              <View key={act.id} style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 16, overflow: "hidden", marginBottom: 12 }}>
                 <View style={{ height: 80, backgroundColor: bannerColor, alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 36 }}>{act.emoji}</Text>
+                  <DataIcon glyph={act.emoji} size={26} color={C.blue} />
                   <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: st.bg, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
                     <Text style={{ fontSize: 9, fontWeight: "600", color: st.color }}>{st.label}</Text>
                   </View>
@@ -85,7 +81,7 @@ export default function StepActivityManager() {
                 </View>
                 <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: 14, paddingBottom: 10 }}>
                   {["✏️ Edit", "📋 Clone", "📅 Slots"].map((label, i) => (
-                    <TouchableOpacity key={label} style={{ flex: 1, borderWidth: 1, borderColor: i === 2 ? C.violetMid : C.border, borderRadius: 8, paddingVertical: 6, alignItems: "center", backgroundColor: i === 2 ? C.violetMid : "#fff" }}>
+                    <TouchableOpacity key={label} style={{ flex: 1, borderWidth: 1, borderColor: i === 2 ? C.violetMid : C.border, borderRadius: 8, paddingVertical: 6, alignItems: "center", backgroundColor: i === 2 ? C.violetMid : C.surface }}>
                       <Text style={{ fontSize: 10, fontWeight: "500", color: i === 2 ? "#fff" : C.muted }}>{label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -104,8 +100,8 @@ export default function StepActivityManager() {
         {ACTIVITY_CATEGORIES.map((cat) => {
           const sel = values.selectedCategoryForNew === cat.key;
           return (
-            <TouchableOpacity key={cat.key} onPress={() => setFieldValue("selectedCategoryForNew", cat.key)} style={{ width: "30%", backgroundColor: sel ? C.violetLight : "#fff", borderRadius: 12, borderWidth: 1.5, borderColor: sel ? C.violetMid : C.border, padding: 10, alignItems: "center" }}>
-              <Text style={{ fontSize: 22, marginBottom: 4 }}>{cat.emoji}</Text>
+            <TouchableOpacity key={cat.key} onPress={() => setFieldValue("selectedCategoryForNew", cat.key)} style={{ width: "30%", backgroundColor: sel ? C.violetLight : C.surface, borderRadius: 12, borderWidth: 1.5, borderColor: sel ? C.violetMid : C.border, padding: 10, alignItems: "center" }}>
+              <DataIcon glyph={cat.emoji} size={22} color={C.blue} />
               <Text style={{ fontSize: 9, fontWeight: "500", color: C.text, textAlign: "center" }}>{cat.label}</Text>
             </TouchableOpacity>
           );

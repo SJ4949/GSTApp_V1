@@ -1,13 +1,15 @@
+import { Icon } from "@/components/ui/Icon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const DEMO_PHOTOS = ["🏔️", "🛏️", "🚿", "🌅", "🍽️", "🌲"];
 
 export default function ListingCreateStep2() {
+  const C = useStepColors();
   const router = useRouter();
   const [photos, setPhotos] = useState(DEMO_PHOTOS.slice(0, 3));
 
@@ -24,7 +26,7 @@ export default function ListingCreateStep2() {
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: 18,
@@ -165,7 +167,7 @@ export default function ListingCreateStep2() {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 9, color: "#fff" }}>✕</Text>
+                  <Icon name="close" size={10} color={C.muted} weight="bold" />
                 </TouchableOpacity>
               </View>
             ))}
@@ -209,7 +211,7 @@ export default function ListingCreateStep2() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>

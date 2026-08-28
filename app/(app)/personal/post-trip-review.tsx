@@ -1,331 +1,223 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { useCreateReviewMutation } from "../../../store/apiSlice";
+import { Icon } from "@/components/ui/Icon";
+import { useFieldColors } from "./tokens";
 
 const STAR_LABELS: Record<number, string> = {
-  1: "Poor 😕",
-  2: "Below average 😐",
-  3: "Okay 😊",
-  4: "Really good! 😄",
-  5: "Exceptional! 🌟",
+  1: "Poor",
+  2: "Below average",
+  3: "Okay",
+  4: "Really good",
+  5: "Exceptional",
 };
 
-const CATS = [
-  { key: "Cleanliness", default: 4.5 },
-  { key: "Staff", default: 5 },
-  { key: "Value", default: 4 },
-  { key: "Location", default: 4.5 },
-];
-
 export default function PostTripReviewScreen() {
-  const [stars, setStars] = useState(4);
-  const [catScores, setCatScores] = useState<Record<string, number>>(
-    Object.fromEntries(CATS.map((c) => [c.key, c.default]))
-  );
-  const [photoAdded, setPhotoAdded] = useState(false);
+  const C = useFieldColors();
+  const { listingId, bookingId, listingName, checkIn, checkOut } =
+    useLocalSearchParams<{
+      listingId?: string;
+      bookingId?: string;
+      listingName?: string;
+      checkIn?: string;
+      checkOut?: string;
+    }>();
 
-  const setCat = (key: string, val: number) =>
-    setCatScores((prev) => ({ ...prev, [key]: val }));
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState("");
+  const [createReview, { isLoading }] = useCreateReviewMutation();
+
+  const canSubmit = stars > 0 && comment.trim().length >= 10 && !!listingId;
+
+  const handleSubmit = async () => {
+    if (!canSubmit) {
+      if (stars === 0) {
+        Alert.alert("Rating required", "Please tap a star to rate your experience.");
+        return;
+      }
+      if (comment.trim().length < 10) {
+        Alert.alert("Review too short", "Please write at least a few words about your experience.");
+        return;
+      }
+      if (!listingId) {
+        Alert.alert("Missing info", "Cannot submit review: listing information not available.");
+        return;
+      }
+    }
+
+    try {
+      await createReview({
+        listingId: listingId!,
+        bookingId: bookingId ?? "",
+        rating: stars,
+        comment: comment.trim(),
+      }).unwrap();
+
+      Alert.alert(
+        "Review submitted",
+        "Thank you for sharing your experience. Your review helps other travellers.",
+        [{ text: "Done", onPress: () => router.back() }]
+      );
+    } catch (err: any) {
+      const msg = err?.data?.error ?? "Failed to submit review. Please try again.";
+      Alert.alert("Error", msg);
+    }
+  };
+
+  const tripLabel = checkIn && checkOut
+    ? `${new Date(checkIn).toLocaleDateString("en-IN", { month: "short", day: "numeric" })} – ${new Date(checkOut).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}`
+    : null;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={P.coral} />
+      <StatusBar style="light" backgroundColor={C.coral} />
 
       {/* Header */}
-      <View
-        style={{
-          backgroundColor: P.coral,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
+      <View style={{ backgroundColor: C.coral, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+          <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
         </TouchableOpacity>
         <View>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-            Leave a Review
-          </Text>
-          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.7)" }}>
-            Trip completed · Jun 14–20
-          </Text>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>Leave a Review</Text>
+          {tripLabel && (
+            <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.7)" }}>
+              Trip completed · {tripLabel}
+            </Text>
+          )}
         </View>
       </View>
 
-      <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
-      >
-        {/* Trip complete badge */}
-        <View
-          style={{
-            margin: 14,
-            marginBottom: 10,
-            backgroundColor: P.greenBg,
-            borderWidth: 1.5,
-            borderColor: "#B8E0CF",
-            borderRadius: 14,
-            padding: 14,
-            alignItems: "center",
-          }}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
+          style={{ flex: 1, backgroundColor: C.cream }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
         >
-          <Text style={{ fontSize: 32, marginBottom: 6 }}>🎉</Text>
-          <Text
-            style={{
-              fontSize: 15,
-              fontWeight: "700",
-              color: P.green,
-              marginBottom: 3,
-            }}
-          >
-            Trip Complete!
-          </Text>
-          <Text style={{ fontSize: 11, color: P.muted }}>
-            Manali · Jun 14–20, 2025 · 6 days
-          </Text>
-        </View>
-
-        <View style={{ paddingHorizontal: 14 }}>
-          {/* Section label */}
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "700",
-              color: P.muted,
-              textTransform: "uppercase",
-              letterSpacing: 0.5,
-              paddingVertical: 8,
-              borderTopWidth: 1,
-              borderTopColor: P.border,
-              marginBottom: 2,
-            }}
-          >
-            Rate your experience with Snow Peak Lodge
-          </Text>
-
-          {/* Overall stars */}
-          <View style={{ alignItems: "center", marginBottom: 14 }}>
-            <View style={{ flexDirection: "row", gap: 8, marginBottom: 6 }}>
-              {[1, 2, 3, 4, 5].map((s) => (
-                <TouchableOpacity key={s} onPress={() => setStars(s)}>
-                  <Text
-                    style={{
-                      fontSize: 36,
-                      color: s <= stars ? "#F5A623" : "#D8D0C8",
-                      opacity: s <= stars ? 1 : 0.4,
-                    }}
-                  >
-                    ⭐
-                  </Text>
-                </TouchableOpacity>
-              ))}
+          {/* Listing badge */}
+          {listingName ? (
+            <View style={{ margin: 14, marginBottom: 10, backgroundColor: C.greenBg, borderWidth: 1.5, borderColor: "#B8E0CF", borderRadius: 14, padding: 14, alignItems: "center" }}>
+              <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: C.greenBg, alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+            <Icon name="done" size={23} color={C.green} weight="fill" />
+          </View>
+              <Text style={{ fontSize: 15, fontWeight: "700", color: C.green, marginBottom: 2 }}>Trip Complete!</Text>
+              <Text style={{ fontSize: 11, color: C.muted }}>{listingName}</Text>
             </View>
-            {stars > 0 && (
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "500",
-                  color: P.navy,
-                }}
-              >
-                {stars} stars — {STAR_LABELS[stars]}
+          ) : (
+            <View style={{ margin: 14, marginBottom: 10, backgroundColor: C.amberMid, borderWidth: 1.5, borderColor: C.amber, borderRadius: 14, padding: 12 }}>
+              <Text style={{ fontSize: 11, color: C.amberDark, textAlign: "center" }}>
+                No booking context — your review will be submitted without a booking reference.
               </Text>
-            )}
-          </View>
+            </View>
+          )}
 
-          {/* Category ratings — progress bar style */}
-          <View
-            style={{
-              gap: 10,
-              marginBottom: 14,
-            }}
-          >
-            {CATS.map((cat) => {
-              const score = catScores[cat.key];
-              const pct = (score / 5) * 100;
-              return (
-                <View
-                  key={cat.key}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
-                >
-                  <Text
-                    style={{ fontSize: 11, color: P.text, width: 80 }}
-                  >
-                    {cat.key}
-                  </Text>
-                  {/* Tappable bar segments */}
-                  <View style={{ flex: 1, flexDirection: "row", gap: 2 }}>
-                    {[1, 2, 3, 4, 5].map((seg) => (
-                      <TouchableOpacity
-                        key={seg}
-                        onPress={() =>
-                          setCat(
-                            cat.key,
-                            seg === Math.ceil(score) && score % 1 !== 0
-                              ? seg - 0.5
-                              : seg
-                          )
-                        }
-                        style={{
-                          flex: 1,
-                          height: 5,
-                          borderRadius: 20,
-                          backgroundColor:
-                            seg <= score ? P.amber : P.border,
-                        }}
-                      />
-                    ))}
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: "600",
-                      color: P.navy,
-                      width: 24,
-                      textAlign: "right",
-                    }}
-                  >
-                    {score % 1 === 0 ? score : score.toFixed(1)}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-
-          {/* Written review */}
-          <View style={{ marginBottom: 12 }}>
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: "600",
-                color: P.navy,
-                marginBottom: 6,
-              }}
-            >
-              Your experience
+          <View style={{ paddingHorizontal: 14 }}>
+            {/* Overall star rating */}
+            <Text style={{ fontSize: 10, fontWeight: "700", color: C.muted, textTransform: "uppercase", letterSpacing: 0.5, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.border, marginBottom: 4 }}>
+              {listingName ? `Rate your experience with ${listingName}` : "Rate your experience"}
             </Text>
-            <View
+
+            <View style={{ alignItems: "center", marginBottom: 16 }}>
+              <View style={{ flexDirection: "row", gap: 8, marginBottom: 6 }}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <TouchableOpacity key={s} onPress={() => setStars(s)} activeOpacity={0.7}>
+                    <Icon
+                      name="reviews"
+                      size={36}
+                      color={s <= stars ? "#F5A623" : "#D8D0C8"}
+                      weight={s <= stars ? "fill" : "regular"}
+                    />
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {stars > 0 ? (
+                <Text style={{ fontSize: 13, fontWeight: "600", color: C.navy }}>
+                  {stars} star{stars > 1 ? "s" : ""} — {STAR_LABELS[stars]}
+                </Text>
+              ) : (
+                <Text style={{ fontSize: 11, color: C.muted }}>Tap a star to rate</Text>
+              )}
+            </View>
+
+            {/* Written review */}
+            <Text style={{ fontSize: 11, fontWeight: "600", color: C.navy, marginBottom: 6 }}>
+              Your experience{" "}
+              <Text style={{ fontSize: 10, color: C.red, fontWeight: "400" }}>(required)</Text>
+            </Text>
+            <TextInput
+              value={comment}
+              onChangeText={setComment}
+              placeholder="Share details of your experience — what you loved, what could be better..."
+              placeholderTextColor={C.muted}
+              multiline
+              maxLength={500}
               style={{
                 backgroundColor: "#fff",
                 borderWidth: 1.5,
-                borderColor: P.border,
+                borderColor: comment.trim().length > 0 && comment.trim().length < 10 ? C.red : C.border,
                 borderRadius: 12,
                 padding: 12,
-                minHeight: 80,
-              }}
-            >
-              <Text style={{ fontSize: 11, color: P.text, lineHeight: 17 }}>
-                Beautiful mountain location, warm and welcoming hosts. Food was
-                delicious — the Himachali dal absolutely worth it. Views from
-                the balcony were breathtaking 🏔️
-              </Text>
-            </View>
-            <Text
-              style={{
-                fontSize: 9,
-                color: P.muted,
-                marginTop: 4,
-                textAlign: "right",
-              }}
-            >
-              218 / 500
-            </Text>
-          </View>
-
-          {/* Photo upload */}
-          <View style={{ marginBottom: 16 }}>
-            <Text
-              style={{
                 fontSize: 11,
-                fontWeight: "600",
-                color: P.navy,
-                marginBottom: 6,
+                color: C.text,
+                lineHeight: 17,
+                minHeight: 100,
+                textAlignVertical: "top",
+                marginBottom: 4,
               }}
-            >
-              Add trip photos{" "}
-              <Text style={{ fontSize: 9, color: P.muted, fontWeight: "400" }}>
-                (optional)
-              </Text>
-            </Text>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              {/* Existing photo thumbnail */}
-              <View
-                style={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: 8,
-                  backgroundColor: "#1a3a5c",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text style={{ fontSize: 22 }}>🏔️</Text>
-              </View>
-              {/* Add more */}
-              {!photoAdded ? (
-                <TouchableOpacity
-                  onPress={() => setPhotoAdded(true)}
-                  style={{
-                    width: 60,
-                    height: 60,
-                    borderRadius: 8,
-                    borderWidth: 1.5,
-                    borderColor: P.border,
-                    borderStyle: "dashed",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 2,
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={{ fontSize: 18, color: P.muted }}>+</Text>
-                  <Text style={{ fontSize: 8, color: P.muted }}>Add</Text>
-                </TouchableOpacity>
+            />
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+              {comment.trim().length > 0 && comment.trim().length < 10 ? (
+                <Text style={{ fontSize: 9, color: C.red }}>
+                  Write at least 10 characters ({comment.trim().length}/10)
+                </Text>
               ) : (
-                <View
-                  style={{
-                    width: 60,
-                    height: 60,
-                    borderRadius: 8,
-                    backgroundColor: P.greenBg,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text style={{ fontSize: 22 }}>🌄</Text>
-                </View>
+                <Text style={{ fontSize: 9, color: C.muted }}>Min. 10 characters</Text>
               )}
+              <Text style={{ fontSize: 9, color: C.muted }}>{comment.length} / 500</Text>
             </View>
-          </View>
 
-          {/* Submit */}
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{
-              backgroundColor: P.coral,
-              borderRadius: 12,
-              padding: 13,
-              alignItems: "center",
-            }}
-            activeOpacity={0.85}
-          >
-            <Text style={{ fontSize: 13, fontWeight: "700", color: "#fff" }}>
-              Submit Review 🌟
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            {/* Submit button */}
+            <TouchableOpacity
+              onPress={handleSubmit}
+              disabled={isLoading || !canSubmit}
+              style={{
+                backgroundColor: canSubmit ? C.coral : C.border,
+                borderRadius: 12,
+                padding: 14,
+                alignItems: "center",
+              }}
+              activeOpacity={0.85}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={{ fontSize: 13, fontWeight: "700", color: canSubmit ? "#fff" : C.muted }}>
+                  Submit review
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {!canSubmit && stars === 0 && (
+              <Text style={{ fontSize: 10, color: C.muted, textAlign: "center", marginTop: 8 }}>
+                Select a star rating and write your review to continue
+              </Text>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

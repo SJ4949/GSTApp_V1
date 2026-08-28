@@ -2,40 +2,38 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import { DIFFICULTY_LEVELS, MEDICAL_EXCLUSIONS, PRIOR_EXPERIENCE_OPTIONS, QUICK_INCLUSIONS_ACTIVITY } from "../constants";
 import { useAAForm } from "../form/AdventureActivityFormik";
 import type { DifficultyLevel } from "../types";
-
-const C = {
-  violetMid: "#5B2D9E", violetLight: "#EEE8FA",
-  border: "#DDD5EE", muted: "#6E6880", text: "#1C2B3A", cream2: "#EDE8F5",
-  amber: "#E8A04A", amberLight: "#FDF8F1",
-  green: "#1B7A55", red: "#C0392B",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, required }: { label: string; required?: boolean }) {
+  const C = useStepColors();
   return <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginTop: 14, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border }}>{label}{required ? <Text style={{ color: C.amber }}> *</Text> : null}</Text>;
 }
 
 function Field({ label, value, onChange, placeholder, multiline, required }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; required?: boolean;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={{ fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase", color: C.muted, marginBottom: 5 }}>
         {label}{required ? <Text style={{ color: C.amber }}> *</Text> : null}
       </Text>
-      <TextInput style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text, minHeight: multiline ? 62 : 42, textAlignVertical: multiline ? "top" : "center" }} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#B0AAC0" multiline={multiline} />
+      <TextInput style={{ backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, color: C.text, minHeight: multiline ? 62 : 42, textAlignVertical: multiline ? "top" : "center" }} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} multiline={multiline} />
     </View>
   );
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const C = useStepColors();
   return (
-    <TouchableOpacity onPress={onPress} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: active ? C.violetMid : "#fff", borderColor: active ? C.violetMid : C.border, marginBottom: 5 }}>
+    <TouchableOpacity onPress={onPress} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, borderWidth: 1, backgroundColor: active ? C.violetMid : C.surface, borderColor: active ? C.violetMid : C.border, marginBottom: 5 }}>
       <Text style={{ fontSize: 10, color: active ? "#fff" : C.text }}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 export default function StepActivityDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useAAForm();
 
   function toggleMedical(v: string) {
@@ -54,10 +52,10 @@ export default function StepActivityDetails() {
     <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
 
       <Field label="Activity name" value={values.activityName} onChange={(v) => setFieldValue("activityName", v)} placeholder="Paragliding — Arambol Hills" required />
-      {touched.activityName && errors.activityName ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.activityName as string}</Text> : null}
+      {touched.activityName && errors.activityName ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.activityName as string}</Text> : null}
 
       <Field label="Specific location / activity site" value={values.activitySite} onChange={(v) => setFieldValue("activitySite", v)} placeholder="Arambol Hills, North Goa · 📍 GPS pinned" required />
-      {touched.activitySite && errors.activitySite ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.activitySite as string}</Text> : null}
+      {touched.activitySite && errors.activitySite ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.activitySite as string}</Text> : null}
 
       <Field label="Description" value={values.activityDescription} onChange={(v) => setFieldValue("activityDescription", v)} placeholder="Soar over the beach with an experienced tandem pilot. Experience breathtaking views…" multiline required />
 
@@ -69,14 +67,14 @@ export default function StepActivityDetails() {
         <View style={{ flex: 1 }}><Field label="Min group size" value={values.minGroupSize} onChange={(v) => setFieldValue("minGroupSize", v)} placeholder="1" /></View>
         <View style={{ flex: 1 }}><Field label="Max group / session" value={values.maxGroupSize} onChange={(v) => setFieldValue("maxGroupSize", v)} placeholder="e.g. 6" required /></View>
       </View>
-      {touched.maxGroupSize && errors.maxGroupSize ? <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>{errors.maxGroupSize as string}</Text> : null}
+      {touched.maxGroupSize && errors.maxGroupSize ? <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>{errors.maxGroupSize as string}</Text> : null}
 
       <SectionLabel label="Difficulty & risk level" required />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
         {DIFFICULTY_LEVELS.map((d) => {
           const sel = values.difficulty === d.key;
           return (
-            <TouchableOpacity key={d.key} onPress={() => setFieldValue("difficulty", d.key as DifficultyLevel)} style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1.5, backgroundColor: sel ? d.bg : "#fff", borderColor: sel ? d.borderColor : C.border }}>
+            <TouchableOpacity key={d.key} onPress={() => setFieldValue("difficulty", d.key as DifficultyLevel)} style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1.5, backgroundColor: sel ? d.bg : C.surface, borderColor: sel ? d.borderColor : C.border }}>
               <Text style={{ fontSize: 11, fontWeight: "500", color: sel ? d.color : C.text }}>{d.emoji} {d.key}</Text>
             </TouchableOpacity>
           );
@@ -113,7 +111,7 @@ export default function StepActivityDetails() {
 
       {/* Inc / Exc builder */}
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
-        <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: 12, padding: 10, borderWidth: 1.5, borderColor: C.border, borderTopWidth: 3, borderTopColor: C.green }}>
+        <View style={{ flex: 1, backgroundColor: C.surface, borderRadius: 12, padding: 10, borderWidth: 1.5, borderColor: C.border, borderTopWidth: 3, borderTopColor: C.green }}>
           <Text style={{ fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6, color: C.green, marginBottom: 6 }}>✅ Included</Text>
           {values.inclusions.map((item) => (
             <View key={item} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
@@ -121,9 +119,9 @@ export default function StepActivityDetails() {
               <TouchableOpacity onPress={() => { setFieldValue("inclusions", values.inclusions.filter((x) => x !== item)); setFieldValue("quickInclusions", values.quickInclusions.filter((x) => x !== item)); }}><Text style={{ color: C.muted, fontSize: 14 }}>×</Text></TouchableOpacity>
             </View>
           ))}
-          <TextInput style={{ fontSize: 10, color: C.muted, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }} placeholder="Add item…" placeholderTextColor="#B0AAC0" onSubmitEditing={(e) => { if (e.nativeEvent.text.trim()) setFieldValue("inclusions", [...values.inclusions, e.nativeEvent.text.trim()]); }} returnKeyType="done" />
+          <TextInput style={{ fontSize: 10, color: C.muted, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }} placeholder="Add item…" placeholderTextColor={C.faint} onSubmitEditing={(e) => { if (e.nativeEvent.text.trim()) setFieldValue("inclusions", [...values.inclusions, e.nativeEvent.text.trim()]); }} returnKeyType="done" />
         </View>
-        <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: 12, padding: 10, borderWidth: 1.5, borderColor: C.border, borderTopWidth: 3, borderTopColor: C.red }}>
+        <View style={{ flex: 1, backgroundColor: C.surface, borderRadius: 12, padding: 10, borderWidth: 1.5, borderColor: C.border, borderTopWidth: 3, borderTopColor: C.red }}>
           <Text style={{ fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6, color: C.red, marginBottom: 6 }}>❌ Excluded</Text>
           {values.exclusions.map((item) => (
             <View key={item} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
@@ -131,13 +129,13 @@ export default function StepActivityDetails() {
               <TouchableOpacity onPress={() => setFieldValue("exclusions", values.exclusions.filter((x) => x !== item))}><Text style={{ color: C.muted, fontSize: 14 }}>×</Text></TouchableOpacity>
             </View>
           ))}
-          <TextInput style={{ fontSize: 10, color: C.muted, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }} placeholder="Add item…" placeholderTextColor="#B0AAC0" onSubmitEditing={(e) => { if (e.nativeEvent.text.trim()) setFieldValue("exclusions", [...values.exclusions, e.nativeEvent.text.trim()]); }} returnKeyType="done" />
+          <TextInput style={{ fontSize: 10, color: C.muted, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: C.border }} placeholder="Add item…" placeholderTextColor={C.faint} onSubmitEditing={(e) => { if (e.nativeEvent.text.trim()) setFieldValue("exclusions", [...values.exclusions, e.nativeEvent.text.trim()]); }} returnKeyType="done" />
         </View>
       </View>
 
       <SectionLabel label="Activity photos" required />
       <View style={{ backgroundColor: C.amberLight, borderLeftWidth: 3, borderLeftColor: C.amber, borderRadius: 6, padding: 10, marginBottom: 10 }}>
-        <Text style={{ fontSize: 10, color: "#8B6A3A", lineHeight: 15 }}><Text style={{ fontWeight: "700", color: "#C47E2A" }}>Required shots:</Text> Activity in action, participant experience, safety briefing / equipment, view from activity site.</Text>
+        <Text style={{ fontSize: 10, color: C.amber, lineHeight: 15 }}><Text style={{ fontWeight: "700", color: C.amber }}>Required shots:</Text> Activity in action, participant experience, safety briefing / equipment, view from activity site.</Text>
       </View>
       <View style={{ borderWidth: 2, borderStyle: "dashed", borderColor: C.border, borderRadius: 14, padding: 16, alignItems: "center", backgroundColor: "#F8F5FC" }}>
         <Text style={{ fontSize: 26, marginBottom: 6 }}>📸</Text>

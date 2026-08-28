@@ -1,7 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,127 +13,72 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import {
+  useGetExploreListingsQuery,
+  useGetGroupsQuery,
+  useJoinGroupMutation,
+} from "@/store/apiSlice";
+import { useAppSelector } from "@/store/hooks";
+import { selectCurrentUser } from "@/store/authSlice";
+import { useFieldColors } from "./tokens";
+import CachedImage from "@/components/CachedImage";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { font, radius, useTheme } from "@/theme";
 
-// ─── data ──────────────────────────────────────────────────────────
-const FILTER_TABS = ["All", "👤 People", "👥 Groups", "🏢 Business"];
+// ─── constants ─────────────────────────────────────────────────────
+const FILTER_TABS = ["All", "People", "Groups", "Business"];
 
-const PREF_CHIPS = [
-  { label: "🏔️ Adventure", on: true },
-  { label: "🏖️ Beach", on: false },
-  { label: "Co-ed", on: true },
-  { label: "Women Only", on: false },
-  { label: "25–35", on: false },
-  { label: "Manali", on: true },
-];
+const LISTING_ICONS: Record<string, string> = {
+  hotel: "hotel", trek_guide: "trek_guide", adventure_activity: "adventure_activity",
+  taxi_driver: "taxi_driver", travel_agent: "travel_agent", gear_apparel: "gear_apparel", ride_rental: "ride_rental",
+};
+const LISTING_TYPE_LABEL: Record<string, string> = {
+  hotel: "hotel", trek_guide: "trek_guide", adventure_activity: "adventure_activity",
+  taxi_driver: "taxi_driver", travel_agent: "travel_agent", gear_apparel: "gear_apparel", ride_rental: "ride_rental",
+};
+
+
+// Preferences are derived dynamically from backend data.
 
 type Badge = { label: string; bg: string; color: string };
 
-const PEOPLE = [
-  {
-    id: "p1",
-    initials: "RS",
-    avBg: P.lilacBg,
-    avColor: P.lilac,
-    name: "rohan_adventures",
-    sub: "Delhi · Adventure, Trekking · 1.4k followers",
-    badges: [
-      { label: "🏔️ Trekker", bg: P.lilacBg, color: P.lilac },
-      { label: "Mutual: 3", bg: P.cream2, color: P.muted },
-    ] as Badge[],
-    followed: false,
-  },
-  {
-    id: "p2",
-    initials: "NK",
-    avBg: P.coralBg,
-    avColor: P.coral,
-    name: "neha_k_travels",
-    sub: "Mumbai · Culture, Food · 820 followers",
-    badges: [
-      { label: "🍜 Foodie", bg: P.coralBg, color: P.coral },
-    ] as Badge[],
-    followed: false,
-  },
-  {
-    id: "p3",
-    initials: "KP",
-    avBg: P.greenBg,
-    avColor: P.green,
-    name: "karan.peaks",
-    sub: "Bangalore · Nature, Photography · 512 followers",
-    badges: [
-      { label: "🌿 Nature", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-    followed: false,
-  },
-];
 
-const GROUPS = [
-  {
-    id: "g1",
-    emoji: "🏔️",
-    avBg: P.lilacBg,
-    name: "Spiti Adventure Crew",
-    sub: "Jun 14–22 · Manali → Spiti · 6 of 8 spots",
-    badges: [
-      { label: "Co-ed · 25–35", bg: P.lilacBg, color: P.lilac },
-      { label: "Open", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-    joined: false,
-  },
-  {
-    id: "g2",
-    emoji: "🌊",
-    avBg: P.blueBg,
-    name: "Goa Beach Crew",
-    sub: "Jul 2025 · Goa · 5 of 12 spots",
-    badges: [
-      { label: "Co-ed", bg: P.lilacBg, color: P.lilac },
-      { label: "Open", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-    joined: false,
-  },
-];
+function fmtGroupDates(g: any): string {
+  const fmt = (d: string) =>
+    new Date(d).toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+  if (g.startDate && g.endDate) return `${fmt(g.startDate)}–${fmt(g.endDate)}`;
+  if (g.startDate) return fmt(g.startDate);
+  return "Dates TBD";
+}
 
-const BUSINESSES = [
-  {
-    id: "b1",
-    emoji: "🏡",
-    avBg: P.amberMid,
-    name: "Snow Peak Lodge",
-    sub: "Hotel · Manali · ★4.8 · ₹3,500+/night",
-    badges: [
-      { label: "🏡 Hotel", bg: P.amberMid, color: P.amberDark },
-      { label: "✓ Verified", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-  },
-  {
-    id: "b2",
-    emoji: "🏕️",
-    avBg: P.greenBg,
-    name: "Himalayan Ventures",
-    sub: "Trek Guide · Manali · ★4.9 · ₹2,000+/day",
-    badges: [
-      { label: "🏕️ Trek", bg: P.greenBg, color: P.green },
-      { label: "✓ Verified", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-  },
-  {
-    id: "b3",
-    emoji: "🚕",
-    avBg: P.blueBg,
-    name: "Hill Cabs Co.",
-    sub: "Cab · Manali · ★4.7 · ₹2,400 Delhi→Manali",
-    badges: [
-      { label: "🚕 Cab", bg: P.blueBg, color: P.blue },
-      { label: "✓ Verified", bg: P.greenBg, color: P.green },
-    ] as Badge[],
-  },
-];
 
 // ─── component ─────────────────────────────────────────────────────
+/** Row title/subtitle styles, shared by the three result lists. */
+function useRowText() {
+  const C = useFieldColors();
+  return {
+    nameStyle: { fontSize: 12, fontWeight: "600" as const, color: C.text, marginBottom: 2 },
+    subStyle: { fontSize: 10, color: C.muted },
+  };
+}
+
 export default function SearchDiscoverScreen() {
+  const C = useFieldColors();
+  const { t } = useTheme();
+  const { nameStyle, subStyle } = useRowText();
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+  const LISTING_BG: Record<string, string> = {
+    hotel: C.amberMid, trek_guide: C.greenBg, adventure_activity: C.coralBg,
+    taxi_driver: C.blueBg, travel_agent: C.lilacBg, gear_apparel: C.tealBg, ride_rental: C.cream2,
+  };
+  const LISTING_COLOR: Record<string, string> = {
+    hotel: C.amberDark, trek_guide: C.green, adventure_activity: C.coral,
+    taxi_driver: C.blue, travel_agent: C.lilac, gear_apparel: C.teal, ride_rental: C.muted,
+  };
+  // People discovery will be powered by the backend API in a future release.
+
   const params = useLocalSearchParams<{ tab?: string; location?: string }>();
 
   const initialTab = params.tab ? Math.min(3, Math.max(0, parseInt(params.tab, 10))) : 0;
@@ -139,64 +86,146 @@ export default function SearchDiscoverScreen() {
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [query, setQuery] = useState(initialQuery);
-  const [prefs, setPrefs] = useState(PREF_CHIPS.map((c) => c.on));
+  const [selectedPrefs, setSelectedPrefs] = useState<Set<string>>(new Set());
   const [followed, setFollowed] = useState<Record<string, boolean>>({});
   const [joined, setJoined] = useState<Record<string, boolean>>({});
   const inputRef = useRef<TextInput>(null);
 
-  const togglePref = (i: number) =>
-    setPrefs((p) => p.map((v, idx) => (idx === i ? !v : v)));
+  // Fetch all live listings from backend (pageSize is capped at 100 server-side)
+  const { data: exploreData, isLoading: bizLoading } = useGetExploreListingsQuery({ limit: 100 });
+  const [bizType, setBizType] = useState<string>(""); // "" = all categories
 
-  // Map each preference chip index to keywords to match against
-  const PREF_KEYWORDS = [
-    ["adventure", "trek"],   // 🏔️ Adventure
-    ["beach", "goa", "ocean"], // 🏖️ Beach
-    ["co-ed"],               // Co-ed
-    ["women"],               // Women Only
-    ["25", "35", "25–35"],   // 25–35
-    ["manali"],              // Manali
-  ];
+  // Fetch discoverable groups (public + ones the user belongs to)
+  const { data: groupsData } = useGetGroupsQuery();
+  const [joinGroup] = useJoinGroupMutation();
+  const me = useAppSelector(selectCurrentUser);
 
-  // Active prefs keywords (only those toggled on)
-  const activeKeywords = PREF_KEYWORDS.filter((_, i) => prefs[i]).flat();
+  const GROUPS = useMemo(() => {
+    return (groupsData?.data?.items ?? []).map((g: any) => {
+      const members = Array.isArray(g.members) ? g.members : [];
+      const isOpen = (g.visibility ?? "open") === "open";
+      return {
+        id: g.id,
+        icon: "groups" as IconName,
+        avBg: C.lilacBg,
+        name: g.name ?? "Travel Group",
+        sub: `${fmtGroupDates(g)} · ${g.destination ?? "India"} · ${members.length} of ${g.maxMembers ?? 10} spots`,
+        badges: [
+          isOpen
+            ? { label: "Open", bg: C.greenBg, color: C.green }
+            : { label: "Private", bg: C.skyBg, color: C.sky },
+        ] as Badge[],
+        isMember: members.some((m: any) => m.userId === me?.id),
+      };
+    });
+  }, [groupsData, me]);
 
-  // Preference filter: if any prefs are active, only show items matching at least one keyword
+  // Transform API listings into display format
+  const BUSINESSES = useMemo(() => {
+    return (exploreData?.data?.items ?? []).map((l: any) => ({
+      id: l.id,
+      listingType: l.listingType,
+      icon: (LISTING_ICONS[l.listingType] ?? "shop") as IconName,
+      cover: Array.isArray(l.images) && l.images.length > 0 ? l.images[0] : null,
+      avBg: LISTING_BG[l.listingType] ?? C.cream2,
+      name: l.title ?? l.name ?? "Unnamed",
+      sub: `${LISTING_TYPE_LABEL[l.listingType] ?? l.listingType} · ${l.city ?? "India"} · ★${l.formData?.rating ?? "4.5"}`,
+      badges: [
+        { label: LISTING_TYPE_LABEL[l.listingType] ?? l.listingType, bg: LISTING_BG[l.listingType] ?? C.cream2, color: LISTING_COLOR[l.listingType] ?? C.muted },
+        { label: "✓ Verified", bg: C.greenBg, color: C.green },
+      ] as Badge[],
+    }));
+  }, [exploreData]);
+
+  const prefChips = useMemo(() => {
+    const set = new Set<string>();
+    const chips: { label: string; icon?: IconName; keywords: string[] }[] = [];
+    const addChip = (label: string, icon?: IconName, keywords?: string[]) => {
+      if (set.has(label)) return;
+      set.add(label);
+      chips.push({ label, icon, keywords: keywords ?? [label.toLowerCase()] });
+    };
+    
+    const gItems = groupsData?.data?.items ?? [];
+    const bItems = exploreData?.data?.items ?? [];
+    
+    const hasTag = (tag: string) => gItems.some((g: any) => g.tags?.includes(tag));
+    
+    if (hasTag("Adventure") || bItems.some((b: any) => b.listingType === "adventure_activity")) 
+      addChip("Adventure", "adventure_activity", ["adventure", "trek", "activity"]);
+    if (hasTag("Beach")) addChip("Beach", "sun", ["beach", "goa", "ocean", "coastal"]);
+    if (hasTag("Co-ed")) addChip("Co-ed", undefined, ["co-ed"]);
+    if (hasTag("Women Only")) addChip("Women Only", undefined, ["women", "women only"]);
+    
+    for (const b of bItems) if (b.city) addChip(b.city);
+    for (const g of gItems) if (g.destination) addChip(g.destination);
+    
+    if (chips.length === 0) {
+      addChip("Adventure", "adventure_activity", ["adventure", "trek", "activity"]);
+      addChip("Beach", "sun", ["beach", "goa", "ocean", "coastal"]);
+      addChip("Co-ed", undefined, ["co-ed"]);
+      addChip("Women Only", undefined, ["women"]);
+      addChip("Manali");
+    }
+    return chips.slice(0, 6);
+  }, [groupsData, exploreData]);
+
+  const togglePref = (label: string) => {
+    setSelectedPrefs((p) => {
+      const next = new Set(p);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
+    });
+  };
+
+  const activeKeywords = prefChips.filter((c) => selectedPrefs.has(c.label)).flatMap((c) => c.keywords);
+
   const matchesPref = <T extends { name: string; sub: string; badges?: { label: string }[] }>(item: T) => {
     if (activeKeywords.length === 0) return true;
-    const text = [
-      item.name,
-      item.sub,
-      ...(item.badges?.map(b => b.label) ?? []),
-    ].join(" ").toLowerCase();
+    const text = [item.name, item.sub, ...(item.badges?.map(b => b.label) ?? [])].join(" ").toLowerCase();
     return activeKeywords.some(kw => text.includes(kw));
   };
 
-  // Simple filter: hide items whose name/sub doesn't include query
   const q = query.trim().toLowerCase();
   const filterName = <T extends { name: string; sub: string }>(items: T[]) =>
     q ? items.filter((x) => x.name.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q)) : items;
 
   const filterAll = <T extends { name: string; sub: string; badges?: { label: string }[] }>(items: T[]) =>
-    filterName(items as any).filter(matchesPref) as T[];
+    (filterName(items as any) as T[]).filter(matchesPref);
 
   const showPeople = activeTab === 0 || activeTab === 1;
   const showGroups = activeTab === 0 || activeTab === 2;
   const showBiz = activeTab === 0 || activeTab === 3;
 
-  const peopleFilt = filterAll(PEOPLE);
+  // const peopleFilt = filterAll(PEOPLE);
   const groupsFilt = filterAll(GROUPS);
-  const bizFilt = filterAll(BUSINESSES);
+  const bizFilt = filterAll(BUSINESSES).filter((b: any) => !bizType || b.listingType === bizType);
+
+  // Category chips (the 7 listing types) with live counts from the fetched set.
+  const bizCounts: Record<string, number> = {};
+  for (const b of BUSINESSES as any[]) bizCounts[b.listingType] = (bizCounts[b.listingType] ?? 0) + 1;
+  const CATEGORY_CHIPS = [
+    { key: "", label: "All", icon: "sparkle" as IconName },
+    { key: "hotel", label: "Stays", icon: "hotel" as IconName },
+    { key: "trek_guide", label: "Trek Guides", icon: "trek_guide" as IconName },
+    { key: "adventure_activity", label: "Activities", icon: "adventure_activity" as IconName },
+    { key: "taxi_driver", label: "Cabs", icon: "taxi_driver" as IconName },
+    { key: "travel_agent", label: "Agents", icon: "travel_agent" as IconName },
+    { key: "gear_apparel", label: "Gear", icon: "gear_apparel" as IconName },
+    { key: "ride_rental", label: "Rentals", icon: "ride_rental" as IconName },
+  ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: P.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={P.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.ink }} edges={["top", "bottom"]}>
+      <StatusBar style="light" backgroundColor={C.navy} />
 
       {/* ── Search header ── */}
-      <View style={{ backgroundColor: P.navy, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14 }}>
+      <View style={{ backgroundColor: C.ink, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14 }}>
         {/* Title row */}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 }}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
+            <Icon name="back" size={17} color="#FFFFFF" weight="bold" />
           </TouchableOpacity>
           <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff", flex: 1 }}>
             Search & Discover
@@ -220,7 +249,7 @@ export default function SearchDiscoverScreen() {
             marginBottom: 12,
           }}
         >
-          <Text style={{ fontSize: 16 }}>🔍</Text>
+          <Icon name="search" size={15} color={C.muted} />
           <TextInput
             ref={inputRef}
             value={query}
@@ -234,7 +263,7 @@ export default function SearchDiscoverScreen() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery("")}>
-              <Text style={{ fontSize: 14, color: "rgba(255,255,255,0.5)" }}>✕</Text>
+              <Icon name="close" size={14} color="rgba(255,255,255,0.5)" weight="bold" />
             </TouchableOpacity>
           )}
         </TouchableOpacity>
@@ -250,16 +279,16 @@ export default function SearchDiscoverScreen() {
                 style={{
                   paddingHorizontal: 12,
                   paddingVertical: 5,
-                  borderRadius: 20,
+                  borderRadius: radius.pill,
                   borderWidth: 1,
-                  borderColor: on ? "#fff" : "rgba(255,255,255,0.20)",
-                  backgroundColor: on ? "#fff" : "rgba(255,255,255,0.10)",
+                  borderColor: on ? C.white : "rgba(255,255,255,0.20)",
+                  backgroundColor: on ? C.white : "rgba(255,255,255,0.10)",
                 }}
               >
                 <Text style={{
-                  fontSize: 10,
-                  fontWeight: on ? "700" : "400",
-                  color: on ? P.navy : "rgba(255,255,255,0.75)",
+                  fontSize: 10.5,
+                  fontFamily: on ? font.bodyBold : font.bodySemi,
+                  color: on ? C.navy : "rgba(255,255,255,0.75)",
                 }}>
                   {tab}
                 </Text>
@@ -270,27 +299,27 @@ export default function SearchDiscoverScreen() {
       </View>
 
       {/* ── Preference filters strip ── */}
-      <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: P.border, paddingHorizontal: 16, paddingVertical: 8 }}>
-        <Text style={{ fontSize: 10, fontWeight: "600", color: P.muted, letterSpacing: 0.6, textTransform: "uppercase", marginBottom: 6 }}>
+      <View style={{ backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: C.border, paddingHorizontal: 16, paddingVertical: 8 }}>
+        <Text style={{ fontSize: 10, fontWeight: "600", color: C.muted, letterSpacing: 0.6, textTransform: "uppercase", marginBottom: 6 }}>
           Filter by preference
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {PREF_CHIPS.map((chip, i) => {
-            const on = prefs[i];
+          {prefChips.map((chip) => {
+            const on = selectedPrefs.has(chip.label);
             return (
               <TouchableOpacity
                 key={chip.label}
-                onPress={() => togglePref(i)}
+                onPress={() => togglePref(chip.label)}
                 style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  borderRadius: 20,
-                  borderWidth: 1.5,
-                  borderColor: on ? P.coral : P.border,
-                  backgroundColor: on ? P.coral : "#fff",
+                  paddingHorizontal: 11,
+                  paddingVertical: 5,
+                  borderRadius: radius.pill,
+                  borderWidth: 1,
+                  borderColor: on ? C.coral : C.border,
+                  backgroundColor: on ? C.coral : C.white,
                 }}
               >
-                <Text style={{ fontSize: 10, color: on ? "#fff" : P.muted, fontWeight: on ? "600" : "400" }}>
+                <Text style={{ fontSize: 10.5, fontFamily: on ? font.bodyBold : font.bodySemi, color: on ? t.onAccent : C.muted }}>
                   {chip.label}
                 </Text>
               </TouchableOpacity>
@@ -307,29 +336,15 @@ export default function SearchDiscoverScreen() {
         {showPeople && (
           <>
             <SectionLabel>People</SectionLabel>
-            {peopleFilt.map((p) => (
-              <ResultCard key={p.id}>
-                <View style={[avStyle, { backgroundColor: p.avBg }]}>
-                  <Text style={{ fontSize: 13, fontWeight: "700", color: p.avColor }}>{p.initials}</Text>
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={nameStyle}>{p.name}</Text>
-                  <Text style={subStyle}>{p.sub}</Text>
-                  <BadgeRow badges={p.badges} />
-                </View>
-                <TouchableOpacity
-                  onPress={() => setFollowed((f) => ({ ...f, [p.id]: !f[p.id] }))}
-                  style={{
-                    paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20,
-                    backgroundColor: followed[p.id] ? P.greenBg : P.coral,
-                  }}
-                >
-                  <Text style={{ fontSize: 10, fontWeight: "600", color: followed[p.id] ? P.green : "#fff" }}>
-                    {followed[p.id] ? "✓ Following" : "Follow"}
-                  </Text>
-                </TouchableOpacity>
-              </ResultCard>
-            ))}
+            <View style={{ alignItems: "center", paddingVertical: 32, backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: C.border, marginBottom: 16 }}>
+              <Icon name="search" size={24} color={C.muted} />
+              <Text style={{ fontSize: 13, fontWeight: "700", color: C.navy, marginBottom: 4, marginTop: 8 }}>
+                People Coming Soon
+              </Text>
+              <Text style={{ fontSize: 11, color: C.muted, textAlign: "center", paddingHorizontal: 20 }}>
+                Soon you'll be able to discover and connect with other travelers.
+              </Text>
+            </View>
           </>
         )}
 
@@ -337,69 +352,139 @@ export default function SearchDiscoverScreen() {
         {showGroups && (
           <>
             <SectionLabel>Groups</SectionLabel>
-            {groupsFilt.map((g) => (
-              <ResultCard key={g.id}>
-                <View style={[avStyle, { backgroundColor: g.avBg }]}>
-                  <Text style={{ fontSize: 20 }}>{g.emoji}</Text>
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={nameStyle}>{g.name}</Text>
-                  <Text style={subStyle}>{g.sub}</Text>
-                  <BadgeRow badges={g.badges} />
-                </View>
-                <TouchableOpacity
-                  onPress={() => {
-                    setJoined((j) => ({ ...j, [g.id]: !j[g.id] }));
-                    if (!joined[g.id]) router.push("/(app)/personal/group-chat");
-                  }}
-                  style={{
-                    paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20,
-                    backgroundColor: joined[g.id] ? P.greenBg : P.coral,
-                  }}
-                >
-                  <Text style={{ fontSize: 10, fontWeight: "600", color: joined[g.id] ? P.green : "#fff" }}>
-                    {joined[g.id] ? "✓ Joined" : "Join"}
-                  </Text>
-                </TouchableOpacity>
-              </ResultCard>
-            ))}
+            {groupsFilt.map((g: any) => {
+              const isJoined = g.isMember || joined[g.id];
+              return (
+                <ResultCard key={g.id}>
+                  <View style={[avStyle, { backgroundColor: g.avBg }]}>
+                    <Text style={{ fontSize: 20 }}>{g.emoji}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={nameStyle}>{g.name}</Text>
+                    <Text style={subStyle}>{g.sub}</Text>
+                    <BadgeRow badges={g.badges} />
+                  </View>
+                  <TouchableOpacity
+                    onPress={async () => {
+                      // Without the id the chat opened on whatever group the
+                      // screen defaulted to, not the one that was tapped.
+                      const openChat = () =>
+                        router.push({
+                          pathname: "/(app)/personal/group-chat" as any,
+                          params: { groupId: g.id, groupName: g.name },
+                        });
+                      if (isJoined) {
+                        openChat();
+                        return;
+                      }
+                      try {
+                        await joinGroup(g.id).unwrap();
+                        setJoined((j) => ({ ...j, [g.id]: true }));
+                        openChat();
+                      } catch {
+                        // Already a member or group full — reflect membership if known
+                        setJoined((j) => ({ ...j, [g.id]: true }));
+                      }
+                    }}
+                    style={{
+                      paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20,
+                      backgroundColor: isJoined ? C.greenBg : C.coral,
+                    }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: "600", color: isJoined ? C.green : "#fff" }}>
+                      {isJoined ? "✓ Joined" : "Join"}
+                    </Text>
+                  </TouchableOpacity>
+                </ResultCard>
+              );
+            })}
           </>
         )}
 
-        {/* Business Accounts */}
+        {/* Business Listings */}
         {showBiz && (
           <>
-            <SectionLabel>Business Accounts</SectionLabel>
-            {bizFilt.map((b) => (
-              <ResultCard key={b.id} onPress={() => router.push("/(app)/personal/business-profile")}>
-                <View style={[avStyle, { backgroundColor: b.avBg }]}>
-                  <Text style={{ fontSize: 20 }}>{b.emoji}</Text>
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={nameStyle}>{b.name}</Text>
-                  <Text style={subStyle}>{b.sub}</Text>
-                  <BadgeRow badges={b.badges} />
-                </View>
-                <TouchableOpacity
-                  onPress={() => router.push("/(app)/personal/business-profile")}
-                  style={{
-                    paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20,
-                    backgroundColor: P.navy,
-                  }}
-                >
-                  <Text style={{ fontSize: 10, fontWeight: "600", color: "#fff" }}>View</Text>
-                </TouchableOpacity>
-              </ResultCard>
-            ))}
+            <SectionLabel>Businesses & Listings</SectionLabel>
+
+            {/* Category filter chips — browse all listing types */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 7, paddingBottom: 10, paddingRight: 8 }}
+            >
+              {CATEGORY_CHIPS.map((c) => {
+                const on = bizType === c.key;
+                const count = c.key ? (bizCounts[c.key] ?? 0) : BUSINESSES.length;
+                return (
+                  <TouchableOpacity
+                    key={c.key || "all"}
+                    onPress={() => setBizType(c.key)}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 5,
+                      paddingHorizontal: 11,
+                      paddingVertical: 6,
+                      borderRadius: radius.pill,
+                      backgroundColor: on ? C.navy : C.white,
+                      borderWidth: 1,
+                      borderColor: on ? C.navy : C.border,
+                    }}
+                  >
+                    <Icon name={c.icon} size={12} color={on ? C.white : C.muted} weight="fill" />
+                    <Text style={{ fontSize: 11, fontFamily: on ? font.bodyBold : font.bodySemi, color: on ? C.white : C.muted }}>
+                      {c.label}
+                    </Text>
+                    <View style={{ backgroundColor: on ? "rgba(255,255,255,0.22)" : C.cream2, borderRadius: 10, paddingHorizontal: 5, paddingVertical: 1 }}>
+                      <Text style={{ fontSize: 9, fontFamily: font.bodyBold, color: on ? C.white : C.muted }}>{count}</Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {bizLoading ? (
+              <View style={{ alignItems: "center", paddingVertical: 24 }}>
+                <ActivityIndicator color={C.coral} />
+                <Text style={{ fontSize: 10, color: C.muted, marginTop: 8 }}>Loading listings…</Text>
+              </View>
+            ) : bizFilt.length === 0 ? (
+              <View style={{ alignItems: "center", paddingVertical: 24 }}>
+                <Text style={{ fontSize: 11, color: C.muted }}>No listings match your search.</Text>
+              </View>
+            ) : (
+              bizFilt.map((b: any) => (
+                <ResultCard key={b.id} onPress={() => router.push({ pathname: "/(app)/personal/place-detail" as any, params: { listingId: b.id } })}>
+                  {b.cover ? (
+                    <CachedImage uri={b.cover} style={[avStyle, { backgroundColor: b.avBg }]} />
+                  ) : (
+                    <View style={[avStyle, { backgroundColor: b.avBg }]}>
+                      <Text style={{ fontSize: 20 }}>{b.emoji}</Text>
+                    </View>
+                  )}
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={nameStyle}>{b.name}</Text>
+                    <Text style={subStyle}>{b.sub}</Text>
+                    <BadgeRow badges={b.badges} />
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => router.push({ pathname: "/(app)/personal/place-detail" as any, params: { listingId: b.id } })}
+                    style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, backgroundColor: C.ink }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: "600", color: "#fff" }}>View →</Text>
+                  </TouchableOpacity>
+                </ResultCard>
+              ))
+            )}
           </>
         )}
 
         {/* Empty state */}
-        {peopleFilt.length === 0 && groupsFilt.length === 0 && bizFilt.length === 0 && (
+        {!bizLoading && peopleFilt.length === 0 && groupsFilt.length === 0 && bizFilt.length === 0 && (
           <View style={{ alignItems: "center", paddingTop: 48, paddingBottom: 32 }}>
-            <Text style={{ fontSize: 32, marginBottom: 10 }}>🔍</Text>
-            <Text style={{ fontSize: 14, fontWeight: "700", color: P.navy, marginBottom: 4 }}>No results found</Text>
-            <Text style={{ fontSize: 11, color: P.muted }}>Try different keywords or preferences</Text>
+            <Icon name="search" size={30} color={C.muted} />
+            <Text style={{ fontSize: 14, fontWeight: "700", color: C.navy, marginBottom: 4 }}>No results found</Text>
+            <Text style={{ fontSize: 11, color: C.muted }}>Try different keywords or preferences</Text>
           </View>
         )}
 
@@ -412,9 +497,10 @@ export default function SearchDiscoverScreen() {
 
 // ─── sub-components ────────────────────────────────────────────────
 function SectionLabel({ children }: { children: React.ReactNode }) {
+  const C = useFieldColors();
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: P.cream2 }}>
-      <Text style={{ fontSize: 10, fontWeight: "700", color: P.muted, textTransform: "uppercase", letterSpacing: 0.7 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
+      <Text style={{ fontSize: 10, fontWeight: "700", color: C.muted, textTransform: "uppercase", letterSpacing: 0.7 }}>
         {children}
       </Text>
     </View>
@@ -422,8 +508,9 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 function ResultCard({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) {
+  const C = useFieldColors();
   const Inner = (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 16, paddingVertical: 11, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: P.cream2 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 16, paddingVertical: 11, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: C.cream2 }}>
       {children}
     </View>
   );
@@ -454,5 +541,3 @@ const avStyle: any = {
   justifyContent: "center",
   flexShrink: 0,
 };
-const nameStyle: any = { fontSize: 12, fontWeight: "600", color: P.text, marginBottom: 2 };
-const subStyle: any = { fontSize: 10, color: P.muted };

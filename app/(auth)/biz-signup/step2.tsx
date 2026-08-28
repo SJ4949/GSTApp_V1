@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { useStepColors } from "@/theme/stepColors";
 
 const CATEGORIES = [
   {
@@ -22,9 +22,11 @@ const CATEGORIES = [
   },
   { id: "cab", icon: "🚕", name: "Cab / Taxi", sub: "Per-day rates" },
   { id: "ride", icon: "🛵", name: "Ride Rentals", sub: "Self-drive · Fleet" },
+  { id: "gear", icon: "🎒", name: "Gear & Apparel", sub: "Shop · Rentals" },
 ];
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -52,6 +54,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupStep2() {
+  const C = useStepColors();
   const router = useRouter();
   const { bizName } = useLocalSearchParams<{ bizName: string }>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -63,12 +66,12 @@ export default function BizSignupStep2() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 20,
             paddingTop: 30,
             paddingBottom: 24,
@@ -142,7 +145,7 @@ export default function BizSignupStep2() {
                   onPress={() => toggle(cat.id)}
                   style={{
                     width: "47%",
-                    backgroundColor: on ? C.navy : "#fff",
+                    backgroundColor: on ? C.navy : C.surface,
                     borderWidth: on ? 2 : 1.5,
                     borderColor: on ? C.amber : C.border,
                     borderRadius: 12,
@@ -197,7 +200,7 @@ export default function BizSignupStep2() {
           {/* Gear wide row */}
           <TouchableOpacity
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 12,
@@ -232,7 +235,7 @@ export default function BizSignupStep2() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>

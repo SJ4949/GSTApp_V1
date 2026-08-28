@@ -1,3 +1,4 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import {
   ScrollView,
   Text,
@@ -7,22 +8,10 @@ import {
 } from "react-native";
 import { FUEL_TYPES, VEHICLE_AMENITIES, VEHICLE_CATEGORIES } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  royalPale: "#C5D3F5",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  cream: "#F7F6F2",
-  cream2: "#EEEAE0",
-  navy: "#1C2B3A",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label, note }: { label: string; note?: string }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -48,7 +37,7 @@ function SectionLabel({ label, note }: { label: string; note?: string }) {
         {label}
       </Text>
       {note ? (
-        <Text style={{ fontSize: 9, color: "#B0ABA0" }}>{note}</Text>
+        <Text style={{ fontSize: 9, color: C.faint }}>{note}</Text>
       ) : null}
     </View>
   );
@@ -69,6 +58,7 @@ function FieldInput({
   required?: boolean;
   style?: object;
 }) {
+  const C = useStepColors();
   return (
     <View style={[{ marginBottom: 10 }, styleProp]}>
       <Text
@@ -81,11 +71,11 @@ function FieldInput({
           marginBottom: 5,
         }}
       >
-        {label} {required && <Text style={{ color: "#E8A04A" }}>*</Text>}
+        {label} {required && <Text style={{ color: C.amber }}>*</Text>}
       </Text>
       <TextInput
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -97,7 +87,7 @@ function FieldInput({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#B0ABA0"
+        placeholderTextColor={C.faint}
       />
     </View>
   );
@@ -114,6 +104,7 @@ function ChipGroup({
   onToggle: (val: string) => void;
   single?: boolean;
 }) {
+  const C = useStepColors();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
       {options.map((opt) => {
@@ -127,7 +118,7 @@ function ChipGroup({
               paddingVertical: 6,
               borderRadius: 20,
               borderWidth: 1,
-              backgroundColor: active ? C.royalMid : "#fff",
+              backgroundColor: active ? C.royalMid : C.surface,
               borderColor: active ? C.royalMid : C.border,
             }}
           >
@@ -148,6 +139,7 @@ function ChipGroup({
 }
 
 export default function StepVehicleDetails() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTaxiDriverForm();
 
   const toggleAmenity = (a: string) => {
@@ -183,7 +175,7 @@ export default function StepVehicleDetails() {
               onPress={() => setFieldValue("vehicleCategory", cat.label)}
               style={{
                 width: "47%",
-                backgroundColor: sel ? C.royalLight : "#fff",
+                backgroundColor: sel ? C.royalLight : C.surface,
                 borderWidth: 1.5,
                 borderColor: sel ? C.royalMid : C.border,
                 borderRadius: 12,
@@ -202,7 +194,7 @@ export default function StepVehicleDetails() {
                   marginBottom: 6,
                 }}
               >
-                <Text style={{ fontSize: 21 }}>{cat.emoji}</Text>
+                <DataIcon glyph={cat.emoji} size={21} color={C.blue} />
               </View>
               <Text
                 style={{
@@ -235,7 +227,7 @@ export default function StepVehicleDetails() {
         required
       />
       {touched.registrationNumber && errors.registrationNumber ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginBottom: 8 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginBottom: 8 }}>
           {errors.registrationNumber as string}
         </Text>
       ) : null}
@@ -295,7 +287,7 @@ export default function StepVehicleDetails() {
                 marginBottom: 5,
               }}
             >
-              Fuel type <Text style={{ color: "#E8A04A" }}>*</Text>
+              Fuel type <Text style={{ color: C.amber }}>*</Text>
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
               {FUEL_TYPES.map((f) => {
@@ -309,7 +301,7 @@ export default function StepVehicleDetails() {
                       paddingVertical: 5,
                       borderRadius: 20,
                       borderWidth: 1,
-                      backgroundColor: sel ? C.royalMid : "#fff",
+                      backgroundColor: sel ? C.royalMid : C.surface,
                       borderColor: sel ? C.royalMid : C.border,
                     }}
                   >
@@ -366,7 +358,7 @@ export default function StepVehicleDetails() {
       <SectionLabel label="Vehicle preview" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 16,
@@ -388,7 +380,7 @@ export default function StepVehicleDetails() {
               style={{
                 position: "absolute",
                 bottom: 8,
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderWidth: 2,
                 borderColor: C.navy,
                 borderRadius: 6,
@@ -446,7 +438,7 @@ export default function StepVehicleDetails() {
       <SectionLabel label="Vehicle photos" note="* min 4" />
       <View
         style={{
-          backgroundColor: "#FDF8F1",
+          backgroundColor: C.glass,
           borderLeftWidth: 3,
           borderLeftColor: "#E8A04A",
           borderRadius: 6,
@@ -454,7 +446,7 @@ export default function StepVehicleDetails() {
           marginBottom: 10,
         }}
       >
-        <Text style={{ fontSize: 10, color: "#8B6A3A", lineHeight: 16 }}>
+        <Text style={{ fontSize: 10, color: C.amber, lineHeight: 16 }}>
           <Text style={{ fontWeight: "700" }}>Required: </Text>
           Front, rear, driver's side, interior. Clear photos, clean vehicle
           only.
@@ -480,7 +472,7 @@ export default function StepVehicleDetails() {
                 borderWidth: 1.5,
                 borderStyle: "dashed",
                 borderColor: C.border,
-                backgroundColor: "#F8F6F2",
+                backgroundColor: C.glass,
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 3,
@@ -489,7 +481,7 @@ export default function StepVehicleDetails() {
               <Text style={{ fontSize: 22 }}>
                 {label.startsWith("📷") ? "📷" : "+"}
               </Text>
-              <Text style={{ fontSize: 9, color: "#B0ABA0" }}>
+              <Text style={{ fontSize: 9, color: C.faint }}>
                 {label.replace("📷 ", "")}
               </Text>
             </TouchableOpacity>

@@ -1,35 +1,28 @@
+import { DataIcon } from "@/components/ui/DataIcon";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { PACKAGE_TIERS } from "../constants";
 import { useTravelAgentForm } from "../form/TravelAgentFormik";
 import type { PackageTier } from "../types";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
-const C = {
-  teal: "#0D7377",
-  tealBg: "#E0F4F4",
-  border: "#E8E0D5",
-  muted: "#8B8078",
-  text: "#1C2B3A",
-  cream2: "#F4EFE8",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  amber: "#E8A04A",
+// token names — resolved against the live palette at render time
+const TIER_ACCENT: Record<string, keyof StepColors> = {
+  Budget: "blue",
+  Standard: "teal",
+  Luxury: "amber",
+  Family: "green",
+  Honeymoon: "red",
+  "Group Tour": "violet",
 };
 
-const TIER_ACCENT: Record<string, string> = {
-  Budget: "#3498DB",
-  Standard: "#0D7377",
-  Luxury: "#E8A04A",
-  Family: "#1B7A55",
-  Honeymoon: "#E91E8C",
-  "Group Tour": "#9B59B6",
-};
-
-const TIER_STATUS_COLOR: Record<string, string> = {
-  draft: C.amber,
-  live: C.teal,
+// token names — resolved against the live palette at render time
+const TIER_STATUS_COLOR: Record<string, keyof StepColors> = {
+  draft: "amber",
+  live: "teal",
 };
 
 export default function StepPackageTiers() {
+  const C = useStepColors();
   const { values, setFieldValue, startCreate, startEdit, clonePackage } =
     useTravelAgentForm();
 
@@ -81,12 +74,12 @@ export default function StepPackageTiers() {
             <View
               key={pkg.id}
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: C.surface,
                 borderRadius: 14,
                 borderWidth: 1.5,
                 borderColor: C.border,
                 borderTopWidth: 3,
-                borderTopColor: TIER_ACCENT[pkg.tier] ?? C.teal,
+                borderTopColor: C[TIER_ACCENT[pkg.tier] ?? "teal"],
                 padding: 14,
                 marginBottom: 10,
               }}
@@ -129,7 +122,7 @@ export default function StepPackageTiers() {
                     style={{
                       fontSize: 9,
                       fontWeight: "600",
-                      color: TIER_ACCENT[pkg.tier] ?? C.teal,
+                      color: C[TIER_ACCENT[pkg.tier] ?? "teal"],
                     }}
                   >
                     {pkg.tier}
@@ -173,7 +166,7 @@ export default function StepPackageTiers() {
                           label === "From price"
                             ? C.teal
                             : label === "Status"
-                              ? TIER_STATUS_COLOR[value]
+                              ? C[TIER_STATUS_COLOR[value]]
                               : C.text,
                       }}
                     >
@@ -199,7 +192,7 @@ export default function StepPackageTiers() {
                       borderRadius: 8,
                       paddingVertical: 7,
                       alignItems: "center",
-                      backgroundColor: primary ? C.teal : "#fff",
+                      backgroundColor: primary ? C.teal : C.surface,
                     }}
                   >
                     <Text
@@ -244,7 +237,7 @@ export default function StepPackageTiers() {
               onPress={() => setFieldValue("selectedTierForNew", tier.key as PackageTier)}
               style={{
                 width: "47%",
-                backgroundColor: selected ? C.tealBg : "#fff",
+                backgroundColor: selected ? C.tealBg : C.surface,
                 borderRadius: 14,
                 borderWidth: 1.5,
                 borderColor: selected ? C.teal : C.border,
@@ -253,7 +246,7 @@ export default function StepPackageTiers() {
                 padding: 12,
               }}
             >
-              <Text style={{ fontSize: 20, marginBottom: 6 }}>{tier.emoji}</Text>
+              <DataIcon glyph={tier.emoji} size={20} color={C.blue} />
               <Text style={{ fontSize: 12, fontWeight: "600", color: C.text, marginBottom: 2 }}>
                 {tier.key}
               </Text>

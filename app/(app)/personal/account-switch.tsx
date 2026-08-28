@@ -1,57 +1,73 @@
-import { logOut, selectCurrentUser, setCredentials } from "@/store/authSlice";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { selectCurrentUser } from "@/store/authSlice";
+import { useAppSelector } from "@/store/hooks";
+import { useSignOut } from "@/lib/useSignOut";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import { FieldHeader } from "@/components/ui/FieldHeader";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { font, radius, useTheme } from "@/theme";
+import { useFieldColors } from "./tokens";
+
+// Settings and sign out used to sit on this screen, which made them look like
+// part of switching to a business account. They live on the Account screen
+// alongside the other profile destinations now; this screen only switches.
 
 export default function AccountSwitchScreen() {
-  const dispatch = useAppDispatch();
+  const C = useFieldColors();
+  const { t } = useTheme();
+  const signOut = useSignOut();
   const user = useAppSelector(selectCurrentUser);
   // Only show biz switch if user has a business account registered
   const hasBizAccount = user?.hasBizAccount ?? false;
 
+  // Signing out is destructive and now sits in a list of ordinary rows, so it
+  // asks first.
+  // Built from the fields the profile actually carries; the line used to read
+  // "12 trips · 1,400 followers · ₹1,250 credits" for everyone.
+  const personalStats = [
+    "Personal mode",
+    Number.isFinite(Number(user?.tripsCompleted)) ? `${user?.tripsCompleted} trips` : null,
+    Array.isArray(user?.followers)
+      ? `${user!.followers.length} followers`
+      : Number.isFinite(Number(user?.followers))
+        ? `${user?.followers} followers`
+        : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  function confirmSignOut() {
+    Alert.alert("Sign out?", "You'll need to sign in again to use your account.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Sign out",
+        style: "destructive",
+        onPress: async () => {
+          await signOut();
+          router.replace("/(auth)/signin");
+        },
+      },
+    ]);
+  }
+
   function switchToBusiness() {
-    dispatch(
-      setCredentials({
-        user: { ...user, hasBizAccount: true },
-        token: "biz_token_mock",
-        userType: "business",
-      }),
-    );
-    router.replace("/(app)/(tabs)/home");
+    // Persona is derived from a real JWT claim issued at login, so switching
+    // requires authenticating as the business account (there is no valid
+    // client-side token to forge). Send the user to the business sign-in.
+    router.push({ pathname: "/(auth)/signin", params: { tab: "business" } } as any);
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" backgroundColor={P.navy} />
-      <View
-        style={{
-          backgroundColor: P.navy,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ fontSize: 20, color: "#fff" }}>←</Text>
-        </TouchableOpacity>
-        <View>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-            Account
-          </Text>
-          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.6)" }}>
-            Manage your StayDirect accounts
-          </Text>
-        </View>
-      </View>
+      <StatusBar style="auto" />
+      <FieldHeader title="Account" sub="Manage your accounts" />
 
       <ScrollView
-        style={{ flex: 1, backgroundColor: P.cream }}
+        style={{ flex: 1, backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 16 }}
       >
@@ -60,7 +76,7 @@ export default function AccountSwitchScreen() {
           style={{
             backgroundColor: "#fff",
             borderWidth: 1.5,
-            borderColor: P.coral,
+            borderColor: C.coral,
             borderRadius: 14,
             padding: 14,
             marginBottom: 14,
@@ -79,42 +95,46 @@ export default function AccountSwitchScreen() {
                 width: 46,
                 height: 46,
                 borderRadius: 23,
-                backgroundColor: P.coralBg,
+                backgroundColor: C.coralBg,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 24 }}>😊</Text>
+              <Icon name="person" size={22} color={C.coral} weight="fill" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, fontWeight: "700", color: P.navy }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: C.navy }}>
                 {user?.name ?? "Aarav Mehta"}
               </Text>
-              <Text style={{ fontSize: 11, color: P.muted }}>
-                @aarav_travels
+              <Text style={{ fontSize: 11, color: C.muted }}>
+                {user?.username ? `@${user.username}` : user?.email ?? ""}
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: P.coralBg,
+                backgroundColor: C.coralBg,
                 borderRadius: 20,
                 paddingHorizontal: 10,
                 paddingVertical: 4,
                 borderWidth: 1.5,
-                borderColor: P.coral,
+                borderColor: C.coral,
               }}
             >
-              <Text style={{ fontSize: 10, color: P.coral, fontWeight: "700" }}>
-                ✓ Traveller
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Icon name="check" size={9} color={C.coral} weight="bold" />
+                <Text style={{ fontSize: 10, fontFamily: font.bodyBold, color: C.coral }}>Traveller</Text>
+              </View>
             </View>
           </View>
           <View
-            style={{ backgroundColor: P.cream2, borderRadius: 8, padding: 8 }}
+            style={{ backgroundColor: C.cream2, borderRadius: 8, padding: 8 }}
           >
-            <Text style={{ fontSize: 10, color: P.muted }}>
-              🏝️ Personal mode · 12 trips · 1,400 followers · ₹1,250 credits
-            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Icon name="person" size={11} color={C.muted} weight="fill" />
+              <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: C.muted }}>
+                {personalStats}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -125,7 +145,7 @@ export default function AccountSwitchScreen() {
             style={{
               backgroundColor: "#fff",
               borderWidth: 1.5,
-              borderColor: P.amber,
+              borderColor: C.amber,
               borderRadius: 14,
               padding: 14,
               marginBottom: 14,
@@ -145,26 +165,26 @@ export default function AccountSwitchScreen() {
                   width: 46,
                   height: 46,
                   borderRadius: 23,
-                  backgroundColor: P.amberMid,
+                  backgroundColor: C.amberMid,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Text style={{ fontSize: 24 }}>🏢</Text>
+                <Icon name="company" size={22} color={C.amberDark} weight="fill" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text
-                  style={{ fontSize: 12, fontWeight: "700", color: P.navy }}
+                  style={{ fontSize: 12, fontWeight: "700", color: C.navy }}
                 >
-                  Snow Peak Lodge
+                  {user?.businessName ?? "Business account"}
                 </Text>
-                <Text style={{ fontSize: 11, color: P.muted }}>
-                  @snowpeak_lodge
+                <Text style={{ fontSize: 11, color: C.muted }}>
+                  Tap to switch
                 </Text>
               </View>
               <View
                 style={{
-                  backgroundColor: P.amberMid,
+                  backgroundColor: C.amberMid,
                   borderRadius: 20,
                   paddingHorizontal: 10,
                   paddingVertical: 4,
@@ -173,24 +193,27 @@ export default function AccountSwitchScreen() {
                 <Text
                   style={{
                     fontSize: 10,
-                    color: P.amberDark,
+                    color: C.amberDark,
                     fontWeight: "600",
                   }}
                 >
-                  Switch →
+                  Switch
                 </Text>
               </View>
             </View>
             <View
               style={{
-                backgroundColor: P.amberLight,
+                backgroundColor: C.amberLight,
                 borderRadius: 8,
                 padding: 8,
               }}
             >
-              <Text style={{ fontSize: 10, color: P.amberDark }}>
-                🏢 Business mode · 3 listings · 2 pending bookings
-              </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Icon name="company" size={11} color={C.amberDark} weight="fill" />
+                <Text style={{ fontSize: 10, fontFamily: font.bodyMedium, color: C.amberDark }}>
+                  Manage your listings and bookings
+                </Text>
+              </View>
             </View>
           </TouchableOpacity>
         ) : (
@@ -198,7 +221,7 @@ export default function AccountSwitchScreen() {
             style={{
               backgroundColor: "#fff",
               borderWidth: 1.5,
-              borderColor: P.border,
+              borderColor: C.border,
               borderRadius: 14,
               padding: 14,
               marginBottom: 14,
@@ -217,123 +240,39 @@ export default function AccountSwitchScreen() {
                   width: 46,
                   height: 46,
                   borderRadius: 23,
-                  backgroundColor: P.cream2,
+                  backgroundColor: C.cream2,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Text style={{ fontSize: 24 }}>🏢</Text>
+                <Icon name="company" size={22} color={C.muted} weight="fill" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text
-                  style={{ fontSize: 12, fontWeight: "700", color: P.navy }}
+                  style={{ fontSize: 12, fontWeight: "700", color: C.navy }}
                 >
                   Business Account
                 </Text>
-                <Text style={{ fontSize: 11, color: P.muted }}>
+                <Text style={{ fontSize: 11, color: C.muted }}>
                   Not registered yet
                 </Text>
               </View>
             </View>
-            <TouchableOpacity
+            <PressableScale
               onPress={() => router.push("/(auth)/biz-signup" as any)}
               style={{
-                backgroundColor: P.navy,
-                borderRadius: 10,
-                padding: 10,
-                alignItems: "center",
+                flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7,
+                backgroundColor: C.ink, borderRadius: radius.md, padding: 11,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: "700", color: "#fff" }}>
-                + Register Business Account
+              <Icon name="add" size={13} color="#FFFFFF" weight="bold" />
+              <Text style={{ fontSize: 11.5, fontFamily: font.bodyBold, color: "#FFFFFF" }}>
+                Register business account
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         )}
 
-        {/* Privacy & settings */}
-        <View
-          style={{
-            backgroundColor: "#fff",
-            borderWidth: 1.5,
-            borderColor: P.border,
-            borderRadius: 14,
-            overflow: "hidden",
-            marginBottom: 14,
-          }}
-        >
-          {[
-            {
-              icon: "🔔",
-              label: "Notification Preferences",
-              sub: "Manage push, email alerts",
-            },
-            { icon: "🌐", label: "Language & Region", sub: "English · India" },
-            {
-              icon: "🛡️",
-              label: "Privacy & Safety",
-              sub: "Who can message you, blocked users",
-            },
-            { icon: "🔐", label: "Account Security", sub: "Password · 2FA" },
-          ].map((item, i) => (
-            <TouchableOpacity
-              key={item.label}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                padding: 12,
-                borderBottomWidth: i < 3 ? 1 : 0,
-                borderBottomColor: P.cream2,
-                gap: 12,
-              }}
-            >
-              <View
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  backgroundColor: P.cream2,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text style={{ fontSize: 16 }}>{item.icon}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 11, fontWeight: "600", color: P.text }}
-                >
-                  {item.label}
-                </Text>
-                <Text style={{ fontSize: 10, color: P.muted, marginTop: 1 }}>
-                  {item.sub}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 16, color: P.muted }}>›</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Sign out */}
-        <TouchableOpacity
-          onPress={() => {
-            dispatch(logOut());
-            router.replace("/(auth)/signin");
-          }}
-          style={{
-            backgroundColor: P.redBg,
-            borderWidth: 1.5,
-            borderColor: P.redBg,
-            borderRadius: 12,
-            padding: 12,
-            alignItems: "center",
-            marginBottom: 20,
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: "600", color: P.red }}>
-            Sign Out
-          </Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

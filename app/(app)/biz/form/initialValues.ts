@@ -1,3 +1,4 @@
+import { makeListingId } from "../constants/listingId";
 import { BOOKING_RULES, LEGAL_DOCUMENTS } from "../constants";
 import type { ListingFormValues } from "../types";
 
@@ -7,7 +8,7 @@ export const initialValues: ListingFormValues = {
   starRating: 3,
   hostelCategory: null,
   chainBrand: "",
-  propertyId: `HTL-IN-${Math.floor(10000 + Math.random() * 89999)}-XX`,
+  propertyId: makeListingId("HTL"),
 
   // Step 2
   propertyName: "",

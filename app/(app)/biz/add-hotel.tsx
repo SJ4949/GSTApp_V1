@@ -1,9 +1,7 @@
-import { Feather } from "@expo/vector-icons";
+import { WizardChrome } from "@/components/ui/WizardChrome";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { ListingFormProvider, useListingForm } from "./form/ListingFormik";
+import { useSubmitListing } from "./form/useSubmitListing";
 import StepAccommodationUnits from "./steps/StepAccommodationUnits";
 import StepRoomType from "./steps/StepAddRoomType";
 import StepCancellationPolicy from "./steps/StepCancellationPolicy";
@@ -111,168 +109,50 @@ const HOSTEL_STEPS = [
 // ── Inner navigator — has access to form context ──────────────
 
 function StepNavigator() {
-  const { currentStep, totalSteps, goNext, goBack, isSubmitting, values } =
+  const { currentStep, totalSteps, goNext, goBack, isSubmitting, values,
+    errors,
+  } =
     useListingForm();
 
   const isHostel = values.propertyType === "Hostel";
   const STEPS = isHostel ? HOSTEL_STEPS : HOTEL_STEPS;
-  const step = STEPS[currentStep - 1];
-  const isFirstStep = currentStep === 1;
-  const isLastStep = currentStep === totalSteps;
-
-  const accentAmber = "#E8A04A";
-  const accentTeal = "#0A6B6E";
-  const accent = isHostel ? accentTeal : accentAmber;
-  const accentLight = isHostel
-    ? "rgba(10,107,110,0.15)"
-    : "rgba(232,160,74,0.15)";
-  const progressFilled = isHostel ? "#0A6B6E" : "#f97316";
-  const headerBg = isHostel ? "#0A4B4E" : "#1e293b";
 
   return (
-    <>
-      <SafeAreaView
-        className="flex-1"
-        style={{ backgroundColor: headerBg }}
-        edges={["top", "bottom"]}
-      >
-        <StatusBar style="light" backgroundColor={headerBg} />
+    <WizardChrome
+      kind={isHostel ? "Hostel Listing" : "Hotel Listing"}
+      steps={STEPS}
+      currentStep={currentStep}
+      totalSteps={totalSteps}
+      goNext={goNext}
+      goBack={goBack}
+      errors={errors}
+      isSubmitting={isSubmitting}
+      submitLabel="Publish Listing"
+    >
+      {/* Shared steps — same for both hotel & hostel */}
+      {currentStep === 1 && <StepWhatAreYouListing />}
+      {currentStep === 2 && <StepPropertyDetails />}
+      {currentStep === 3 && <StepContactDetails />}
+      {currentStep === 4 && <StepPhotosMedia />}
 
-        <View
-          className="px-[20px] pt-[10px] pb-[20px]"
-          style={{ backgroundColor: headerBg }}
-        >
-          <View className="flex-row items-center gap-[12px] mb-[14px]">
-            <TouchableOpacity
-              onPress={goBack}
-              className="w-[32px] h-[32px] rounded-full items-center justify-center"
-              style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
-            >
-              <Feather name="chevron-left" size={18} color="#ffffff" />
-            </TouchableOpacity>
+      {/* Hotel steps 5–10 */}
+      {!isHostel && currentStep === 5 && <StepRoomType />}
+      {!isHostel && currentStep === 6 && <StepPricingAvailability />}
+      {!isHostel && currentStep === 7 && <StepCancellationPolicy />}
+      {!isHostel && currentStep === 8 && <StepGuestPreferences />}
+      {!isHostel && currentStep === 9 && <StepFinanceLegal />}
+      {!isHostel && currentStep === 10 && <StepReviewPublish />}
 
-            {/* Progress bar */}
-            <View className="flex-1 flex-row gap-[4px]">
-              {Array.from({ length: totalSteps }).map((_, i) => (
-                <View
-                  key={i}
-                  className="flex-1 h-[3px] rounded-full"
-                  style={{
-                    backgroundColor:
-                      i < currentStep
-                        ? progressFilled
-                        : "rgba(255,255,255,0.25)",
-                  }}
-                />
-              ))}
-            </View>
-          </View>
-
-          <Text
-            className="text-[12px] font-bold uppercase tracking-widest mb-[6px]"
-            style={{ color: isHostel ? "#4DD0D3" : "#f97316" }}
-          >
-            {isHostel ? "🛏 Hostel Listing" : "🏨 Hotel Listing"} · Step{" "}
-            {currentStep} of {totalSteps}
-          </Text>
-          <Text className="text-white text-[24px] font-extrabold leading-[30px]">
-            {step?.label ?? ""}
-          </Text>
-          <Text className="text-slate-400 text-[13px] mt-[4px]">
-            {step?.description ?? ""}
-          </Text>
-        </View>
-
-        {/* ── Step Body + Footer (keyboard-aware) ── */}
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={0}
-        >
-          <View className="flex-1 bg-slate-50">
-            {/* Shared steps — same for both hotel & hostel */}
-            {currentStep === 1 && <StepWhatAreYouListing />}
-            {currentStep === 2 && <StepPropertyDetails />}
-            {currentStep === 3 && <StepContactDetails />}
-            {currentStep === 4 && <StepPhotosMedia />}
-
-            {/* Hotel step 5: rooms */}
-            {!isHostel && currentStep === 5 && <StepRoomType />}
-            {/* Hotel step 6: pricing */}
-            {!isHostel && currentStep === 6 && <StepPricingAvailability />}
-            {/* Hotel step 7: cancellation */}
-            {!isHostel && currentStep === 7 && <StepCancellationPolicy />}
-            {/* Hotel step 8: guest prefs */}
-            {!isHostel && currentStep === 8 && <StepGuestPreferences />}
-            {/* Hotel step 9: finance */}
-            {!isHostel && currentStep === 9 && <StepFinanceLegal />}
-
-            {/* Hostel step 5: accommodation units */}
-            {isHostel && currentStep === 5 && <StepAccommodationUnits />}
-            {/* Hostel step 6: dorm bed config (Step 5A) */}
-            {isHostel && currentStep === 6 && <StepDormBedConfig />}
-            {/* Hostel step 7: pricing */}
-            {isHostel && currentStep === 7 && <StepPricingAvailability />}
-            {/* Hostel step 8: cancellation */}
-            {isHostel && currentStep === 8 && <StepCancellationPolicy />}
-            {/* Hostel step 9: hostel house rules */}
-            {isHostel && currentStep === 9 && <StepHostelPolicies />}
-            {/* Hostel step 10: guest prefs */}
-            {isHostel && currentStep === 10 && <StepGuestPreferences />}
-            {/* Hostel step 11: finance */}
-            {isHostel && currentStep === 11 && <StepFinanceLegal />}
-            {/* Hostel step 12: review & publish */}
-            {isHostel && currentStep === 12 && <StepReviewPublish />}
-
-            {/* Hotel step 10: review & publish */}
-            {!isHostel && currentStep === 10 && <StepReviewPublish />}
-          </View>
-
-          {/* ── Footer ── */}
-          <SafeAreaView
-            edges={["bottom"]}
-            className="bg-white border-t border-slate-200 px-[16px] pt-[12px]"
-          >
-            {isFirstStep ? (
-              <TouchableOpacity
-                onPress={goNext}
-                className="h-[52px] rounded-[38px] items-center justify-center"
-                style={{ backgroundColor: accent }}
-              >
-                <Text className="text-white font-bold text-[16px]">
-                  Get Started →
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <View className="flex-row gap-[12px]">
-                <TouchableOpacity
-                  onPress={goBack}
-                  className="flex-1 h-[52px] rounded-[38px] border border-slate-300 items-center justify-center"
-                >
-                  <Text className="text-slate-600 font-bold text-[15px]">
-                    Back
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={goNext}
-                  disabled={isSubmitting}
-                  className="flex-1 h-[52px] rounded-[38px] items-center justify-center"
-                  style={{ backgroundColor: isSubmitting ? "#cbd5e1" : accent }}
-                >
-                  <Text className="text-white font-bold text-[15px]">
-                    {isSubmitting
-                      ? "Publishing..."
-                      : isLastStep
-                        ? "Publish 🎉"
-                        : "Save & Next"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </SafeAreaView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </>
+      {/* Hostel steps 5–12 */}
+      {isHostel && currentStep === 5 && <StepAccommodationUnits />}
+      {isHostel && currentStep === 6 && <StepDormBedConfig />}
+      {isHostel && currentStep === 7 && <StepPricingAvailability />}
+      {isHostel && currentStep === 8 && <StepCancellationPolicy />}
+      {isHostel && currentStep === 9 && <StepHostelPolicies />}
+      {isHostel && currentStep === 10 && <StepGuestPreferences />}
+      {isHostel && currentStep === 11 && <StepFinanceLegal />}
+      {isHostel && currentStep === 12 && <StepReviewPublish />}
+    </WizardChrome>
   );
 }
 
@@ -280,19 +160,23 @@ function StepNavigator() {
 
 export default function AddHotelScreen() {
   const router = useRouter();
+  // Canonical type is always "hotel"; propertyType in formData distinguishes hostels.
+  const submitListing = useSubmitListing("hotel");
+
+  const handleSubmit = async (values: ListingFormValues) => {
+    const isHostel = values.propertyType === "Hostel";
+    await submitListing({
+      formData: values,
+      photos: Object.values(values.photos ?? {}).flat() as any[],
+      currentStep: isHostel ? 12 : 10,
+      onDone: () => router.back(),
+    });
+  };
 
   return (
     <ListingFormProvider
-      // We start with Hotel (10 steps). The Navigator reads values.propertyType
-      // to decide which components to show. After step 1 selects Hostel,
-      // the inner navigator shows 12 hostel steps. We pass 12 as max; the
-      // provider only submits when currentStep === totalSteps which is
-      // handled dynamically inside goNext via the computed step count.
       totalSteps={12}
-      onSubmit={async (values: ListingFormValues) => {
-        console.log("✅ Listing submitted:", values);
-        router.back();
-      }}
+      onSubmit={handleSubmit}
       onBack={() => router.back()}
     >
       <StepNavigatorWrapper />

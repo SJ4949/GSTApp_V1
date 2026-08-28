@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../dashboard/tokens";
+import { StepColors, useStepColors } from "@/theme/stepColors";
 
 const CHECKLIST = [
   { ok: true, label: "Basic Details completed" },
@@ -17,6 +17,7 @@ const CHECKLIST = [
 ];
 
 export default function ListingCreateStep5() {
+  const C = useStepColors();
   const router = useRouter();
 
   function handleSubmit() {
@@ -38,7 +39,7 @@ export default function ListingCreateStep5() {
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View
           style={{
-            backgroundColor: C.navy,
+            backgroundColor: C.ink,
             paddingHorizontal: 16,
             paddingTop: 12,
             paddingBottom: 18,
@@ -152,10 +153,10 @@ export default function ListingCreateStep5() {
           </View>
 
           {/* Checklist */}
-          <Text style={secDiv}>Submission Checklist</Text>
+          <Text style={secDiv(C)}>Submission Checklist</Text>
           <View
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 12,
@@ -206,7 +207,7 @@ export default function ListingCreateStep5() {
             <Text
               style={{
                 fontSize: 10,
-                color: "#8B6A3A",
+                color: C.amber,
                 flex: 1,
                 lineHeight: 15,
               }}
@@ -230,7 +231,7 @@ export default function ListingCreateStep5() {
               }}
             >
               <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
+                style={{ fontSize: 12, fontWeight: "500", color: C.muted }}
               >
                 Back
               </Text>
@@ -256,7 +257,7 @@ export default function ListingCreateStep5() {
   );
 }
 
-const secDiv = {
+const secDiv = (C: StepColors) => ({
   fontSize: 10,
   fontWeight: "600" as const,
   letterSpacing: 0.7,
@@ -266,4 +267,4 @@ const secDiv = {
   paddingBottom: 4,
   borderBottomWidth: 1,
   borderBottomColor: C.border,
-} as any;
+});

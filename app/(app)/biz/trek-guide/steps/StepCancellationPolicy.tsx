@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ScrollView,
@@ -10,23 +11,10 @@ import {
 import { NO_SHOW_OPTIONS, TREK_CANCELLATION_POLICIES } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
 import type { TrekCancellationPolicyKey } from "../types";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  forestPale: "#C8E6D0",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -58,13 +46,14 @@ function ToggleRow({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -84,7 +73,7 @@ function ToggleRow({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: "#C8C0B4", true: C.forestMid }}
+        trackColor={{ false: C.faint, true: C.forestMid }}
         thumbColor="#fff"
       />
     </View>
@@ -92,6 +81,7 @@ function ToggleRow({
 }
 
 export default function StepCancellationPolicy() {
+  const C = useStepColors();
   const { values, setFieldValue, errors, touched } = useTrekGuideForm();
   const [showNoShow, setShowNoShow] = useState(false);
 
@@ -142,7 +132,7 @@ export default function StepCancellationPolicy() {
                 flexDirection: "row",
                 alignItems: "flex-start",
                 gap: 12,
-                backgroundColor: selected ? C.forestLight : "#fff",
+                backgroundColor: selected ? C.forestLight : C.surface,
                 borderRadius: 14,
                 borderWidth: 1.5,
                 borderColor: selected ? C.forestMid : C.border,
@@ -220,13 +210,13 @@ export default function StepCancellationPolicy() {
                     value={values.customPolicyText}
                     onChangeText={(v) => setFieldValue("customPolicyText", v)}
                     placeholder="Describe your cancellation terms, refund window and conditions…"
-                    placeholderTextColor="#B0A898"
+                    placeholderTextColor={C.faint}
                     multiline
                     numberOfLines={4}
                     textAlignVertical="top"
                     style={{
                       marginTop: 12,
-                      backgroundColor: "#F8F6F2",
+                      backgroundColor: C.glass,
                       borderRadius: 10,
                       padding: 12,
                       fontSize: 12,
@@ -244,7 +234,7 @@ export default function StepCancellationPolicy() {
       </View>
 
       {touched.cancellationPolicy && errors.cancellationPolicy ? (
-        <Text style={{ color: "#C0392B", fontSize: 12, marginTop: 4 }}>
+        <Text style={{ color: C.red, fontSize: 12, marginTop: 4 }}>
           {errors.cancellationPolicy}
         </Text>
       ) : null}
@@ -272,7 +262,7 @@ export default function StepCancellationPolicy() {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 10,
@@ -284,14 +274,14 @@ export default function StepCancellationPolicy() {
         <Text style={{ fontSize: 11, color: C.text }}>No-show charge</Text>
         <Text style={{ fontSize: 11, fontWeight: "700", color: C.text }}>
           {values.noShowCharge}{" "}
-          <Text style={{ color: "#B0A898", fontSize: 12 }}>›</Text>
+          <Text style={{ color: C.faint, fontSize: 12 }}>›</Text>
         </Text>
       </TouchableOpacity>
 
       {showNoShow && (
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: C.surface,
             borderWidth: 1.5,
             borderTopWidth: 0,
             borderColor: C.border,
@@ -327,7 +317,7 @@ export default function StepCancellationPolicy() {
                 {opt}
               </Text>
               {values.noShowCharge === opt && (
-                <Text style={{ color: C.forestMid }}>✓</Text>
+                <Icon name="check" size={13} color={C.forestMid} weight="bold" />
               )}
             </TouchableOpacity>
           ))}
@@ -358,13 +348,12 @@ export default function StepCancellationPolicy() {
           </Text>
           {selectedPolicy.previewLines.map((line, i) => (
             <View key={i} style={{ flexDirection: "row", gap: 6, marginBottom: 4 }}>
-              <Text style={{ fontSize: 11 }}>
-                {line.icon === "check"
-                  ? "✅"
-                  : line.icon === "warn"
-                    ? "⚠️"
-                    : "❌"}
-              </Text>
+              <Icon
+                name={line.icon === "check" ? "done" : line.icon === "warn" ? "warning" : "close"}
+                size={13}
+                color={line.icon === "check" ? C.green : line.icon === "warn" ? C.amber : C.red}
+                weight="fill"
+              />
               <Text
                 style={{
                   flex: 1,

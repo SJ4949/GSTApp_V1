@@ -1,0 +1,173 @@
+[
+  {
+    "id": "uuid-lst-hotel-01",
+    "userId": "uuid-biz-001",
+    "listingType": "hotel",
+    "title": "Himalayan Heights Resort",
+    "status": "live",
+    "city": "Manali",
+    "state": "Himachal Pradesh",
+    "country": "India",
+    "viewCount": 340,
+    "formData": {
+      "propertyName": "Himalayan Heights Resort",
+      "propertyType": "hotel",
+      "city": "Manali",
+      "country": "India",
+      "pricePerNight": 3200,
+      "currency": "INR",
+      "rating": 4.7,
+      "totalRooms": 24,
+      "amenities": ["WiFi", "Hot Water", "Mountain View", "Restaurant", "Parking", "Room Service"],
+      "checkInTime": "12:00",
+      "checkOutTime": "11:00",
+      "cancellation": "Free cancellation up to 48 hours before check-in",
+      "description": "A premium stay nestled in the hills, offering panoramic views and warm hospitality."
+    },
+    "createdAt": "2025-02-01T10:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  },
+  {
+    "id": "uuid-lst-trek-01",
+    "userId": "uuid-biz-001",
+    "listingType": "trek_guide",
+    "title": "Spiti Valley Trek - 9 Days",
+    "status": "live",
+    "city": "Kaza",
+    "state": "Himachal Pradesh",
+    "country": "India",
+    "viewCount": 512,
+    "formData": {
+      "trekName": "Spiti Valley Trek",
+      "region": "Kaza",
+      "country": "India",
+      "duration": 9,
+      "difficulty": "moderate",
+      "maxAltitude": "4,800 m",
+      "pricePerPerson": 18500,
+      "currency": "INR",
+      "rating": 4.9,
+      "groupSize": {
+        "min": 2,
+        "max": 12
+      },
+      "includes": ["Guide", "Camping gear", "All meals", "Permits", "First-aid kit"],
+      "excludes": ["Travel to base camp", "Personal insurance", "Porter charges"],
+      "bestSeason": ["May", "June", "September", "October"],
+      "description": "An immersive multi-day trek through high-altitude terrain with experienced certified guides."
+    },
+    "createdAt": "2025-02-01T10:00:00Z",
+    "updatedAt": "2026-06-20T12:00:00Z"
+  },
+  {
+    "id": "uuid-lst-act-01",
+    "listingType": "adventure_activity",
+    "title": "Paragliding - Bir Billing",
+    "status": "live",
+    "city": "Bir",
+    "state": "Himachal Pradesh",
+    "formData": {
+      "activityName": "Paragliding",
+      "location": "Bir Billing",
+      "country": "India",
+      "duration": "2-3 hours",
+      "pricePerPerson": 2800,
+      "currency": "INR",
+      "minAge": 14,
+      "maxGroupSize": 20,
+      "safetyGear": ["Helmet", "Harness"],
+      "includes": ["Equipment", "Certified instructor", "Safety briefing"],
+      "description": "A thrilling adventure activity conducted by certified professionals."
+    }
+  },
+  {
+    "id": "uuid-lst-taxi-01",
+    "listingType": "taxi_driver",
+    "title": "Airport Transfers - Goa",
+    "status": "live",
+    "city": "Panaji",
+    "state": "Goa",
+    "formData": {
+      "serviceName": "Airport Transfers - Goa",
+      "city": "Panaji",
+      "country": "India",
+      "vehicleType": "SUV",
+      "vehicleModel": "Toyota Innova Crysta",
+      "pricePerTrip": 850,
+      "currency": "INR",
+      "capacity": 7,
+      "acAvailable": true,
+      "includes": ["Driver", "Fuel", "Tolls", "Parking"],
+      "availability": "24/7",
+      "description": "Comfortable, reliable airport and inter-city transfers."
+    }
+  },
+  {
+    "id": "uuid-lst-ride-01",
+    "listingType": "ride_rental",
+    "title": "Royal Enfield Rental - Goa",
+    "status": "live",
+    "city": "Panaji",
+    "state": "Goa",
+    "formData": {
+      "vehicleModel": "Royal Enfield 350",
+      "vehicleType": "motorcycle",
+      "city": "Goa",
+      "country": "India",
+      "pricePerDay": 1100,
+      "currency": "INR",
+      "fuelType": "petrol",
+      "helmetIncluded": true,
+      "minAge": 18,
+      "licenseRequired": true,
+      "deposit": 2000,
+      "includes": ["Helmet", "Basic toolkit", "Emergency contact"],
+      "description": "Well-maintained bikes for self-drive adventures."
+    }
+  },
+  {
+    "id": "uuid-lst-gear-01",
+    "listingType": "gear_apparel",
+    "title": "Trekking Gear - Full Kit",
+    "status": "live",
+    "city": "Delhi",
+    "state": "Delhi",
+    "formData": {
+      "productName": "Trekking Gear Full Kit",
+      "category": "trekking",
+      "city": "Delhi",
+      "country": "India",
+      "price": 4500,
+      "currency": "INR",
+      "rentalAvailable": true,
+      "rentalPricePerDay": 450,
+      "sizes": ["S", "M", "L", "XL"],
+      "brands": ["Quechua", "Wildcraft", "Deuter"],
+      "includes": ["Backpack 60L", "Trekking poles", "Gaiters", "Rain cover"],
+      "description": "Quality trekking gear available for purchase or daily rental."
+    }
+  },
+  {
+    "id": "uuid-lst-agent-01",
+    "listingType": "travel_agent",
+    "title": "Goa Beach Holiday - 4N/5D",
+    "status": "live",
+    "city": "Panaji",
+    "state": "Goa",
+    "formData": {
+      "packageName": "Goa Beach Holiday",
+      "city": "Panaji",
+      "country": "India",
+      "nights": 4,
+      "days": 5,
+      "pricePerPerson": 22000,
+      "currency": "INR",
+      "packageType": "couple",
+      "includes": ["Accommodation", "Breakfast & Dinner", "Sightseeing", "Airport Transfers", "Tour guide"],
+      "excludes": ["Flights", "Lunch", "Personal expenses"],
+      "departureCity": "Delhi",
+      "customizable": true,
+      "description": "A carefully curated travel package with handpicked stays and experiences."
+    }
+  }
+]

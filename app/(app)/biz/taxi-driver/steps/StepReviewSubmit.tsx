@@ -1,28 +1,12 @@
 import { Switch } from "react-native";
+import { PLACEHOLDER_LISTING_ID } from "../../constants/listingId";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { DRIVER_DOCS, LEGAL_AGREEMENTS, VEHICLE_DOCS } from "../constants";
 import { useTaxiDriverForm } from "../form/TaxiDriverFormik";
-
-const C = {
-  royalMid: "#2352C4",
-  royalLight: "#E8EFFE",
-  royalPale: "#C5D3F5",
-  border: "#DDDAD0",
-  muted: "#7A7570",
-  text: "#1C2B3A",
-  cream: "#F7F6F2",
-  cream2: "#EEEAE0",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  amber: "#E8A04A",
-  amberLight: "#FDF8F1",
-  red: "#C0392B",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-  navy: "#1C2B3A",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 function SectionLabel({ label }: { label: string }) {
+  const C = useStepColors();
   return (
     <Text
       style={{
@@ -52,6 +36,7 @@ function SummaryRow({
   value: string;
   valueColor?: string;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -81,9 +66,10 @@ function SummaryRow({
 }
 
 export default function StepReviewSubmit() {
+  const C = useStepColors();
   const { values, setFieldValue, errors } = useTaxiDriverForm();
 
-  const DRIVER_ID = "DRV-IN-14726-RK";
+  const DRIVER_ID = PLACEHOLDER_LISTING_ID.taxi;
 
   const mandatoryVehicleDocs = VEHICLE_DOCS.filter((d) => d.mandatory);
   const doneVehicleDocs = mandatoryVehicleDocs.filter(
@@ -119,7 +105,7 @@ export default function StepReviewSubmit() {
       {/* Driver preview card */}
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 16,
@@ -165,7 +151,7 @@ export default function StepReviewSubmit() {
             borderRadius: 30,
             backgroundColor: C.royalMid,
             borderWidth: 3,
-            borderColor: "#fff",
+            borderColor: C.surface,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -278,7 +264,7 @@ export default function StepReviewSubmit() {
       {/* Vehicle summary */}
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 12,
@@ -331,7 +317,7 @@ export default function StepReviewSubmit() {
               paddingVertical: 3,
             }}
           >
-            <Text style={{ fontSize: 9, fontWeight: "700", color: "#C47E2A" }}>
+            <Text style={{ fontSize: 9, fontWeight: "700", color: C.amber }}>
               {missingVehicleDocs.length} doc{missingVehicleDocs.length > 1 ? "s" : ""}{" "}
               pending
             </Text>
@@ -343,7 +329,7 @@ export default function StepReviewSubmit() {
       <SectionLabel label="Onboarding summary" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderWidth: 1.5,
           borderColor: C.border,
           borderRadius: 14,
@@ -443,7 +429,7 @@ export default function StepReviewSubmit() {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: "#C47E2A",
+              color: C.amber,
               marginBottom: 8,
             }}
           >
@@ -527,7 +513,7 @@ export default function StepReviewSubmit() {
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              backgroundColor: "#fff",
+              backgroundColor: C.surface,
               borderWidth: 1.5,
               borderColor: C.border,
               borderRadius: 10,
@@ -549,7 +535,7 @@ export default function StepReviewSubmit() {
             <Switch
               value={val}
               onValueChange={(v) => { setFieldValue(agreement.key, v); }}
-              trackColor={{ false: "#C8C0B4", true: C.royalMid }}
+              trackColor={{ false: C.faint, true: C.royalMid }}
               thumbColor="#fff"
             />
           </View>

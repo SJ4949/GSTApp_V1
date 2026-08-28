@@ -1,20 +1,18 @@
+import { Field, LinkRow, NoteCard, SaveBar, SectionLabel } from "@/components/ui/FormKit";
+import { IconName } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useGetProfileQuery, useUpdateProfileMutation } from "@/store/apiSlice";
+import { font, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../dashboard/tokens";
 
 type ContactField = {
   id: string;
-  icon: string;
+  icon: IconName;
   type: string;
   value: string;
   editable: boolean;
@@ -23,41 +21,68 @@ type ContactField = {
 
 export default function ContactDetailsScreen() {
   const router = useRouter();
+  const { t } = useTheme();
   const [contacts, setContacts] = useState<ContactField[]>([
     {
       id: "phone",
-      icon: "📱",
+      icon: "phone",
       type: "Primary Phone",
-      value: "+91 98765 43210",
+      value: "",
       editable: true,
       warn: true,
     },
     {
       id: "email",
-      icon: "📧",
+      icon: "messages",
       type: "Business Email",
-      value: "hello@himalayanventures.in",
+      value: "",
       editable: true,
     },
     {
       id: "whatsapp",
-      icon: "💬",
+      icon: "whatsapp",
       type: "WhatsApp Number",
-      value: "+91 98765 43210",
+      value: "",
       editable: true,
     },
     {
       id: "website",
-      icon: "🌐",
+      icon: "website",
       type: "Website URL",
       value: "",
       editable: true,
     },
   ]);
-  const [street, setStreet] = useState("The Ridge, Cart Road");
-  const [city, setCity] = useState("Shimla");
-  const [state, setState] = useState("Himachal Pradesh");
-  const [pin, setPin] = useState("171001");
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [pin, setPin] = useState("");
+
+  const { data: profileData } = useGetProfileQuery();
+  const [updateProfile] = useUpdateProfileMutation();
+
+  // Hydrate from the saved profile: phone lives on the user row,
+  // the rest under settings.contactDetails.
+  useEffect(() => {
+    const p = profileData?.data;
+    if (!p) return;
+    const cd = p.settings?.contactDetails ?? {};
+    setContacts((prev) =>
+      prev.map((c) => {
+        if (c.id === "phone" && (cd.phone || p.phone)) return { ...c, value: cd.phone ?? p.phone };
+        if (c.id === "email" && (cd.email || p.email)) return { ...c, value: cd.email ?? p.email };
+        if (c.id === "whatsapp" && cd.whatsapp) return { ...c, value: cd.whatsapp };
+        if (c.id === "website" && cd.website != null) return { ...c, value: cd.website };
+        return c;
+      })
+    );
+    if (cd.address) {
+      if (cd.address.street != null) setStreet(cd.address.street);
+      if (cd.address.city != null) setCity(cd.address.city);
+      if (cd.address.state != null) setState(cd.address.state);
+      if (cd.address.pin != null) setPin(cd.address.pin);
+    }
+  }, [profileData]);
 
   function handleEdit(id: string) {
     const field = contacts.find((c) => c.id === id);
@@ -70,262 +95,108 @@ export default function ContactDetailsScreen() {
     );
   }
 
-  function handleSave() {
-    Alert.alert("Saved", "Contact details updated.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+  async function handleSave() {
+    const get = (id: string) => contacts.find((c) => c.id === id)?.value ?? "";
+    try {
+      await updateProfile({
+        phone: get("phone"),
+        settings: {
+          contactDetails: {
+            phone: get("phone"),
+            email: get("email"),
+            whatsapp: get("whatsapp"),
+            website: get("website"),
+            address: { street, city, state, pin },
+          },
+        },
+      }).unwrap();
+      Alert.alert("Saved", "Contact details updated.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (err: any) {
+      Alert.alert("Save failed", err?.data?.message ?? "Please try again.");
+    }
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={["top", "bottom"]}>
-      <StatusBar style="light" backgroundColor={C.navy} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#101A30" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <ScrollView
-        style={{ flex: 1, backgroundColor: C.cream }}
+        style={{ flex: 1, backgroundColor: t.ground }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <NavHeader
+        <ScreenHeader
           title="Contact Details"
-          sub="Phone, email, WhatsApp, website"
+          subtitle="Phone, email, WhatsApp, website"
+          onBack={() => router.back()}
         />
 
-        <View style={{ paddingHorizontal: 16, paddingBottom: 24 }}>
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: 24, paddingTop: 14 }}>
           {/* Contact rows */}
-          {contacts.map((c) => (
-            <View key={c.id}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 10,
-                  backgroundColor: "#fff",
-                  borderWidth: 1.5,
-                  borderColor: C.border,
-                  borderRadius: 10,
-                  padding: 11,
-                  marginBottom: c.warn ? 4 : 8,
-                }}
-              >
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 9,
-                    backgroundColor: C.cream2,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text style={{ fontSize: 14 }}>{c.icon}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: "600",
-                      color: C.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    {c.type}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: "500",
-                      color: c.value ? C.text : "#B8AFA6",
-                    }}
-                  >
-                    {c.value || `Add ${c.type.toLowerCase()}`}
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={() => handleEdit(c.id)}>
-                  <Text
-                    style={{ fontSize: 11, color: C.amber, fontWeight: "600" }}
-                  >
-                    {c.value ? "Edit" : "Add"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+          {contacts.map((c, i) => (
+            <Reveal key={c.id} delay={motion.stagger * (i * 0.4)}>
+              <LinkRow
+                icon={c.icon}
+                label={c.type}
+                value={c.value || `Add ${c.type.toLowerCase()}`}
+                muted={!c.value}
+                actionLabel={c.value ? "Edit" : "Add"}
+                onPress={() => handleEdit(c.id)}
+              />
               {c.warn && (
-                <View
-                  style={{
-                    backgroundColor: C.amberLight,
-                    borderLeftWidth: 3,
-                    borderLeftColor: C.amber,
-                    borderRadius: 8,
-                    padding: 8,
-                    flexDirection: "row",
-                    gap: 6,
-                    marginBottom: 8,
-                  }}
-                >
-                  <Text style={{ fontSize: 12 }}>⚠️</Text>
-                  <Text style={{ fontSize: 10, color: "#8B6A3A", flex: 1 }}>
-                    Changing phone triggers OTP re-verification.
-                  </Text>
-                </View>
+                <NoteCard tone="warm" icon="notifications">
+                  Changing phone triggers OTP re-verification.
+                </NoteCard>
               )}
-            </View>
+            </Reveal>
           ))}
 
-          {/* Divider */}
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              letterSpacing: 0.7,
-              textTransform: "uppercase",
-              color: C.muted,
-              marginTop: 12,
-              marginBottom: 8,
-              paddingBottom: 4,
-              borderBottomWidth: 1,
-              borderBottomColor: C.border,
-            }}
-          >
-            Business Address
-          </Text>
+          <Reveal delay={motion.stagger * 2}>
+            <SectionLabel>Business Address</SectionLabel>
 
-          {/* Address fields */}
-          <View style={{ marginBottom: 11 }}>
-            <Text style={labelStyle}>
-              Street / Area <Text style={{ color: C.amber }}>*</Text>
-            </Text>
-            <TextInput
-              value={street}
-              onChangeText={setStreet}
-              style={inputStyle}
-            />
-          </View>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 11 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={labelStyle}>City</Text>
-              <TextInput
-                value={city}
-                onChangeText={setCity}
-                style={inputStyle}
-              />
+            <Field label="Street / Area" required value={street} onChangeText={setStreet} />
+
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Field label="City" value={city} onChangeText={setCity} style={{ flex: 1 }} />
+              <Field label="State" value={state} onChangeText={setState} style={{ flex: 1 }} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={labelStyle}>State</Text>
-              <TextInput
-                value={state}
-                onChangeText={setState}
-                style={inputStyle}
-              />
-            </View>
-          </View>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={labelStyle}>PIN Code</Text>
-              <TextInput
+
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Field
+                label="PIN Code"
                 value={pin}
                 onChangeText={setPin}
-                style={inputStyle}
                 keyboardType="number-pad"
+                style={{ flex: 1 }}
               />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={labelStyle}>Country</Text>
-              <View style={[inputStyle, { justifyContent: "center" }]}>
-                <Text style={{ fontSize: 12, color: C.text }}>India 🇮🇳</Text>
+              <View style={{ flex: 1, marginBottom: 12 }}>
+                <Text style={{ fontSize: 11, fontFamily: font.bodySemi, color: t.muted, marginBottom: 5 }}>
+                  Country
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: t.glass,
+                    borderWidth: 1.5,
+                    borderColor: t.line,
+                    borderRadius: radius.md,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    justifyContent: "center",
+                    minHeight: 42,
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontFamily: font.bodyMedium, color: t.muted }}>
+                    India 🇮🇳
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
 
-          {/* Action buttons */}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity onPress={() => router.back()} style={ghostBtn}>
-              <Text
-                style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}
-              >
-                Cancel
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleSave} style={amberBtn}>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: "#fff" }}>
-                Save
-              </Text>
-            </TouchableOpacity>
-          </View>
+            <SaveBar onCancel={() => router.back()} onSave={handleSave} />
+          </Reveal>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-function NavHeader({ title, sub }: { title: string; sub: string }) {
-  const router = useRouter();
-  return (
-    <View
-      style={{
-        backgroundColor: C.navy,
-        paddingHorizontal: 16,
-        paddingTop: 12,
-        paddingBottom: 18,
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 15,
-            backgroundColor: "rgba(255,255,255,0.12)",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ fontSize: 16, color: "#fff" }}>←</Text>
-        </TouchableOpacity>
-        <View>
-          <Text style={{ fontSize: 17, fontWeight: "700", color: "#fff" }}>
-            {title}
-          </Text>
-          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.48)" }}>
-            {sub}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-const labelStyle = {
-  fontSize: 10,
-  fontWeight: "600" as const,
-  letterSpacing: 0.7,
-  textTransform: "uppercase" as const,
-  color: C.muted,
-  marginBottom: 4,
-};
-const inputStyle = {
-  backgroundColor: "#fff",
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  paddingHorizontal: 12,
-  paddingVertical: 9,
-  fontSize: 12,
-  color: C.text,
-  minHeight: 36,
-};
-const ghostBtn = {
-  flex: 1,
-  borderWidth: 1.5,
-  borderColor: C.border,
-  borderRadius: 10,
-  padding: 12,
-  alignItems: "center" as const,
-};
-const amberBtn = {
-  flex: 1,
-  backgroundColor: C.amber,
-  borderRadius: 10,
-  padding: 12,
-  alignItems: "center" as const,
-};

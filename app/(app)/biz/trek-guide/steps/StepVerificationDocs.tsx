@@ -1,48 +1,32 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { TREK_LEGAL_DOCS } from "../constants";
 import { useTrekGuideForm } from "../form/TrekGuideFormik";
-
-const C = {
-  forestMid: "#2D7A47",
-  forest: "#1E5631",
-  forestLight: "#E8F5EE",
-  border: "#DDD5C8",
-  muted: "#7A7268",
-  text: "#1C2B3A",
-  cream2: "#EEE8DF",
-  green: "#1B7A55",
-  greenBg: "#EAF6F1",
-  red: "#C0392B",
-  redBg: "#FDECEA",
-  amber: "#E8A04A",
-  blue: "#1565C0",
-  blueBg: "#E8F1FB",
-};
+import { useStepColors } from "@/theme/stepColors";
 
 const DOC_SECTIONS = [
   {
     key: "identity",
     label: "Identity verification",
     tag: "MANDATORY",
-    tagColor: C.red,
+    tagKey: "red" as const,
   },
   {
     key: "professional",
     label: "Professional credentials",
     tag: "MANDATORY FOR GUIDES",
-    tagColor: C.red,
+    tagKey: "red" as const,
   },
   {
     key: "financial",
     label: "Financial verification",
     tag: "MANDATORY",
-    tagColor: C.red,
+    tagKey: "red" as const,
   },
   {
     key: "company",
     label: "Company documents",
     tag: "required for Trek Companies",
-    tagColor: C.muted,
+    tagKey: "muted" as const,
   },
 ];
 
@@ -55,6 +39,7 @@ function SectionLabel({
   tag?: string;
   tagColor?: string;
 }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -109,6 +94,7 @@ function DocRow({
   optional?: boolean;
   onPress: () => void;
 }) {
+  const C = useStepColors();
   const statusEl =
     status === "done" ? (
       <Text style={{ fontSize: 10, fontWeight: "700", color: C.green }}>
@@ -120,7 +106,7 @@ function DocRow({
       </Text>
     ) : (
       <TouchableOpacity onPress={onPress}>
-        <Text style={{ fontSize: 10, color: "#B0A898" }}>Upload</Text>
+        <Text style={{ fontSize: 10, color: C.faint }}>Upload</Text>
       </TouchableOpacity>
     );
 
@@ -131,7 +117,7 @@ function DocRow({
         flexDirection: "row",
         alignItems: "center",
         gap: 10,
-        backgroundColor: "#fff",
+        backgroundColor: C.surface,
         borderWidth: 1.5,
         borderColor: C.border,
         borderRadius: 10,
@@ -174,6 +160,7 @@ function DocRow({
 }
 
 export default function StepVerificationDocs() {
+  const C = useStepColors();
   const { values, setFieldValue } = useTrekGuideForm();
 
   const uploaded = values.uploadedDocs;
@@ -235,7 +222,7 @@ export default function StepVerificationDocs() {
             <SectionLabel
               label={section.label}
               tag={section.tag}
-              tagColor={section.tagColor}
+              tagColor={C[section.tagKey]}
             />
             {docs.map((doc) => (
               <DocRow
@@ -256,7 +243,7 @@ export default function StepVerificationDocs() {
       <SectionLabel label="Verification progress" />
       <View
         style={{
-          backgroundColor: "#fff",
+          backgroundColor: C.surface,
           borderRadius: 12,
           padding: 12,
           borderWidth: 1.5,

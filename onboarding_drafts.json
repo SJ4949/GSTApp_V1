@@ -1,0 +1,16 @@
+[
+  {
+    "id": "uuid-draft-01",
+    "userId": "uuid-biz-001",
+    "listingType": "hotel",
+    "currentStep": 3,
+    "submittedAt": null,
+    "formData": {
+      "propertyName": "Snow Peak Lodge",
+      "city": "Manali",
+      "pricePerNight": 2500
+    },
+    "createdAt": "2026-06-18T09:00:00Z",
+    "updatedAt": "2026-06-19T15:30:00Z"
+  }
+]

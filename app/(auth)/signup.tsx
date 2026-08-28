@@ -22,16 +22,18 @@ export default function SignUp() {
 
   const handlePersonalSignUp = async (data: any) => {
     if (data?.token) {
-      dispatch(setCredentials({ user: data.user, token: data.token, userType: "personal" }));
-      await AsyncStorage.setItem("gst_auth_user", JSON.stringify({ user: data.user, token: data.token, userType: "personal" }));
+      const refreshToken = data?.refreshToken ?? null;
+      dispatch(setCredentials({ user: data.user, token: data.token, userType: "personal", refreshToken }));
+      await AsyncStorage.setItem("gst_auth_user", JSON.stringify({ user: data.user, token: data.token, userType: "personal", refreshToken }));
       router.replace("/(app)/(tabs)/home" as any);
     }
   };
 
   const handleBusinessSignUp = async (data: any) => {
     if (data?.token) {
-      dispatch(setCredentials({ user: data.user, token: data.token, userType: "business" }));
-      await AsyncStorage.setItem("gst_auth_user", JSON.stringify({ user: data.user, token: data.token, userType: "business" }));
+      const refreshToken = data?.refreshToken ?? null;
+      dispatch(setCredentials({ user: data.user, token: data.token, userType: "business", refreshToken }));
+      await AsyncStorage.setItem("gst_auth_user", JSON.stringify({ user: data.user, token: data.token, userType: "business", refreshToken }));
       // RouteGuard will handle the redirect to /(app)/(tabs)/biz
     }
   };

@@ -6,10 +6,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { useLoginMutation } from "@/store/authApiSlice";
 import { getDeviceId } from "@/lib/deviceId";
-import {
-  defaultCredentials,
-  isDefaultCredential,
-} from "@/lib/defaultCredentials";
+import { defaultCredentials } from "@/lib/defaultCredentials";
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
@@ -28,14 +25,6 @@ export default function BusinessForm({
 
   const handleLogin = async (values: any) => {
     try {
-      if (isDefaultCredential("business", values.email, values.password)) {
-        onSuccess({
-          user: defaultCredentials.business.user,
-          accessToken: defaultCredentials.business.accessToken,
-        });
-        return;
-      }
-
       const deviceId = await getDeviceId();
       const result = await login({
         email: values.email,
@@ -43,15 +32,8 @@ export default function BusinessForm({
         deviceId,
         type: "business",
       }).unwrap();
-
-      console.log(result)
-
-      // ✅ Log the result so you can confirm the exact response shape
       onSuccess(result?.data);
-
     } catch (err) {
-      // ❌ Do NOT call onSuccess({}) here — it bypasses the token guard
-      //    and silently prevents navigation from ever happening.
       console.error("Business login failed:", err);
     }
   };

@@ -3,9 +3,10 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { C } from "../../(app)/dashboard/tokens";
+import { useStepColors } from "@/theme/stepColors";
 
 function StepDots({ current, total }: { current: number; total: number }) {
+  const C = useStepColors();
   return (
     <View
       style={{
@@ -33,6 +34,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 export default function BizSignupOTP() {
+  const C = useStepColors();
   const router = useRouter();
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(42);
@@ -56,12 +58,12 @@ export default function BizSignupOTP() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={["top", "bottom"]}>
       <StatusBar style="dark" backgroundColor={C.navy} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View
         style={{
-          backgroundColor: C.navy,
+          backgroundColor: C.ink,
           paddingHorizontal: 20,
           paddingTop: 30,
           paddingBottom: 24,
@@ -151,7 +153,7 @@ export default function BizSignupOTP() {
                   : otp.slice(0, i).every(Boolean) && !otp[i]
                     ? C.amber
                     : C.border,
-                backgroundColor: digit ? C.amberLight : "#fff",
+                backgroundColor: digit ? C.amberLight : C.surface,
                 fontSize: 18,
                 fontWeight: "600",
                 color: C.navy,
@@ -214,7 +216,7 @@ export default function BizSignupOTP() {
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 12, fontWeight: "500", color: "#5A5050" }}>
+            <Text style={{ fontSize: 12, fontWeight: "500", color: C.muted }}>
               Back
             </Text>
           </TouchableOpacity>

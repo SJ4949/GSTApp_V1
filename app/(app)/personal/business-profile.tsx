@@ -1,72 +1,106 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { P } from "./tokens";
+import CachedImage from "@/components/CachedImage";
+import {
+  useAddWishlistItemMutation,
+  useGetExploreListingByIdQuery,
+  useGetWishlistQuery,
+  useRemoveWishlistItemMutation,
+} from "@/store/apiSlice";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { font } from "@/theme";
+import { useFieldColors } from "./tokens";
 
-const PKGS = [
-  {
-    id: "p1",
-    label: "Standard Room",
-    sub: "2 guests · Breakfast included",
-    price: "₹3,500",
-    popular: false,
-  },
-  {
-    id: "p2",
-    label: "Deluxe Room",
-    sub: "2 guests · All meals included · Best seller",
-    price: "₹5,200",
-    popular: true,
-  },
-  {
-    id: "p3",
-    label: "Budget Room",
-    sub: "Shared facilities · Breakfast",
-    price: "₹1,800",
-    popular: false,
-  },
-];
+const LISTING_ICON: Record<string, IconName> = {
+  hotel: "hotel", trek_guide: "trek_guide", adventure_activity: "adventure_activity",
+  taxi_driver: "taxi_driver", travel_agent: "travel_agent", gear_apparel: "gear_apparel",
+  ride_rental: "ride_rental",
+};
+const LISTING_LABEL: Record<string, string> = {
+  hotel: "Hotel & Homestay", trek_guide: "Trek Guide", adventure_activity: "Adventure Activity",
+  taxi_driver: "Cab / Taxi", travel_agent: "Travel Agent", gear_apparel: "Gear & Apparel", ride_rental: "Ride Rental",
+};
 
-const REVIEWS = [
-  {
-    initials: "AS",
-    bg: P.coralBg,
-    color: P.coral,
-    name: "arjun_s",
-    rating: 5,
-    text: "Incredible views and warm staff! Worth every penny.",
-    date: "May 2025",
-  },
-  {
-    initials: "NK",
-    bg: P.lilacBg,
-    color: P.lilac,
-    name: "neha_k_travels",
-    rating: 4,
-    text: "Good location, food was excellent. Can be noisy.",
-    date: "Apr 2025",
-  },
-];
+function inits(name: string) {
+  return (name ?? "??").split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2);
+}
+function fmtDate(d: string) {
+  return new Date(d).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+}
 
-const STATS = [
-  { val: "★ 4.8", label: "Rating" },
-  { val: "234", label: "Bookings" },
-  { val: "98%", label: "Response" },
-  { val: "4.2m", label: "Avg reply" },
-];
 
-const Q_CHIPS = [
+const DEFAULT_Q_CHIPS = [
   "Is breakfast included?",
   "Cancellation policy?",
   "Group discounts?",
-  "Airport pickup?",
+  "How to reach?",
 ];
 
 export default function BusinessProfileScreen() {
+  const C = useFieldColors();
+
+  // Colour-bearing constants live in the component so they follow the
+  // active theme (they were module-level literals before).
+  const AVATAR_BG = [C.coralBg, C.lilacBg, C.greenBg, C.cream2];
+  const AVATAR_C = [C.coral, C.lilac, C.green, C.muted];
+
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data, isLoading } = useGetExploreListingByIdQuery(id ?? "", { skip: !id });
   const [selectedPkg, setSelectedPkg] = useState<string | null>(null);
   const [showReviews, setShowReviews] = useState(false);
+
+  const listing = data?.data?.listing ?? data?.data ?? null;
+
+  // The heart in the hero had no handler. It now reads and writes the same
+  // wishlist records as place-detail and the Wishlist screen.
+  const { data: wishlistData } = useGetWishlistQuery({ kind: "listing" });
+  const [addWishlistItem] = useAddWishlistItemMutation();
+  const [removeWishlistItem] = useRemoveWishlistItemMutation();
+  const savedItem = (wishlistData?.data ?? []).find((i: any) => i.listingId === id);
+
+  const toggleSaved = () => {
+    if (!id || !listing) return;
+    if (savedItem) {
+      removeWishlistItem(savedItem.id);
+    } else {
+      addWishlistItem({
+        kind: "listing",
+        listingId: id,
+        name: listing.title ?? "Listing",
+        emoji: LISTING_ICON[listing.listingType] ?? "mappin",
+        heroColor: "#1a3a5c",
+        subtitle: [LISTING_LABEL[listing.listingType], listing.city].filter(Boolean).join(" · "),
+      });
+    }
+  };
+
+  const reviews: any[] = data?.data?.reviews ?? [];
+  const avgRating: number = data?.data?.averageRating ?? 0;
+  const reviewCount: number = data?.data?.reviewCount ?? 0;
+
+  const title = listing?.title ?? "Business Listing";
+  const listingType = listing?.listingType ?? "hotel";
+  const city = listing?.city ?? "";
+  const state = listing?.state ?? "";
+  const locationStr = [city, state].filter(Boolean).join(", ");
+
+  const formData = listing?.formData ?? {};
+  const description = formData.description ?? formData.about ?? "";
+  const amenities: string[] = formData.amenities ?? formData.facilities ?? [];
+  const packages: any[] = formData.packages ?? formData.roomTypes ?? [];
+  const images: string[] = listing?.images ?? [];
+  const coverImage: string | null = images[0] ?? null;
+
+  const totalBookings: number = data?.data?.totalBookings ?? 0;
+
+  const STATS = [
+    { val: avgRating > 0 ? avgRating.toFixed(1) : "–", label: "Rating", stars: true },
+    { val: String(reviewCount), label: "Reviews" },
+    { val: String(totalBookings), label: "Bookings" },
+  ];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top", "bottom"]}>
@@ -80,20 +114,12 @@ export default function BusinessProfileScreen() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
+          overflow: "hidden",
         }}
       >
-        <View
-          style={{
-            position: "absolute",
-            inset: 0,
-            bottom: 0,
-            top: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: "rgba(0,0,0,0)",
-          }}
-        />
-        <Text style={{ fontSize: 44 }}>🏡</Text>
+        {coverImage
+          ? <CachedImage uri={coverImage} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" }} />
+          : <Icon name={LISTING_ICON[listingType] ?? "company"} size={42} color="rgba(255,255,255,0.5)" />}
         <View
           style={{
             position: "absolute",
@@ -122,7 +148,7 @@ export default function BusinessProfileScreen() {
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 18, color: "#fff" }}>←</Text>
+            <Icon name="back" size={16} color="#FFFFFF" weight="bold" />
           </TouchableOpacity>
         </View>
         <View
@@ -133,6 +159,7 @@ export default function BusinessProfileScreen() {
           }}
         >
           <TouchableOpacity
+            onPress={toggleSaved}
             style={{
               width: 32,
               height: 32,
@@ -142,11 +169,23 @@ export default function BusinessProfileScreen() {
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 16 }}>🤍</Text>
+            <Icon
+              name="heart"
+              size={16}
+              color="#FFFFFF"
+              weight={savedItem ? "fill" : "duotone"}
+            />
           </TouchableOpacity>
         </View>
       </View>
 
+      {isLoading && (
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", paddingTop: 60 }}>
+          <ActivityIndicator color={C.coral} size="large" />
+        </View>
+      )}
+
+      {!isLoading && (
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         {/* Profile info */}
         <View style={{ padding: 14, paddingBottom: 8 }}>
@@ -163,19 +202,19 @@ export default function BusinessProfileScreen() {
                 style={{
                   fontSize: 16,
                   fontWeight: "700",
-                  color: P.navy,
+                  color: C.navy,
                   marginBottom: 2,
                 }}
               >
-                Snow Peak Lodge
+                {title}
               </Text>
-              <Text style={{ fontSize: 11, color: P.muted }}>
-                🏡 Hotel & Homestay · Manali, HP
+              <Text style={{ fontSize: 11, color: C.muted }}>
+                {LISTING_LABEL[listingType] ?? listingType}{locationStr ? ` · ${locationStr}` : ""}
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: P.greenBg,
+                backgroundColor: C.greenBg,
                 borderWidth: 1,
                 borderColor: "#B8E0CF",
                 borderRadius: 6,
@@ -183,8 +222,8 @@ export default function BusinessProfileScreen() {
                 paddingVertical: 3,
               }}
             >
-              <Text style={{ fontSize: 9, color: P.green, fontWeight: "700" }}>
-                ✓ Verified
+              <Text style={{ fontSize: 9, color: C.green, fontWeight: "700" }}>
+                Verified
               </Text>
             </View>
           </View>
@@ -204,16 +243,19 @@ export default function BusinessProfileScreen() {
                   flex: 1,
                   alignItems: "center",
                   borderRightWidth: i < STATS.length - 1 ? 1 : 0,
-                  borderRightColor: P.border,
+                  borderRightColor: C.border,
                   paddingVertical: 4,
                 }}
               >
-                <Text
-                  style={{ fontSize: 14, fontWeight: "700", color: P.navy }}
-                >
-                  {s.val}
-                </Text>
-                <Text style={{ fontSize: 9, color: P.muted }}>{s.label}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  {(s as any).stars && <Icon name="reviews" size={12} color={C.amber} weight="fill" />}
+                  <Text
+                    style={{ fontSize: 14, fontFamily: font.bodyBold, color: C.navy, fontVariant: ["tabular-nums"] }}
+                  >
+                    {s.val}
+                  </Text>
+                </View>
+                <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: C.muted, marginTop: 1 }}>{s.label}</Text>
               </View>
             ))}
           </View>
@@ -221,43 +263,43 @@ export default function BusinessProfileScreen() {
           <Text
             style={{
               fontSize: 11,
-              color: P.text,
+              color: C.text,
               lineHeight: 17,
               marginBottom: 10,
             }}
           >
-            Cozy mountain homestay nestled in the Kullu Valley with stunning
-            views of snow-capped peaks. Family-run since 2014. Known for warm
-            hospitality and home-cooked Himachali meals.
+            {description || "No description available."}
           </Text>
 
           {/* Amenity chips */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginBottom: 4 }}
-          >
-            <View style={{ flexDirection: "row", gap: 6 }}>
-              {["📶 WiFi", "🍳 Meals incl.", "🏔️ Mountain view", "🔥 Bonfire", "🚗 Pickup"].map(
-                (c) => (
+          {amenities.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ marginBottom: 4 }}
+            >
+              <View style={{ flexDirection: "row", gap: 6 }}>
+                {amenities.map((c: string) => (
                   <View
                     key={c}
                     style={{
-                      backgroundColor: P.cream2,
+                      backgroundColor: C.cream2,
                       borderRadius: 20,
                       paddingHorizontal: 9,
                       paddingVertical: 4,
                     }}
                   >
-                    <Text style={{ fontSize: 10, color: P.muted }}>{c}</Text>
+                    <Text style={{ fontSize: 10, color: C.muted }}>{c}</Text>
                   </View>
-                )
-              )}
-            </View>
-          </ScrollView>
+                ))}
+              </View>
+            </ScrollView>
+          )}
         </View>
 
         {/* Packages */}
+        {packages.length > 0 && (
+        <>
         <View
           style={{
             flexDirection: "row",
@@ -265,29 +307,30 @@ export default function BusinessProfileScreen() {
             paddingHorizontal: 14,
             paddingVertical: 6,
             borderTopWidth: 1,
-            borderTopColor: P.cream2,
+            borderTopColor: C.cream2,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: "700", color: P.navy }}>
+          <Text style={{ fontSize: 12, fontWeight: "700", color: C.navy }}>
             Packages
           </Text>
         </View>
         <View style={{ paddingHorizontal: 14, paddingBottom: 6 }}>
-          {PKGS.map((pkg) => {
-            const isSelected = selectedPkg === pkg.id;
+          {packages.map((pkg: any, pkgIdx: number) => {
+            const pkgId = pkg.id ?? String(pkgIdx);
+            const isSelected = selectedPkg === pkgId;
             return (
               <TouchableOpacity
                 key={pkg.id}
-                onPress={() => setSelectedPkg(isSelected ? null : pkg.id)}
+                onPress={() => setSelectedPkg(isSelected ? null : pkgId)}
                 activeOpacity={0.8}
                 style={{
-                  backgroundColor: isSelected ? P.amberLight : "#fff",
+                  backgroundColor: isSelected ? C.amberLight : "#fff",
                   borderWidth: 1.5,
                   borderColor: isSelected
-                    ? P.amber
+                    ? C.amber
                     : pkg.popular
-                    ? P.amber
-                    : P.border,
+                    ? C.amber
+                    : C.border,
                   borderRadius: 12,
                   padding: 11,
                   flexDirection: "row",
@@ -302,7 +345,7 @@ export default function BusinessProfileScreen() {
                       position: "absolute",
                       top: -8,
                       left: 10,
-                      backgroundColor: P.amber,
+                      backgroundColor: C.amber,
                       borderRadius: 20,
                       paddingHorizontal: 8,
                       paddingVertical: 2,
@@ -317,12 +360,12 @@ export default function BusinessProfileScreen() {
                 )}
                 <View style={{ flex: 1 }}>
                   <Text
-                    style={{ fontSize: 11, fontWeight: "600", color: P.text }}
+                    style={{ fontSize: 11, fontWeight: "600", color: C.text }}
                   >
-                    {pkg.label}
+                    {pkg.label ?? pkg.name ?? pkg.type ?? "Package"}
                   </Text>
-                  <Text style={{ fontSize: 10, color: P.muted, marginTop: 1 }}>
-                    {pkg.sub}
+                  <Text style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>
+                    {pkg.sub ?? pkg.description ?? pkg.includes ?? ""}
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
@@ -330,12 +373,12 @@ export default function BusinessProfileScreen() {
                     style={{
                       fontSize: 13,
                       fontWeight: "700",
-                      color: P.amber,
+                      color: C.amber,
                     }}
                   >
-                    {pkg.price}
+                    {pkg.price ? `₹${Number(pkg.price).toLocaleString("en-IN")}` : pkg.priceDisplay ?? "–"}
                   </Text>
-                  <Text style={{ fontSize: 9, color: P.muted }}>per night</Text>
+                  <Text style={{ fontSize: 9, color: C.muted }}>per night</Text>
                 </View>
                 {isSelected && (
                   <View
@@ -343,18 +386,20 @@ export default function BusinessProfileScreen() {
                       width: 20,
                       height: 20,
                       borderRadius: 10,
-                      backgroundColor: P.amber,
+                      backgroundColor: C.amber,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ fontSize: 11, color: "#fff" }}>✓</Text>
+                    <Icon name="check" size={10} color="#FFFFFF" weight="bold" />
                   </View>
                 )}
               </TouchableOpacity>
             );
           })}
         </View>
+        </>
+        )}
 
         {/* Questions to ask */}
         <View
@@ -364,12 +409,15 @@ export default function BusinessProfileScreen() {
             paddingHorizontal: 14,
             paddingVertical: 6,
             borderTopWidth: 1,
-            borderTopColor: P.cream2,
+            borderTopColor: C.cream2,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: "700", color: P.navy }}>
-            🤖 Questions to ask
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Icon name="sparkle" size={13} color={C.coralDark} weight="fill" />
+            <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: C.navy }}>
+              Questions to ask
+            </Text>
+          </View>
         </View>
         <ScrollView
           horizontal
@@ -377,19 +425,19 @@ export default function BusinessProfileScreen() {
           style={{ paddingHorizontal: 14, marginBottom: 10 }}
         >
           <View style={{ flexDirection: "row", gap: 6, paddingBottom: 4 }}>
-            {Q_CHIPS.map((q) => (
+            {DEFAULT_Q_CHIPS.map((q) => (
               <View
                 key={q}
                 style={{
-                  backgroundColor: P.cream2,
+                  backgroundColor: C.cream2,
                   borderRadius: 20,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
                   borderWidth: 1,
-                  borderColor: P.border,
+                  borderColor: C.border,
                 }}
               >
-                <Text style={{ fontSize: 10, color: P.muted }}>{q}</Text>
+                <Text style={{ fontSize: 10, color: C.muted }}>{q}</Text>
               </View>
             ))}
           </View>
@@ -404,7 +452,7 @@ export default function BusinessProfileScreen() {
             paddingHorizontal: 14,
             paddingVertical: 8,
             borderTopWidth: 1,
-            borderTopColor: P.cream2,
+            borderTopColor: C.cream2,
           }}
           activeOpacity={0.7}
         >
@@ -412,25 +460,30 @@ export default function BusinessProfileScreen() {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: P.navy,
+              color: C.navy,
               flex: 1,
             }}
           >
-            Reviews (127)
+            Reviews ({reviewCount})
           </Text>
-          <Text style={{ fontSize: 12, color: P.muted }}>
+          <Text style={{ fontSize: 12, color: C.muted }}>
             {showReviews ? "▲" : "▼"}
           </Text>
         </TouchableOpacity>
         {showReviews && (
           <View style={{ paddingHorizontal: 14, paddingBottom: 6 }}>
-            {REVIEWS.map((rev) => (
+            {reviews.length === 0 && (
+              <Text style={{ fontSize: 11, color: C.muted, textAlign: "center", paddingVertical: 16 }}>No reviews yet.</Text>
+            )}
+            {reviews.map((rev: any, idx: number) => {
+              const ci = idx % AVATAR_BG.length;
+              return (
               <View
-                key={rev.name}
+                key={rev.id ?? idx}
                 style={{
                   backgroundColor: "#fff",
                   borderWidth: 1.5,
-                  borderColor: P.border,
+                  borderColor: C.border,
                   borderRadius: 12,
                   padding: 11,
                   marginBottom: 8,
@@ -449,7 +502,7 @@ export default function BusinessProfileScreen() {
                       width: 28,
                       height: 28,
                       borderRadius: 14,
-                      backgroundColor: rev.bg,
+                      backgroundColor: AVATAR_BG[ci],
                       alignItems: "center",
                       justifyContent: "center",
                     }}
@@ -458,32 +511,33 @@ export default function BusinessProfileScreen() {
                       style={{
                         fontSize: 10,
                         fontWeight: "700",
-                        color: rev.color,
+                        color: AVATAR_C[ci],
                       }}
                     >
-                      {rev.initials}
+                      {inits(rev.author?.name ?? "TU")}
                     </Text>
                   </View>
                   <Text
                     style={{
                       fontSize: 10,
                       fontWeight: "600",
-                      color: P.text,
+                      color: C.text,
                       flex: 1,
                     }}
                   >
-                    {rev.name}
+                    {rev.author?.name ?? "Guest"}
                   </Text>
-                  <Text style={{ fontSize: 10, color: P.amber }}>
-                    {"★".repeat(rev.rating)}
+                  <Text style={{ fontSize: 10, color: C.amber }}>
+                    {"\u2605".repeat(Math.round(rev.rating ?? 0))}
                   </Text>
-                  <Text style={{ fontSize: 9, color: P.muted }}>{rev.date}</Text>
+                  <Text style={{ fontSize: 9, color: C.muted }}>{fmtDate(rev.createdAt)}</Text>
                 </View>
-                <Text style={{ fontSize: 10, color: P.muted, lineHeight: 15 }}>
-                  {rev.text}
+                <Text style={{ fontSize: 10, color: C.muted, lineHeight: 15 }}>
+                  {rev.content}
                 </Text>
               </View>
-            ))}
+              );
+            })}
           </View>
         )}
 
@@ -495,7 +549,7 @@ export default function BusinessProfileScreen() {
             padding: 14,
             paddingTop: 8,
             borderTopWidth: 1,
-            borderTopColor: P.cream2,
+            borderTopColor: C.cream2,
           }}
         >
           <TouchableOpacity
@@ -503,22 +557,31 @@ export default function BusinessProfileScreen() {
             style={{
               flex: 1,
               borderWidth: 1.5,
-              borderColor: P.border,
+              borderColor: C.border,
               borderRadius: 12,
               padding: 11,
               alignItems: "center",
             }}
             activeOpacity={0.8}
           >
-            <Text style={{ fontSize: 11, fontWeight: "600", color: P.navy }}>
-              📋 View reviews
+            <Text style={{ fontSize: 11, fontWeight: "600", color: C.navy }}>
+              View reviews
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => router.push("/(app)/personal/booking-chat")}
+            onPress={() =>
+              router.push({
+                pathname: "/(app)/personal/booking-chat" as any,
+                params: {
+                  listingId: listing?.id ?? id,
+                  listingName: title,
+                  listingType,
+                },
+              })
+            }
             style={{
               flex: 1,
-              backgroundColor: P.coral,
+              backgroundColor: C.coral,
               borderRadius: 12,
               padding: 11,
               alignItems: "center",
@@ -526,12 +589,13 @@ export default function BusinessProfileScreen() {
             activeOpacity={0.85}
           >
             <Text style={{ fontSize: 11, fontWeight: "700", color: "#fff" }}>
-              💬 Chat & Book →
+              Chat & Book
             </Text>
           </TouchableOpacity>
         </View>
         <View style={{ height: 16 }} />
       </ScrollView>
+      )}
     </SafeAreaView>
   );
 }

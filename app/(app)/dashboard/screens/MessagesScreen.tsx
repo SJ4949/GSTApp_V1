@@ -1,24 +1,23 @@
+import { GlassCard } from "@/components/ui/GlassCard";
+import { GradientHeader } from "@/components/ui/GradientHeader";
+import { Icon, IconName } from "@/components/ui/Icon";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { Reveal } from "@/components/ui/Reveal";
+import { SkeletonGroup } from "@/components/ui/Skeleton";
+import { useGetChatThreadsQuery } from "@/store/apiSlice";
+import { font, headerGradient, motion, radius, space, useTheme } from "@/theme";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { useGetChatThreadsQuery } from "@/store/apiSlice";
-import { C } from "../tokens";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-const LISTING_BADGE: Record<string, { text: string; bg: string; color: string }> = {
-  hotel:              { text: "🏨 Hotel",   bg: C.navy,    color: "#fff" },
-  trek_guide:         { text: "🏕️ Trek",    bg: C.amberMid, color: C.amberDark },
-  adventure_activity: { text: "🪂 Activity", bg: C.amberMid, color: C.amberDark },
-  taxi_driver:        { text: "🚕 Cab",     bg: C.amberMid, color: C.amberDark },
-  travel_agent:       { text: "✈️ Package", bg: C.navy,    color: "#fff" },
-  gear_apparel:       { text: "🎒 Gear",    bg: C.greenBg, color: C.green },
-  ride_rental:        { text: "🏍️ Rental",  bg: C.blueBg,  color: C.blue },
+const LISTING_BADGE: Record<string, { text: string; icon: IconName }> = {
+  hotel:              { text: "Hotel",   icon: "hotel" },
+  trek_guide:         { text: "Trek",    icon: "trek_guide" },
+  adventure_activity: { text: "Activity", icon: "adventure_activity" },
+  taxi_driver:        { text: "Cab",     icon: "taxi_driver" },
+  travel_agent:       { text: "Package", icon: "travel_agent" },
+  gear_apparel:       { text: "Gear",    icon: "gear_apparel" },
+  ride_rental:        { text: "Rental",  icon: "ride_rental" },
 };
 
 const FILTER_TABS = ["All", "Unread", "Bookings", "Queries", "AI Drafted"];
@@ -40,25 +39,27 @@ function fmtTime(dateStr: string) {
 
 export default function MessagesScreen() {
   const router = useRouter();
+  const { t } = useTheme();
   const [activeFilter, setActiveFilter] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
-  const { data, isLoading } = useGetChatThreadsQuery();
+  const { data, isLoading } = useGetChatThreadsQuery(undefined, { pollingInterval: 30_000 });
 
-  const threads: any[] = (data?.data ?? []).map((t: any) => {
-    const badge = LISTING_BADGE[t.listingType] ?? { text: t.listingType, bg: C.amberMid, color: C.amberDark };
+  const threads: any[] = (data?.data ?? []).map((th: any) => {
+    const badge = LISTING_BADGE[th.listingType] ?? { text: th.listingType, icon: "listings" as IconName };
     return {
-      id: t.bookingId,
-      bookingId: t.bookingId,
-      initials: initials(t.otherPartyName),
-      bg: C.greenBg,
-      color: C.green,
-      name: t.otherPartyName,
-      time: fmtTime(t.lastMessageAt),
-      preview: t.lastMessage || `${t.listingTitle} · ${t.bookingStatus}`,
-      badge: badge.text + " · " + t.bookingStatus.charAt(0).toUpperCase() + t.bookingStatus.slice(1),
-      badgeBg: badge.bg,
-      badgeColor: badge.color,
-      unread: t.unreadCount,
+      id: th.bookingId,
+      bookingId: th.bookingId,
+      initials: initials(th.otherPartyName),
+      bg: t.accentDim,
+      color: t.accent,
+      name: th.otherPartyName,
+      time: fmtTime(th.lastMessageAt),
+      preview: th.lastMessage || `${th.listingTitle} · ${th.bookingStatus}`,
+      badge: badge.text + " · " + th.bookingStatus.charAt(0).toUpperCase() + th.bookingStatus.slice(1),
+      badgeIcon: badge.icon,
+      badgeBg: t.accentDim,
+      badgeColor: t.accent,
+      unread: th.unreadCount,
     };
   });
 
@@ -75,104 +76,222 @@ export default function MessagesScreen() {
 
   const usedToday = Math.min(threads.length, 5);
 
-  const openChat = (t: any) => {
+  const openChat = (th: any) => {
     router.push({
       pathname: "/biz/chat-detail",
       params: {
-        id: t.id,
-        initials: t.initials,
-        bg: t.bg,
-        color: t.color,
-        name: t.name,
-        time: t.time,
-        preview: t.preview,
-        badge: t.badge,
-        badgeBg: t.badgeBg,
-        badgeColor: t.badgeColor,
-        unread: String(t.unread),
+        id: th.id,
+        initials: th.initials,
+        bg: th.bg,
+        color: th.color,
+        name: th.name,
+        time: th.time,
+        preview: th.preview,
+        badge: th.badge,
+        badgeBg: th.badgeBg,
+        badgeColor: th.badgeColor,
+        unread: String(th.unread),
       },
     });
   };
 
   if (isLoading) {
-    return <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: C.cream }}><ActivityIndicator color={C.amber} /></View>;
+    return (
+      <View style={{ flex: 1, backgroundColor: t.ground }}>
+        <GradientHeader safeTop={false}>
+          <Text style={{ fontFamily: font.display, fontSize: 17, color: headerGradient.text }}>
+            Messages
+          </Text>
+        </GradientHeader>
+        <View style={{ padding: space.lg }}>
+          <SkeletonGroup rows={6} height={64} />
+        </View>
+      </View>
+    );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.cream }}>
-      {/* Header */}
-      <View style={{ backgroundColor: C.navy, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 8 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <Text style={{ fontSize: 17, fontWeight: "700", color: C.white }}>Messages</Text>
-        </View>
-      </View>
+    <View style={{ flex: 1, backgroundColor: t.ground }}>
+      {/* ── Header ── */}
+      <GradientHeader safeTop={false}>
+        <Text style={{ fontFamily: font.display, fontSize: 17, color: headerGradient.text }}>
+          Messages
+        </Text>
+      </GradientHeader>
 
-      <View style={{ backgroundColor: C.cream, paddingTop: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
-        {/* Chat limit */}
-        <View style={{ backgroundColor: C.amberLight, borderRadius: 10, padding: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <Text style={{ fontSize: 10, color: "#8B6A3A" }}>{usedToday} of 5 chats used today</Text>
-          <View style={{ flexDirection: "row", gap: 3 }}>
-            {[1, 2, 3, 4, 5].map((d) => (
-              <View key={d} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: d <= usedToday ? C.amber : C.border }} />
-            ))}
-          </View>
-        </View>
+      <View style={{ paddingTop: 8, paddingHorizontal: space.lg, paddingBottom: 8 }}>
+        {/* Chat limit meter */}
+        <Reveal>
+          <GlassCard
+            padded={false}
+            style={{
+              padding: 8, marginBottom: 8, flexDirection: "row",
+              justifyContent: "space-between", alignItems: "center",
+            }}
+          >
+            <Text style={{ fontSize: 10, fontFamily: font.bodySemi, color: t.muted }}>
+              {usedToday} of 5 chats used today
+            </Text>
+            <View style={{ flexDirection: "row", gap: 3 }}>
+              {[1, 2, 3, 4, 5].map((d) => (
+                <View
+                  key={d}
+                  style={{
+                    width: 18, height: 6, borderRadius: 3,
+                    backgroundColor: d <= usedToday ? t.warm : t.line,
+                  }}
+                />
+              ))}
+            </View>
+          </GlassCard>
+        </Reveal>
 
         {/* Search */}
-        <View style={{ backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 20, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
-          <Text style={{ fontSize: 12 }}>🔍</Text>
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search conversations…"
-            placeholderTextColor="#B8AFA6"
-            style={{ flex: 1, fontSize: 11, color: C.text, paddingVertical: 0 }}
-          />
-        </View>
+        <Reveal delay={motion.stagger * 0.5}>
+          <View
+            style={{
+              backgroundColor: t.surface, borderWidth: 1, borderColor: t.line,
+              borderRadius: radius.pill, flexDirection: "row", alignItems: "center",
+              gap: 8, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8,
+            }}
+          >
+            <Icon name="search" size={14} color={t.muted} />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search conversations…"
+              placeholderTextColor={t.faint}
+              style={{ flex: 1, fontSize: 11.5, fontFamily: font.bodyMedium, color: t.text, paddingVertical: 0 }}
+            />
+          </View>
+        </Reveal>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {FILTER_TABS.map((t, i) => (
-            <TouchableOpacity key={t} onPress={() => setActiveFilter(i)}
-              style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: i === activeFilter ? C.navy : C.border, backgroundColor: i === activeFilter ? C.navy : "#fff" }}>
-              <Text style={{ fontSize: 10, fontWeight: "500", color: i === activeFilter ? "#fff" : C.muted }}>{t}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        {/* Filter pills */}
+        <Reveal delay={motion.stagger}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            {FILTER_TABS.map((f, i) => (
+              <TouchableOpacity
+                key={f}
+                onPress={() => setActiveFilter(i)}
+                style={{
+                  paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill,
+                  borderWidth: 1,
+                  borderColor: i === activeFilter ? t.accent : t.line,
+                  backgroundColor: i === activeFilter ? t.accent : t.surface,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10, fontFamily: font.bodySemi,
+                    color: i === activeFilter ? t.onAccent : t.muted,
+                  }}
+                >
+                  {f}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </Reveal>
       </View>
 
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
         <View style={{ height: 6 }} />
 
         {filteredThreads.length === 0 ? (
-          <View style={{ alignItems: "center", paddingTop: 48 }}>
-            <Text style={{ fontSize: 32, marginBottom: 10 }}>💬</Text>
-            <Text style={{ fontSize: 14, fontWeight: "700", color: C.navy }}>No conversations yet</Text>
-            <Text style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>Chats appear here when travellers book your listings</Text>
-          </View>
-        ) : filteredThreads.map((t: any) => (
-          <TouchableOpacity key={t.id} onPress={() => openChat(t)}
-            style={{ marginHorizontal: 16, marginBottom: 7, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 11, flexDirection: "row", gap: 9, borderLeftWidth: t.unread > 0 ? 3 : 1.5, borderLeftColor: t.unread > 0 ? C.amber : C.border }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.bg, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 12, fontWeight: "600", color: t.color }}>{t.initials}</Text>
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: C.text }}>{t.name}</Text>
-                <Text style={{ fontSize: 9, color: C.muted }}>{t.time}</Text>
+          <Reveal delay={motion.stagger}>
+            {/* Designed empty state: one illustration, one sentence */}
+            <View style={{ alignItems: "center", paddingTop: 48, paddingHorizontal: 32 }}>
+              <View
+                style={{
+                  width: 64, height: 64, borderRadius: radius.pill,
+                  backgroundColor: t.accentDim,
+                  alignItems: "center", justifyContent: "center", marginBottom: 12,
+                }}
+              >
+                <Icon name="messages" size={30} color={t.accent} />
               </View>
-              <Text numberOfLines={1} style={{ fontSize: 10, color: C.muted, marginBottom: 4 }}>{t.preview}</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <View style={{ backgroundColor: t.badgeBg, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Text style={{ fontSize: 8, fontWeight: "600", color: t.badgeColor }}>{t.badge}</Text>
+              <Text style={{ fontSize: 14.5, fontFamily: font.displaySemi, color: t.text }}>
+                No conversations yet
+              </Text>
+              <Text
+                style={{
+                  fontSize: 11, fontFamily: font.bodyMedium, color: t.muted,
+                  marginTop: 4, textAlign: "center",
+                }}
+              >
+                Chats appear here when travellers book your listings
+              </Text>
+            </View>
+          </Reveal>
+        ) : filteredThreads.map((th: any, i: number) => (
+          <Reveal key={th.id} delay={motion.stagger * Math.min(i, 6) * 0.5} duration={300}>
+            <PressableScale haptic={false} onPress={() => openChat(th)}>
+              <GlassCard
+                padded={false}
+                style={{
+                  marginHorizontal: space.lg, marginBottom: 7, padding: 11,
+                  flexDirection: "row", gap: 9,
+                  borderLeftWidth: th.unread > 0 ? 3 : 1,
+                  borderLeftColor: th.unread > 0 ? t.accent : t.line,
+                }}
+              >
+                <View
+                  style={{
+                    width: 36, height: 36, borderRadius: radius.pill,
+                    backgroundColor: t.accentDim,
+                    alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: t.accent }}>
+                    {th.initials}
+                  </Text>
                 </View>
-                {t.unread > 0 && (
-                  <View style={{ backgroundColor: C.amber, borderRadius: 8, minWidth: 16, height: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
-                    <Text style={{ fontSize: 8, fontWeight: "700", color: "#fff" }}>{t.unread}</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
+                    <Text style={{ fontSize: 12, fontFamily: font.bodyBold, color: t.text }}>
+                      {th.name}
+                    </Text>
+                    <Text style={{ fontSize: 9, fontFamily: font.bodyMedium, color: t.faint }}>
+                      {th.time}
+                    </Text>
                   </View>
-                )}
-              </View>
-            </View>
-          </TouchableOpacity>
+                  <Text
+                    numberOfLines={1}
+                    style={{ fontSize: 10.5, fontFamily: font.bodyMedium, color: t.muted, marginBottom: 4 }}
+                  >
+                    {th.preview}
+                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <View
+                      style={{
+                        flexDirection: "row", alignItems: "center", gap: 4,
+                        backgroundColor: t.accentDim, borderRadius: radius.pill,
+                        paddingHorizontal: 8, paddingVertical: 3,
+                      }}
+                    >
+                      <Icon name={th.badgeIcon} size={10} color={t.accent} />
+                      <Text style={{ fontSize: 8, fontFamily: font.bodyBold, color: t.accent }}>
+                        {th.badge}
+                      </Text>
+                    </View>
+                    {th.unread > 0 && (
+                      <View
+                        style={{
+                          backgroundColor: t.warm, borderRadius: radius.pill,
+                          minWidth: 16, height: 16, alignItems: "center",
+                          justifyContent: "center", paddingHorizontal: 4,
+                        }}
+                      >
+                        <Text style={{ fontSize: 8, fontFamily: font.bodyBold, color: "#0A0F1D" }}>
+                          {th.unread}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </GlassCard>
+            </PressableScale>
+          </Reveal>
         ))}
 
         <View style={{ height: 20 }} />
